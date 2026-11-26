@@ -1,0 +1,254 @@
+# Traductions español du plugin oidcsso (à relire par un locuteur natif)
+msgid ""
+msgstr ""
+"Project-Id-Version: oidcsso\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: es_ES\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "A provider with the same issuer and client ID already exists."
+msgstr "Ya existe un proveedor con el mismo emisor (issuer) y el mismo ID de cliente."
+
+msgid "An inactive provider is not offered on the login page."
+msgstr "Un proveedor inactivo no se ofrece en la página de inicio de sesión."
+
+msgid "Attribute mapping"
+msgstr "Mapeo de atributos"
+
+msgid "Back to the login page"
+msgstr "Volver a la página de inicio de sesión"
+
+msgid "Client ID"
+msgstr "ID de cliente"
+
+msgid "Client secret"
+msgstr "Secreto de cliente"
+
+msgid "Continue"
+msgstr "Continuar"
+
+msgid "Copied"
+msgstr "Copiado"
+
+msgid "Copy"
+msgstr "Copiar"
+
+msgid "Email"
+msgstr "Correo electrónico"
+
+msgid "Enter the issuer, not the discovery URL (without /.well-known/openid-configuration)."
+msgstr "Introduzca el emisor (issuer), no la URL de descubrimiento (sin /.well-known/openid-configuration)."
+
+msgid "First name"
+msgstr "Nombre"
+
+msgid "Free text"
+msgstr "Texto libre"
+
+msgid "GLPI attribute"
+msgstr "Atributo GLPI"
+
+msgid "ISO 8601 date or Unix timestamp"
+msgstr "Fecha ISO 8601 o marca de tiempo Unix"
+
+msgid "ISO 8601 date or Unix timestamp. After this date the user can no longer log in."
+msgstr "Fecha ISO 8601 o marca de tiempo Unix. Después de esta fecha, el usuario ya no puede iniciar sesión."
+
+msgid "Identity provider"
+msgstr "Proveedor de identidad"
+
+#, php-format
+msgid "Invalid claim name: %s"
+msgstr "Nombre de claim no válido: %s"
+
+msgid "Issuer"
+msgstr "Emisor (issuer)"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Last name"
+msgstr "Apellidos"
+
+msgid "Leave empty to keep the current secret."
+msgstr "Déjelo vacío para conservar el secreto actual."
+
+msgid "Match each GLPI user attribute with the OIDC claim that provides it (ID token, completed by UserInfo). Only the username is mandatory."
+msgstr "Asocie cada atributo del usuario GLPI con el claim OIDC que lo proporciona (ID token, completado con UserInfo). Solo el nombre de usuario es obligatorio."
+
+msgid "Mobile phone"
+msgstr "Teléfono móvil"
+
+msgid "Nickname"
+msgstr "Apodo"
+
+msgid "Not synchronized"
+msgstr "No sincronizado"
+
+msgid "OIDC claim"
+msgstr "Claim OIDC"
+
+msgid "OIDC identity provider"
+msgid_plural "OIDC identity providers"
+msgstr[0] "Proveedor de identidad OIDC"
+msgstr[1] "Proveedores de identidad OIDC"
+
+msgid "Phone"
+msgstr "Teléfono"
+
+msgid "Phone 2"
+msgstr "Teléfono 2"
+
+msgid "Redirect URI to register on the provider"
+msgstr "URI de redirección que debe registrar en el proveedor"
+
+msgid "Registration number"
+msgstr "Número de registro"
+
+msgid "Registration on the provider"
+msgstr "Registro en el proveedor"
+
+msgid "Required"
+msgstr "Obligatorio"
+
+msgid "Scopes"
+msgstr "Scopes"
+
+#, php-format
+msgid "Sign in with %s"
+msgstr "Iniciar sesión con %s"
+
+msgid "Sign in with an external provider"
+msgstr "Iniciar sesión con un proveedor externo"
+
+msgid "Single sign-on failed."
+msgstr "El inicio de sesión único ha fallado."
+
+msgid "Single sign-on is currently unavailable."
+msgstr "El inicio de sesión único no está disponible en este momento."
+
+msgid "Synchronize the user on each login"
+msgstr "Sincronizar el usuario en cada inicio de sesión"
+
+msgid "The client secret is mandatory."
+msgstr "El secreto de cliente es obligatorio."
+
+#, php-format
+msgid "The field \"%s\" is mandatory."
+msgstr "El campo «%s» es obligatorio."
+
+msgid "The issuer must be an HTTPS URL without query or fragment."
+msgstr "El emisor (issuer) debe ser una URL HTTPS sin parámetros ni fragmento."
+
+msgid "The username attribute mapping is mandatory."
+msgstr "El mapeo del atributo de nombre de usuario es obligatorio."
+
+msgid "Time zone"
+msgstr "Zona horaria"
+
+msgid "URL of the OpenID Provider (iss). Must exactly match the \"iss\" claim of its tokens."
+msgstr "URL del proveedor OpenID (iss). Debe coincidir exactamente con el claim «iss» de sus tokens."
+
+msgid "Updates the mapped attributes of an existing GLPI user at every login (empty claims never erase a value). Disabled by default."
+msgstr "Actualiza los atributos mapeados de un usuario GLPI existente en cada inicio de sesión (un claim vacío nunca borra un valor). Desactivado de forma predeterminada."
+
+msgid "User provisioning"
+msgstr "Aprovisionamiento de usuarios"
+
+msgid "Username"
+msgstr "Nombre de usuario"
+
+msgid "Valid from"
+msgstr "Válido desde"
+
+msgid "Valid until"
+msgstr "Válido hasta"
+
+msgid "e.g. locale: \"fr\", \"fr-FR\" or \"fr_FR\""
+msgstr "p. ej. locale: «es», «es-ES» o «es_ES»"
+
+msgid "e.g. zoneinfo: \"Indian/Reunion\""
+msgstr "p. ej. zoneinfo: «Europe/Madrid»"
+
+msgid "Validate Signatures"
+msgstr "Validar firmas"
+
+msgid "Checks the signature of the ID token against the provider keys (JWKS). Disabled by default: the token is then trusted as received from the token endpoint over TLS, and only its claims (issuer, audience, expiry, nonce) are checked."
+msgstr "Comprueba la firma del ID token con las claves del proveedor (JWKS). Desactivado por defecto: el token se considera fiable tal como se recibe del endpoint de token por TLS y solo se comprueban sus claims (emisor, audiencia, caducidad, nonce)."
+
+msgid "Sign out from the provider on logout"
+msgstr "Cerrar también la sesión en el proveedor"
+
+msgid "On GLPI logout, also ends the session on the provider (RP-Initiated Logout) and returns to the login page. Requires the provider to expose an end_session_endpoint and the URI below to be registered there. Disabled by default."
+msgstr "Al cerrar sesión en GLPI, cierra también la sesión en el proveedor (RP-Initiated Logout) y vuelve a la página de inicio de sesión. Requiere que el proveedor exponga un end_session_endpoint y que el URI de abajo esté registrado en él. Desactivado por defecto."
+
+msgid "Post-logout redirect URI to register on the provider"
+msgstr "URI de redirección tras cerrar sesión que debe registrarse en el proveedor"
+
+msgid "Authorization management"
+msgstr "Gestión de habilitaciones"
+
+msgid "Claims usable in rules"
+msgstr "Claims utilizables en las reglas"
+
+msgid "OIDC provider"
+msgstr "Proveedor OIDC"
+
+msgid "OIDC claim: %s"
+msgstr "Claim OIDC: %s"
+
+msgid "A GLPI user is created at first login. Attributes are only set at creation, unless synchronization is enabled."
+msgstr "Se crea un usuario de GLPI en el primer inicio de sesión. Los atributos solo se establecen al crearlo, salvo que la sincronización esté activada."
+
+msgid "Apply the authorization rules on each login"
+msgstr "Aplicar las reglas de habilitación en cada inicio de sesión"
+
+msgid "Re-applies the GLPI authorization rules at every login: profiles, entities, groups and default values. Otherwise they are only applied at creation. A login refusal rule always applies. Disabled by default."
+msgstr "Vuelve a aplicar las reglas de habilitación de GLPI en cada inicio de sesión: perfiles, entidades, grupos y valores predeterminados. En caso contrario, solo se aplican al crear la cuenta. Una regla de denegación siempre se aplica. Desactivado por defecto."
+
+msgid "When the authorization rules are applied at login, also removes the dynamic groups that the rules no longer grant. Groups added manually are never touched. Disabled by default."
+msgstr "Cuando se aplican las reglas de habilitación al iniciar sesión, retira también los grupos dinámicos que las reglas ya no conceden. Los grupos añadidos manualmente nunca se modifican. Desactivado por defecto."
+
+msgid "Withdraw obsolete groups on each login"
+msgstr "Retirar los grupos obsoletos en cada inicio de sesión"
+
+msgid "Profiles, entities, groups, default values and login refusal are granted by the GLPI authorization rules, from the claims declared below."
+msgstr "Los perfiles, entidades, grupos, valores predeterminados y la denegación de acceso los conceden las reglas de habilitación de GLPI, a partir de los claims declarados abajo."
+
+msgid "No active rule with an action uses an OpenID Connect criterion: the claims grant nothing."
+msgstr "Ninguna regla activa con una acción usa un criterio de OpenID Connect: los claims no conceden nada."
+
+msgid "As the rules are applied at each login, the dynamic profiles of existing users are withdrawn unless another rule grants them."
+msgstr "Como las reglas se aplican en cada inicio de sesión, los perfiles dinámicos de los usuarios existentes se retiran, salvo que otra regla los conceda."
+
+msgid "Criteria available in the rules"
+msgstr "Criterios disponibles en las reglas"
+
+msgid "Rules using OpenID Connect criteria"
+msgstr "Reglas que usan criterios de OpenID Connect"
+
+msgid "No action"
+msgstr "Sin acción"
+
+msgid "Type a claim name"
+msgstr "Escriba un nombre de claim"
+
+msgid "Type a claim name then press Enter (letters, digits and _ . : / - only). Save the form: each claim becomes a criterion of the authorization rules."
+msgstr "Escriba un nombre de claim y pulse Intro (solo letras, cifras y _ . : / -). Guarde el formulario: cada claim pasa a ser un criterio de las reglas de habilitación."
+
+msgid "Too many claims: shorten the list (255 characters maximum)."
+msgstr "Demasiados claims: acorte la lista (255 caracteres como máximo)."
+
+msgid "Type a scope name"
+msgstr "Escriba un nombre de scope"
+
+msgid "Type a scope name then press Enter. The openid scope is always requested."
+msgstr "Escriba un nombre de scope y pulse Intro. El scope openid se solicita siempre."
+
+msgid "Invalid scope: %s"
+msgstr "Scope no válido: %s"
+
+msgid "Too many scopes: shorten the list (255 characters maximum)."
+msgstr "Demasiados scopes: acorte la lista (255 caracteres como máximo)."

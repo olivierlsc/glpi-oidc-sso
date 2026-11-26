@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint & traductions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: none
+
+      - name: Syntaxe PHP
+        run: find plugin -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+
+      - name: Traductions à jour (.pot / .mo)
+        run: |
+          make locales
+          git diff --exit-code -- plugin/locales \
+            || { echo "::error::Les traductions ne sont pas à jour : lancer « make locales » et commiter."; exit 1; }
+
+  test:
+    name: PHPUnit (GLPI ${{ matrix.glpi }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        glpi: ["11.0.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configuration
+        run: |
+          printf 'GLPI_VERSION=%s\nGLPI_PORT=8080\nPLUGIN_KEY=oidcsso\n' "${{ matrix.glpi }}" > .env
+          # Le conteneur GLPI tourne en www-data (uid 33)
+          mkdir -p .docker/glpi .docker/mariadb/data
+          sudo chown 33:33 .docker/glpi
+
+      - name: Démarrage de GLPI
+        run: docker compose up -d
+
+      - name: Attente de l'installation de GLPI
+        run: |
+          for i in $(seq 1 90); do
+            if docker compose exec -T glpi bin/console plugin:list >/dev/null 2>&1; then
+              echo "GLPI prêt après ~$((i * 5)) s"; exit 0
+            fi
+            sleep 5
+          done
+          docker compose logs glpi
+          echo "::error::GLPI n'est pas prêt"; exit 1
+
+      - name: Installation du plugin
+        run: |
+          docker compose exec -T glpi bin/console plugin:install --username=glpi oidcsso
+          docker compose exec -T glpi bin/console plugin:activate oidcsso
+          docker compose exec -T glpi bin/console config:set url_base http://localhost:8080
+
+      - name: PHPUnit
+        run: |
+          curl -fsSL -o phpunit.phar https://phar.phpunit.de/phpunit-12.phar
+          docker compose cp phpunit.phar glpi:/tmp/phpunit.phar
+          make test ARGS=--colors=never PHPUNIT=/tmp/phpunit.phar
+
+      - name: Logs GLPI (échec)
+        if: failure()
+        run: docker compose logs --tail=200
+
+  package:
+    name: Package
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # git describe et CHANGELOG.md
+
+      - name: Construction de l'archive
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            make package
+          else
+            make package VERSION=main
+          fi
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oidcsso-package
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Publication de la release (tag vX.Y.Z)
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --generate-notes --verify-tag

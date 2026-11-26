@@ -1,0 +1,255 @@
+# Traductions русский du plugin oidcsso (à relire par un locuteur natif)
+msgid ""
+msgstr ""
+"Project-Id-Version: oidcsso\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ru_RU\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "A provider with the same issuer and client ID already exists."
+msgstr "Провайдер с таким же издателем (issuer) и идентификатором клиента уже существует."
+
+msgid "An inactive provider is not offered on the login page."
+msgstr "Неактивный провайдер не предлагается на странице входа."
+
+msgid "Attribute mapping"
+msgstr "Сопоставление атрибутов"
+
+msgid "Back to the login page"
+msgstr "Вернуться на страницу входа"
+
+msgid "Client ID"
+msgstr "Идентификатор клиента"
+
+msgid "Client secret"
+msgstr "Секрет клиента"
+
+msgid "Continue"
+msgstr "Продолжить"
+
+msgid "Copied"
+msgstr "Скопировано"
+
+msgid "Copy"
+msgstr "Копировать"
+
+msgid "Email"
+msgstr "Эл. почта"
+
+msgid "Enter the issuer, not the discovery URL (without /.well-known/openid-configuration)."
+msgstr "Укажите издателя (issuer), а не URL обнаружения (без /.well-known/openid-configuration)."
+
+msgid "First name"
+msgstr "Имя"
+
+msgid "Free text"
+msgstr "Произвольный текст"
+
+msgid "GLPI attribute"
+msgstr "Атрибут GLPI"
+
+msgid "ISO 8601 date or Unix timestamp"
+msgstr "Дата ISO 8601 или метка времени Unix"
+
+msgid "ISO 8601 date or Unix timestamp. After this date the user can no longer log in."
+msgstr "Дата ISO 8601 или метка времени Unix. После этой даты пользователь больше не сможет войти."
+
+msgid "Identity provider"
+msgstr "Провайдер идентификации"
+
+#, php-format
+msgid "Invalid claim name: %s"
+msgstr "Недопустимое имя claim: %s"
+
+msgid "Issuer"
+msgstr "Издатель (issuer)"
+
+msgid "Language"
+msgstr "Язык"
+
+msgid "Last name"
+msgstr "Фамилия"
+
+msgid "Leave empty to keep the current secret."
+msgstr "Оставьте пустым, чтобы сохранить текущий секрет."
+
+msgid "Match each GLPI user attribute with the OIDC claim that provides it (ID token, completed by UserInfo). Only the username is mandatory."
+msgstr "Сопоставьте каждый атрибут пользователя GLPI с claim OIDC, который его предоставляет (ID-токен, дополненный UserInfo). Обязателен только логин."
+
+msgid "Mobile phone"
+msgstr "Мобильный телефон"
+
+msgid "Nickname"
+msgstr "Псевдоним"
+
+msgid "Not synchronized"
+msgstr "Не синхронизируется"
+
+msgid "OIDC claim"
+msgstr "Claim OIDC"
+
+msgid "OIDC identity provider"
+msgid_plural "OIDC identity providers"
+msgstr[0] "Провайдер идентификации OIDC"
+msgstr[1] "Провайдера идентификации OIDC"
+msgstr[2] "Провайдеров идентификации OIDC"
+
+msgid "Phone"
+msgstr "Телефон"
+
+msgid "Phone 2"
+msgstr "Телефон 2"
+
+msgid "Redirect URI to register on the provider"
+msgstr "URI перенаправления для регистрации у провайдера"
+
+msgid "Registration number"
+msgstr "Табельный номер"
+
+msgid "Registration on the provider"
+msgstr "Регистрация у провайдера"
+
+msgid "Required"
+msgstr "Обязательно"
+
+msgid "Scopes"
+msgstr "Scopes"
+
+#, php-format
+msgid "Sign in with %s"
+msgstr "Войти через %s"
+
+msgid "Sign in with an external provider"
+msgstr "Войти через внешнего провайдера"
+
+msgid "Single sign-on failed."
+msgstr "Не удалось выполнить единый вход."
+
+msgid "Single sign-on is currently unavailable."
+msgstr "Единый вход временно недоступен."
+
+msgid "Synchronize the user on each login"
+msgstr "Синхронизировать пользователя при каждом входе"
+
+msgid "The client secret is mandatory."
+msgstr "Секрет клиента обязателен."
+
+#, php-format
+msgid "The field \"%s\" is mandatory."
+msgstr "Поле «%s» обязательно."
+
+msgid "The issuer must be an HTTPS URL without query or fragment."
+msgstr "Издатель (issuer) должен быть URL HTTPS без параметров и фрагмента."
+
+msgid "The username attribute mapping is mandatory."
+msgstr "Сопоставление логина обязательно."
+
+msgid "Time zone"
+msgstr "Часовой пояс"
+
+msgid "URL of the OpenID Provider (iss). Must exactly match the \"iss\" claim of its tokens."
+msgstr "URL провайдера OpenID (iss). Должен точно совпадать с claim «iss» его токенов."
+
+msgid "Updates the mapped attributes of an existing GLPI user at every login (empty claims never erase a value). Disabled by default."
+msgstr "При каждом входе обновляет сопоставленные атрибуты существующего пользователя GLPI (пустой claim никогда не стирает значение). По умолчанию отключено."
+
+msgid "User provisioning"
+msgstr "Подготовка пользователей"
+
+msgid "Username"
+msgstr "Логин"
+
+msgid "Valid from"
+msgstr "Действителен с"
+
+msgid "Valid until"
+msgstr "Действителен до"
+
+msgid "e.g. locale: \"fr\", \"fr-FR\" or \"fr_FR\""
+msgstr "напр. locale: «ru», «ru-RU» или «ru_RU»"
+
+msgid "e.g. zoneinfo: \"Indian/Reunion\""
+msgstr "напр. zoneinfo: «Europe/Moscow»"
+
+msgid "Validate Signatures"
+msgstr "Проверять подписи"
+
+msgid "Checks the signature of the ID token against the provider keys (JWKS). Disabled by default: the token is then trusted as received from the token endpoint over TLS, and only its claims (issuer, audience, expiry, nonce) are checked."
+msgstr "Проверяет подпись ID-токена по ключам провайдера (JWKS). По умолчанию отключено: токен считается доверенным, как полученный от token-эндпоинта по TLS, и проверяются только его claims (издатель, аудитория, срок действия, nonce)."
+
+msgid "Sign out from the provider on logout"
+msgstr "Также завершать сеанс у провайдера"
+
+msgid "On GLPI logout, also ends the session on the provider (RP-Initiated Logout) and returns to the login page. Requires the provider to expose an end_session_endpoint and the URI below to be registered there. Disabled by default."
+msgstr "При выходе из GLPI также завершает сеанс у провайдера (RP-Initiated Logout) и возвращает на страницу входа. Требуется, чтобы провайдер предоставлял end_session_endpoint, а указанный ниже URI был у него зарегистрирован. По умолчанию отключено."
+
+msgid "Post-logout redirect URI to register on the provider"
+msgstr "URI перенаправления после выхода для регистрации у провайдера"
+
+msgid "Authorization management"
+msgstr "Управление полномочиями"
+
+msgid "Claims usable in rules"
+msgstr "Claim, доступные в правилах"
+
+msgid "OIDC provider"
+msgstr "Провайдер OIDC"
+
+msgid "OIDC claim: %s"
+msgstr "Claim OIDC: %s"
+
+msgid "A GLPI user is created at first login. Attributes are only set at creation, unless synchronization is enabled."
+msgstr "Пользователь GLPI создаётся при первом входе. Атрибуты задаются только при создании, если не включена синхронизация."
+
+msgid "Apply the authorization rules on each login"
+msgstr "Применять правила полномочий при каждом входе"
+
+msgid "Re-applies the GLPI authorization rules at every login: profiles, entities, groups and default values. Otherwise they are only applied at creation. A login refusal rule always applies. Disabled by default."
+msgstr "Заново применяет правила полномочий GLPI при каждом входе: профили, сущности, группы и значения по умолчанию. Иначе они применяются только при создании. Правило запрета входа действует всегда. По умолчанию отключено."
+
+msgid "When the authorization rules are applied at login, also removes the dynamic groups that the rules no longer grant. Groups added manually are never touched. Disabled by default."
+msgstr "Когда правила полномочий применяются при входе, также удаляет динамические группы, которые правила больше не выдают. Группы, добавленные вручную, не изменяются. По умолчанию отключено."
+
+msgid "Withdraw obsolete groups on each login"
+msgstr "Удалять устаревшие группы при каждом входе"
+
+msgid "Profiles, entities, groups, default values and login refusal are granted by the GLPI authorization rules, from the claims declared below."
+msgstr "Профили, сущности, группы, значения по умолчанию и запрет входа выдаются правилами полномочий GLPI на основе объявленных ниже claim."
+
+msgid "No active rule with an action uses an OpenID Connect criterion: the claims grant nothing."
+msgstr "Ни одно активное правило с действием не использует критерий OpenID Connect: claim ничего не выдают."
+
+msgid "As the rules are applied at each login, the dynamic profiles of existing users are withdrawn unless another rule grants them."
+msgstr "Поскольку правила применяются при каждом входе, динамические профили существующих пользователей отзываются, если их не выдаёт другое правило."
+
+msgid "Criteria available in the rules"
+msgstr "Критерии, доступные в правилах"
+
+msgid "Rules using OpenID Connect criteria"
+msgstr "Правила с критериями OpenID Connect"
+
+msgid "No action"
+msgstr "Нет действий"
+
+msgid "Type a claim name"
+msgstr "Введите имя claim"
+
+msgid "Type a claim name then press Enter (letters, digits and _ . : / - only). Save the form: each claim becomes a criterion of the authorization rules."
+msgstr "Введите имя claim и нажмите Enter (только буквы, цифры и _ . : / -). Сохраните форму: каждый claim станет критерием правил полномочий."
+
+msgid "Too many claims: shorten the list (255 characters maximum)."
+msgstr "Слишком много claim: сократите список (не более 255 символов)."
+
+msgid "Type a scope name"
+msgstr "Введите имя scope"
+
+msgid "Type a scope name then press Enter. The openid scope is always requested."
+msgstr "Введите имя scope и нажмите Enter. Scope openid запрашивается всегда."
+
+msgid "Invalid scope: %s"
+msgstr "Недопустимый scope: %s"
+
+msgid "Too many scopes: shorten the list (255 characters maximum)."
+msgstr "Слишком много scope: сократите список (не более 255 символов)."

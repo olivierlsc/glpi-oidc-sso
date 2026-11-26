@@ -1,0 +1,254 @@
+# Traductions English du plugin oidcsso
+msgid ""
+msgstr ""
+"Project-Id-Version: oidcsso\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en_GB\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "A provider with the same issuer and client ID already exists."
+msgstr "A provider with the same issuer and client ID already exists."
+
+msgid "An inactive provider is not offered on the login page."
+msgstr "An inactive provider is not offered on the login page."
+
+msgid "Attribute mapping"
+msgstr "Attribute mapping"
+
+msgid "Back to the login page"
+msgstr "Back to the login page"
+
+msgid "Client ID"
+msgstr "Client ID"
+
+msgid "Client secret"
+msgstr "Client secret"
+
+msgid "Continue"
+msgstr "Continue"
+
+msgid "Copied"
+msgstr "Copied"
+
+msgid "Copy"
+msgstr "Copy"
+
+msgid "Email"
+msgstr "Email"
+
+msgid "Enter the issuer, not the discovery URL (without /.well-known/openid-configuration)."
+msgstr "Enter the issuer, not the discovery URL (without /.well-known/openid-configuration)."
+
+msgid "First name"
+msgstr "First name"
+
+msgid "Free text"
+msgstr "Free text"
+
+msgid "GLPI attribute"
+msgstr "GLPI attribute"
+
+msgid "ISO 8601 date or Unix timestamp"
+msgstr "ISO 8601 date or Unix timestamp"
+
+msgid "ISO 8601 date or Unix timestamp. After this date the user can no longer log in."
+msgstr "ISO 8601 date or Unix timestamp. After this date the user can no longer log in."
+
+msgid "Identity provider"
+msgstr "Identity provider"
+
+#, php-format
+msgid "Invalid claim name: %s"
+msgstr "Invalid claim name: %s"
+
+msgid "Issuer"
+msgstr "Issuer"
+
+msgid "Language"
+msgstr "Language"
+
+msgid "Last name"
+msgstr "Last name"
+
+msgid "Leave empty to keep the current secret."
+msgstr "Leave empty to keep the current secret."
+
+msgid "Match each GLPI user attribute with the OIDC claim that provides it (ID token, completed by UserInfo). Only the username is mandatory."
+msgstr "Match each GLPI user attribute with the OIDC claim that provides it (ID token, completed by UserInfo). Only the username is mandatory."
+
+msgid "Mobile phone"
+msgstr "Mobile phone"
+
+msgid "Nickname"
+msgstr "Nickname"
+
+msgid "Not synchronized"
+msgstr "Not synchronized"
+
+msgid "OIDC claim"
+msgstr "OIDC claim"
+
+msgid "OIDC identity provider"
+msgid_plural "OIDC identity providers"
+msgstr[0] "OIDC identity provider"
+msgstr[1] "OIDC identity providers"
+
+msgid "Phone"
+msgstr "Phone"
+
+msgid "Phone 2"
+msgstr "Phone 2"
+
+msgid "Redirect URI to register on the provider"
+msgstr "Redirect URI to register on the provider"
+
+msgid "Registration number"
+msgstr "Registration number"
+
+msgid "Registration on the provider"
+msgstr "Registration on the provider"
+
+msgid "Required"
+msgstr "Required"
+
+msgid "Scopes"
+msgstr "Scopes"
+
+#, php-format
+msgid "Sign in with %s"
+msgstr "Sign in with %s"
+
+msgid "Sign in with an external provider"
+msgstr "Sign in with an external provider"
+
+msgid "Single sign-on failed."
+msgstr "Single sign-on failed."
+
+msgid "Single sign-on is currently unavailable."
+msgstr "Single sign-on is currently unavailable."
+
+msgid "Synchronize the user on each login"
+msgstr "Synchronize the user on each login"
+
+msgid "The client secret is mandatory."
+msgstr "The client secret is mandatory."
+
+#, php-format
+msgid "The field \"%s\" is mandatory."
+msgstr "The field \"%s\" is mandatory."
+
+msgid "The issuer must be an HTTPS URL without query or fragment."
+msgstr "The issuer must be an HTTPS URL without query or fragment."
+
+msgid "The username attribute mapping is mandatory."
+msgstr "The username attribute mapping is mandatory."
+
+msgid "Time zone"
+msgstr "Time zone"
+
+msgid "URL of the OpenID Provider (iss). Must exactly match the \"iss\" claim of its tokens."
+msgstr "URL of the OpenID Provider (iss). Must exactly match the \"iss\" claim of its tokens."
+
+msgid "Updates the mapped attributes of an existing GLPI user at every login (empty claims never erase a value). Disabled by default."
+msgstr "Updates the mapped attributes of an existing GLPI user at every login (empty claims never erase a value). Disabled by default."
+
+msgid "User provisioning"
+msgstr "User provisioning"
+
+msgid "Username"
+msgstr "Username"
+
+msgid "Valid from"
+msgstr "Valid from"
+
+msgid "Valid until"
+msgstr "Valid until"
+
+msgid "e.g. locale: \"fr\", \"fr-FR\" or \"fr_FR\""
+msgstr "e.g. locale: \"fr\", \"fr-FR\" or \"fr_FR\""
+
+msgid "e.g. zoneinfo: \"Indian/Reunion\""
+msgstr "e.g. zoneinfo: \"Indian/Reunion\""
+
+msgid "Validate Signatures"
+msgstr "Validate Signatures"
+
+msgid "Checks the signature of the ID token against the provider keys (JWKS). Disabled by default: the token is then trusted as received from the token endpoint over TLS, and only its claims (issuer, audience, expiry, nonce) are checked."
+msgstr "Checks the signature of the ID token against the provider keys (JWKS). Disabled by default: the token is then trusted as received from the token endpoint over TLS, and only its claims (issuer, audience, expiry, nonce) are checked."
+
+msgid "Sign out from the provider on logout"
+msgstr "Sign out from the provider on logout"
+
+msgid "On GLPI logout, also ends the session on the provider (RP-Initiated Logout) and returns to the login page. Requires the provider to expose an end_session_endpoint and the URI below to be registered there. Disabled by default."
+msgstr "On GLPI logout, also ends the session on the provider (RP-Initiated Logout) and returns to the login page. Requires the provider to expose an end_session_endpoint and the URI below to be registered there. Disabled by default."
+
+msgid "Post-logout redirect URI to register on the provider"
+msgstr "Post-logout redirect URI to register on the provider"
+
+msgid "Authorization management"
+msgstr "Authorization management"
+
+msgid "Claims usable in rules"
+msgstr "Claims usable in rules"
+
+msgid "OIDC provider"
+msgstr "OIDC provider"
+
+msgid "OIDC claim: %s"
+msgstr "OIDC claim: %s"
+
+msgid "A GLPI user is created at first login. Attributes are only set at creation, unless synchronization is enabled."
+msgstr "A GLPI user is created at first login. Attributes are only set at creation, unless synchronization is enabled."
+
+msgid "Apply the authorization rules on each login"
+msgstr "Apply the authorization rules on each login"
+
+msgid "Re-applies the GLPI authorization rules at every login: profiles, entities, groups and default values. Otherwise they are only applied at creation. A login refusal rule always applies. Disabled by default."
+msgstr "Re-applies the GLPI authorization rules at every login: profiles, entities, groups and default values. Otherwise they are only applied at creation. A login refusal rule always applies. Disabled by default."
+
+msgid "When the authorization rules are applied at login, also removes the dynamic groups that the rules no longer grant. Groups added manually are never touched. Disabled by default."
+msgstr "When the authorization rules are applied at login, also removes the dynamic groups that the rules no longer grant. Groups added manually are never touched. Disabled by default."
+
+msgid "Withdraw obsolete groups on each login"
+msgstr "Withdraw obsolete groups on each login"
+
+msgid "Profiles, entities, groups, default values and login refusal are granted by the GLPI authorization rules, from the claims declared below."
+msgstr "Profiles, entities, groups, default values and login refusal are granted by the GLPI authorization rules, from the claims declared below."
+
+msgid "No active rule with an action uses an OpenID Connect criterion: the claims grant nothing."
+msgstr "No active rule with an action uses an OpenID Connect criterion: the claims grant nothing."
+
+msgid "As the rules are applied at each login, the dynamic profiles of existing users are withdrawn unless another rule grants them."
+msgstr "As the rules are applied at each login, the dynamic profiles of existing users are withdrawn unless another rule grants them."
+
+msgid "Criteria available in the rules"
+msgstr "Criteria available in the rules"
+
+msgid "Rules using OpenID Connect criteria"
+msgstr "Rules using OpenID Connect criteria"
+
+msgid "No action"
+msgstr "No action"
+
+msgid "Type a claim name"
+msgstr "Type a claim name"
+
+msgid "Type a claim name then press Enter (letters, digits and _ . : / - only). Save the form: each claim becomes a criterion of the authorization rules."
+msgstr "Type a claim name then press Enter (letters, digits and _ . : / - only). Save the form: each claim becomes a criterion of the authorization rules."
+
+msgid "Too many claims: shorten the list (255 characters maximum)."
+msgstr "Too many claims: shorten the list (255 characters maximum)."
+
+msgid "Type a scope name"
+msgstr "Type a scope name"
+
+msgid "Type a scope name then press Enter. The openid scope is always requested."
+msgstr "Type a scope name then press Enter. The openid scope is always requested."
+
+msgid "Invalid scope: %s"
+msgstr "Invalid scope: %s"
+
+msgid "Too many scopes: shorten the list (255 characters maximum)."
+msgstr "Too many scopes: shorten the list (255 characters maximum)."

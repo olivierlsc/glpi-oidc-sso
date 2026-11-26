@@ -1,0 +1,254 @@
+# Traductions Nederlands du plugin oidcsso (à relire par un locuteur natif)
+msgid ""
+msgstr ""
+"Project-Id-Version: oidcsso\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: nl_NL\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "A provider with the same issuer and client ID already exists."
+msgstr "Er bestaat al een provider met dezelfde issuer en dezelfde client-ID."
+
+msgid "An inactive provider is not offered on the login page."
+msgstr "Een inactieve provider wordt niet aangeboden op de aanmeldpagina."
+
+msgid "Attribute mapping"
+msgstr "Attribuutkoppeling"
+
+msgid "Back to the login page"
+msgstr "Terug naar de aanmeldpagina"
+
+msgid "Client ID"
+msgstr "Client-ID"
+
+msgid "Client secret"
+msgstr "Client-secret"
+
+msgid "Continue"
+msgstr "Doorgaan"
+
+msgid "Copied"
+msgstr "Gekopieerd"
+
+msgid "Copy"
+msgstr "Kopiëren"
+
+msgid "Email"
+msgstr "E-mail"
+
+msgid "Enter the issuer, not the discovery URL (without /.well-known/openid-configuration)."
+msgstr "Geef de issuer op, niet de discovery-URL (zonder /.well-known/openid-configuration)."
+
+msgid "First name"
+msgstr "Voornaam"
+
+msgid "Free text"
+msgstr "Vrije tekst"
+
+msgid "GLPI attribute"
+msgstr "GLPI-attribuut"
+
+msgid "ISO 8601 date or Unix timestamp"
+msgstr "ISO 8601-datum of Unix-tijdstempel"
+
+msgid "ISO 8601 date or Unix timestamp. After this date the user can no longer log in."
+msgstr "ISO 8601-datum of Unix-tijdstempel. Na deze datum kan de gebruiker niet meer aanmelden."
+
+msgid "Identity provider"
+msgstr "Identiteitsprovider"
+
+#, php-format
+msgid "Invalid claim name: %s"
+msgstr "Ongeldige claimnaam: %s"
+
+msgid "Issuer"
+msgstr "Issuer"
+
+msgid "Language"
+msgstr "Taal"
+
+msgid "Last name"
+msgstr "Achternaam"
+
+msgid "Leave empty to keep the current secret."
+msgstr "Leeg laten om het huidige secret te behouden."
+
+msgid "Match each GLPI user attribute with the OIDC claim that provides it (ID token, completed by UserInfo). Only the username is mandatory."
+msgstr "Koppel elk GLPI-gebruikersattribuut aan de OIDC-claim die het levert (ID-token, aangevuld met UserInfo). Alleen de gebruikersnaam is verplicht."
+
+msgid "Mobile phone"
+msgstr "Mobiele telefoon"
+
+msgid "Nickname"
+msgstr "Bijnaam"
+
+msgid "Not synchronized"
+msgstr "Niet gesynchroniseerd"
+
+msgid "OIDC claim"
+msgstr "OIDC-claim"
+
+msgid "OIDC identity provider"
+msgid_plural "OIDC identity providers"
+msgstr[0] "OIDC-identiteitsprovider"
+msgstr[1] "OIDC-identiteitsproviders"
+
+msgid "Phone"
+msgstr "Telefoon"
+
+msgid "Phone 2"
+msgstr "Telefoon 2"
+
+msgid "Redirect URI to register on the provider"
+msgstr "Bij de provider te registreren redirect-URI"
+
+msgid "Registration number"
+msgstr "Registratienummer"
+
+msgid "Registration on the provider"
+msgstr "Registratie bij de provider"
+
+msgid "Required"
+msgstr "Verplicht"
+
+msgid "Scopes"
+msgstr "Scopes"
+
+#, php-format
+msgid "Sign in with %s"
+msgstr "Aanmelden met %s"
+
+msgid "Sign in with an external provider"
+msgstr "Aanmelden met een externe provider"
+
+msgid "Single sign-on failed."
+msgstr "Single sign-on is mislukt."
+
+msgid "Single sign-on is currently unavailable."
+msgstr "Single sign-on is momenteel niet beschikbaar."
+
+msgid "Synchronize the user on each login"
+msgstr "Gebruiker bij elke aanmelding synchroniseren"
+
+msgid "The client secret is mandatory."
+msgstr "Het client-secret is verplicht."
+
+#, php-format
+msgid "The field \"%s\" is mandatory."
+msgstr "Het veld ‘%s’ is verplicht."
+
+msgid "The issuer must be an HTTPS URL without query or fragment."
+msgstr "De issuer moet een HTTPS-URL zijn zonder query of fragment."
+
+msgid "The username attribute mapping is mandatory."
+msgstr "De koppeling van de gebruikersnaam is verplicht."
+
+msgid "Time zone"
+msgstr "Tijdzone"
+
+msgid "URL of the OpenID Provider (iss). Must exactly match the \"iss\" claim of its tokens."
+msgstr "URL van de OpenID-provider (iss). Moet exact overeenkomen met de claim ‘iss’ van zijn tokens."
+
+msgid "Updates the mapped attributes of an existing GLPI user at every login (empty claims never erase a value). Disabled by default."
+msgstr "Werkt bij elke aanmelding de gekoppelde attributen van een bestaande GLPI-gebruiker bij (lege claims wissen nooit een waarde). Standaard uitgeschakeld."
+
+msgid "User provisioning"
+msgstr "Gebruikersprovisioning"
+
+msgid "Username"
+msgstr "Gebruikersnaam"
+
+msgid "Valid from"
+msgstr "Geldig vanaf"
+
+msgid "Valid until"
+msgstr "Geldig tot"
+
+msgid "e.g. locale: \"fr\", \"fr-FR\" or \"fr_FR\""
+msgstr "bijv. locale: ‘nl’, ‘nl-NL’ of ‘nl_NL’"
+
+msgid "e.g. zoneinfo: \"Indian/Reunion\""
+msgstr "bijv. zoneinfo: ‘Europe/Amsterdam’"
+
+msgid "Validate Signatures"
+msgstr "Handtekeningen valideren"
+
+msgid "Checks the signature of the ID token against the provider keys (JWKS). Disabled by default: the token is then trusted as received from the token endpoint over TLS, and only its claims (issuer, audience, expiry, nonce) are checked."
+msgstr "Controleert de handtekening van het ID-token met de sleutels van de provider (JWKS). Standaard uitgeschakeld: het token wordt dan vertrouwd zoals ontvangen van het tokeneindpunt via TLS en alleen de claims (uitgever, doelgroep, verloop, nonce) worden gecontroleerd."
+
+msgid "Sign out from the provider on logout"
+msgstr "Ook afmelden bij de provider"
+
+msgid "On GLPI logout, also ends the session on the provider (RP-Initiated Logout) and returns to the login page. Requires the provider to expose an end_session_endpoint and the URI below to be registered there. Disabled by default."
+msgstr "Bij het afmelden bij GLPI wordt ook de sessie bij de provider beëindigd (RP-Initiated Logout) en keert u terug naar de aanmeldpagina. Vereist dat de provider een end_session_endpoint aanbiedt en dat de onderstaande URI daar is geregistreerd. Standaard uitgeschakeld."
+
+msgid "Post-logout redirect URI to register on the provider"
+msgstr "Na afmelden te registreren omleidings-URI bij de provider"
+
+msgid "Authorization management"
+msgstr "Beheer van machtigingen"
+
+msgid "Claims usable in rules"
+msgstr "Claims die in regels bruikbaar zijn"
+
+msgid "OIDC provider"
+msgstr "OIDC-provider"
+
+msgid "OIDC claim: %s"
+msgstr "OIDC-claim: %s"
+
+msgid "A GLPI user is created at first login. Attributes are only set at creation, unless synchronization is enabled."
+msgstr "Een GLPI-gebruiker wordt bij de eerste aanmelding aangemaakt. Attributen worden alleen bij het aanmaken ingesteld, tenzij synchronisatie is ingeschakeld."
+
+msgid "Apply the authorization rules on each login"
+msgstr "Machtigingsregels bij elke aanmelding toepassen"
+
+msgid "Re-applies the GLPI authorization rules at every login: profiles, entities, groups and default values. Otherwise they are only applied at creation. A login refusal rule always applies. Disabled by default."
+msgstr "Past de GLPI-machtigingsregels bij elke aanmelding opnieuw toe: profielen, entiteiten, groepen en standaardwaarden. Anders alleen bij het aanmaken. Een regel die aanmelding weigert, geldt altijd. Standaard uitgeschakeld."
+
+msgid "When the authorization rules are applied at login, also removes the dynamic groups that the rules no longer grant. Groups added manually are never touched. Disabled by default."
+msgstr "Wanneer de machtigingsregels bij aanmelding worden toegepast, worden ook de dynamische groepen verwijderd die de regels niet meer toekennen. Handmatig toegevoegde groepen worden nooit gewijzigd. Standaard uitgeschakeld."
+
+msgid "Withdraw obsolete groups on each login"
+msgstr "Verouderde groepen bij elke aanmelding verwijderen"
+
+msgid "Profiles, entities, groups, default values and login refusal are granted by the GLPI authorization rules, from the claims declared below."
+msgstr "Profielen, entiteiten, groepen, standaardwaarden en weigering van aanmelding worden toegekend door de GLPI-machtigingsregels, op basis van de hieronder opgegeven claims."
+
+msgid "No active rule with an action uses an OpenID Connect criterion: the claims grant nothing."
+msgstr "Geen actieve regel met een actie gebruikt een OpenID Connect-criterium: de claims kennen niets toe."
+
+msgid "As the rules are applied at each login, the dynamic profiles of existing users are withdrawn unless another rule grants them."
+msgstr "Omdat de regels bij elke aanmelding worden toegepast, worden de dynamische profielen van bestaande gebruikers ingetrokken, tenzij een andere regel ze toekent."
+
+msgid "Criteria available in the rules"
+msgstr "Beschikbare criteria in de regels"
+
+msgid "Rules using OpenID Connect criteria"
+msgstr "Regels met OpenID Connect-criteria"
+
+msgid "No action"
+msgstr "Geen actie"
+
+msgid "Type a claim name"
+msgstr "Typ een claimnaam"
+
+msgid "Type a claim name then press Enter (letters, digits and _ . : / - only). Save the form: each claim becomes a criterion of the authorization rules."
+msgstr "Typ een claimnaam en druk op Enter (alleen letters, cijfers en _ . : / -). Sla het formulier op: elke claim wordt een criterium van de machtigingsregels."
+
+msgid "Too many claims: shorten the list (255 characters maximum)."
+msgstr "Te veel claims: kort de lijst in (maximaal 255 tekens)."
+
+msgid "Type a scope name"
+msgstr "Typ een scopenaam"
+
+msgid "Type a scope name then press Enter. The openid scope is always requested."
+msgstr "Typ een scopenaam en druk op Enter. De scope openid wordt altijd opgevraagd."
+
+msgid "Invalid scope: %s"
+msgstr "Ongeldige scope: %s"
+
+msgid "Too many scopes: shorten the list (255 characters maximum)."
+msgstr "Te veel scopes: kort de lijst in (maximaal 255 tekens)."

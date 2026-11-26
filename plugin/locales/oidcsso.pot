@@ -1,0 +1,334 @@
+# Chaînes du plugin oidcsso (généré par scripts/locales.py extract)
+msgid ""
+msgstr ""
+"Project-Id-Version: oidcsso\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: plugin/templates/provider.html.twig:190
+msgid "A GLPI user is created at first login. Attributes are only set at creation, unless synchronization is enabled."
+msgstr ""
+
+#: plugin/src/Provider.php:589
+msgid "A provider with the same issuer and client ID already exists."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:14
+msgid "An inactive provider is not offered on the login page."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:177
+msgid "Apply the authorization rules on each login"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:123
+msgid "As the rules are applied at each login, the dynamic profiles of existing users are withdrawn unless another rule grants them."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:51
+msgid "Attribute mapping"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:108
+msgid "Authorization management"
+msgstr ""
+
+#: plugin/front/callback.php:65 plugin/front/login.php:34
+msgid "Back to the login page"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:47
+msgid "Checks the signature of the ID token against the provider keys (JWKS). Disabled by default: the token is then trusted as received from the token endpoint over TLS, and only its claims (issuer, audience, expiry, nonce) are checked."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:133
+msgid "Claims usable in rules"
+msgstr ""
+
+#: plugin/src/Provider.php:111 plugin/templates/provider.html.twig:23
+msgid "Client ID"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:24
+msgid "Client secret"
+msgstr ""
+
+#: plugin/front/callback.php:56
+msgid "Continue"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:267
+msgid "Copied"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:209 plugin/templates/provider.html.twig:210 plugin/templates/provider.html.twig:220 plugin/templates/provider.html.twig:221
+msgid "Copy"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:147
+msgid "Criteria available in the rules"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:71
+msgid "Email"
+msgstr ""
+
+#: plugin/src/Provider.php:545
+msgid "Enter the issuer, not the discovery URL (without /.well-known/openid-configuration)."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:70
+msgid "First name"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:76
+msgid "Free text"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:61
+msgid "GLPI attribute"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:79
+msgid "ISO 8601 date or Unix timestamp"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:80
+msgid "ISO 8601 date or Unix timestamp. After this date the user can no longer log in."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:10
+msgid "Identity provider"
+msgstr ""
+
+#: plugin/src/Provider.php:509 plugin/src/Provider.php:522
+#, php-format
+msgid "Invalid claim name: %s"
+msgstr ""
+
+#: plugin/src/Provider.php:568
+#, php-format
+msgid "Invalid scope: %s"
+msgstr ""
+
+#: plugin/src/Provider.php:109 plugin/templates/provider.html.twig:17
+msgid "Issuer"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:77
+msgid "Language"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:69
+msgid "Last name"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:28
+msgid "Leave empty to keep the current secret."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:55
+msgid "Match each GLPI user attribute with the OIDC claim that provides it (ID token, completed by UserInfo). Only the username is mandatory."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:73
+msgid "Mobile phone"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:76
+msgid "Nickname"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:168
+msgid "No action"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:121
+msgid "No active rule with an action uses an OpenID Connect criterion: the claims grant nothing."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:97
+msgid "Not synchronized"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:63
+msgid "OIDC claim"
+msgstr ""
+
+#: plugin/src/Provider.php:132 plugin/src/Rights.php:62
+#, php-format
+msgid "OIDC claim: %s"
+msgstr ""
+
+#: plugin/src/Provider.php:69
+msgid "OIDC identity provider"
+msgid_plural "OIDC identity providers"
+msgstr[0] ""
+msgstr[1] ""
+
+#: plugin/src/Provider.php:130 plugin/src/Rights.php:51
+msgid "OIDC provider"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:201
+msgid "On GLPI logout, also ends the session on the provider (RP-Initiated Logout) and returns to the login page. Requires the provider to expose an end_session_endpoint and the URI below to be registered there. Disabled by default."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:72
+msgid "Phone"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:75
+msgid "Phone 2"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:216
+msgid "Post-logout redirect URI to register on the provider"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:112
+msgid "Profiles, entities, groups, default values and login refusal are granted by the GLPI authorization rules, from the claims declared below."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:178
+msgid "Re-applies the GLPI authorization rules at every login: profiles, entities, groups and default values. Otherwise they are only applied at creation. A login refusal rule always applies. Disabled by default."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:205
+msgid "Redirect URI to register on the provider"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:74
+msgid "Registration number"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:198
+msgid "Registration on the provider"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:90
+msgid "Required"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:157
+msgid "Rules using OpenID Connect criteria"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:33
+msgid "Scopes"
+msgstr ""
+
+#: plugin/src/Provider.php:463
+#, php-format
+msgid "Sign in with %s"
+msgstr ""
+
+#: plugin/src/Provider.php:479
+msgid "Sign in with an external provider"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:200
+msgid "Sign out from the provider on logout"
+msgstr ""
+
+#: plugin/front/callback.php:64
+msgid "Single sign-on failed."
+msgstr ""
+
+#: plugin/front/login.php:33
+msgid "Single sign-on is currently unavailable."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:193
+msgid "Synchronize the user on each login"
+msgstr ""
+
+#: plugin/src/Provider.php:231
+msgid "The client secret is mandatory."
+msgstr ""
+
+#: plugin/src/Provider.php:535 plugin/src/Provider.php:538
+#, php-format
+msgid "The field \"%s\" is mandatory."
+msgstr ""
+
+#: plugin/src/Provider.php:554
+msgid "The issuer must be an HTTPS URL without query or fragment."
+msgstr ""
+
+#: plugin/src/Provider.php:501 plugin/src/Provider.php:507
+msgid "The username attribute mapping is mandatory."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:78
+msgid "Time zone"
+msgstr ""
+
+#: plugin/src/Provider.php:527
+msgid "Too many claims: shorten the list (255 characters maximum)."
+msgstr ""
+
+#: plugin/src/Provider.php:576
+msgid "Too many scopes: shorten the list (255 characters maximum)."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:136
+msgid "Type a claim name"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:142
+msgid "Type a claim name then press Enter (letters, digits and _ . : / - only). Save the form: each claim becomes a criterion of the authorization rules."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:36
+msgid "Type a scope name"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:42
+msgid "Type a scope name then press Enter. The openid scope is always requested."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:20
+msgid "URL of the OpenID Provider (iss). Must exactly match the \"iss\" claim of its tokens."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:194
+msgid "Updates the mapped attributes of an existing GLPI user at every login (empty claims never erase a value). Disabled by default."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:186
+msgid "User provisioning"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:68
+msgid "Username"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:79
+msgid "Valid from"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:80
+msgid "Valid until"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:46
+msgid "Validate Signatures"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:182
+msgid "When the authorization rules are applied at login, also removes the dynamic groups that the rules no longer grant. Groups added manually are never touched. Disabled by default."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:181
+msgid "Withdraw obsolete groups on each login"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:77
+msgid "e.g. locale: \"fr\", \"fr-FR\" or \"fr_FR\""
+msgstr ""
+
+#: plugin/templates/provider.html.twig:78
+msgid "e.g. zoneinfo: \"Indian/Reunion\""
+msgstr ""

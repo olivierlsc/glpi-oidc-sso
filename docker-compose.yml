@@ -1,0 +1,40 @@
+services:
+  mariadb:
+    image: mariadb:11
+    container_name: mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: glpi
+      MARIADB_USER: glpi
+      MARIADB_PASSWORD: glpi
+    volumes:
+      - .docker/mariadb/data:/var/lib/mysql:z
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 20
+
+  glpi:
+    image: glpi/glpi:${GLPI_VERSION}
+    container_name: glpi
+    restart: unless-stopped
+    environment:
+      # Installation / mise à jour automatiques gérées par l'image officielle
+      GLPI_DB_HOST: mariadb
+      GLPI_DB_PORT: "3306"
+      GLPI_DB_NAME: glpi
+      GLPI_DB_USER: glpi
+      GLPI_DB_PASSWORD: glpi
+    ports:
+      - "${GLPI_PORT}:80"
+    volumes:
+      # config, files, logs, marketplace
+      - .docker/glpi:/var/glpi:z
+      # Le code du plugin est monté à chaud : pas de rebuild nécessaire
+      - ./plugin:/var/www/glpi/plugins/${PLUGIN_KEY}
+      # Magasin de certificats de l'hôte (contient les AC CNAM) : requis pour joindre l'OP en HTTPS
+      - /etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro
+    depends_on:
+      mariadb:
+        condition: service_healthy

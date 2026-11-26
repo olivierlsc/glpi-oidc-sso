@@ -1,0 +1,253 @@
+# Traductions 简体中文 du plugin oidcsso (à relire par un locuteur natif)
+msgid ""
+msgstr ""
+"Project-Id-Version: oidcsso\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: zh_CN\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "A provider with the same issuer and client ID already exists."
+msgstr "已存在具有相同颁发者（issuer）和客户端 ID 的提供商。"
+
+msgid "An inactive provider is not offered on the login page."
+msgstr "未启用的提供商不会显示在登录页面上。"
+
+msgid "Attribute mapping"
+msgstr "属性映射"
+
+msgid "Back to the login page"
+msgstr "返回登录页面"
+
+msgid "Client ID"
+msgstr "客户端 ID"
+
+msgid "Client secret"
+msgstr "客户端密钥"
+
+msgid "Continue"
+msgstr "继续"
+
+msgid "Copied"
+msgstr "已复制"
+
+msgid "Copy"
+msgstr "复制"
+
+msgid "Email"
+msgstr "电子邮件"
+
+msgid "Enter the issuer, not the discovery URL (without /.well-known/openid-configuration)."
+msgstr "请填写颁发者（issuer），而不是发现 URL（不含 /.well-known/openid-configuration）。"
+
+msgid "First name"
+msgstr "名"
+
+msgid "Free text"
+msgstr "自由文本"
+
+msgid "GLPI attribute"
+msgstr "GLPI 属性"
+
+msgid "ISO 8601 date or Unix timestamp"
+msgstr "ISO 8601 日期或 Unix 时间戳"
+
+msgid "ISO 8601 date or Unix timestamp. After this date the user can no longer log in."
+msgstr "ISO 8601 日期或 Unix 时间戳。超过该日期后，用户将无法登录。"
+
+msgid "Identity provider"
+msgstr "身份提供商"
+
+#, php-format
+msgid "Invalid claim name: %s"
+msgstr "无效的 claim 名称：%s"
+
+msgid "Issuer"
+msgstr "颁发者（issuer）"
+
+msgid "Language"
+msgstr "语言"
+
+msgid "Last name"
+msgstr "姓"
+
+msgid "Leave empty to keep the current secret."
+msgstr "留空以保留当前密钥。"
+
+msgid "Match each GLPI user attribute with the OIDC claim that provides it (ID token, completed by UserInfo). Only the username is mandatory."
+msgstr "将每个 GLPI 用户属性与提供该属性的 OIDC claim 对应（ID 令牌，由 UserInfo 补充）。只有用户名是必填的。"
+
+msgid "Mobile phone"
+msgstr "手机"
+
+msgid "Nickname"
+msgstr "昵称"
+
+msgid "Not synchronized"
+msgstr "不同步"
+
+msgid "OIDC claim"
+msgstr "OIDC claim"
+
+msgid "OIDC identity provider"
+msgid_plural "OIDC identity providers"
+msgstr[0] "OIDC 身份提供商"
+
+msgid "Phone"
+msgstr "电话"
+
+msgid "Phone 2"
+msgstr "电话 2"
+
+msgid "Redirect URI to register on the provider"
+msgstr "需要在提供商处注册的重定向 URI"
+
+msgid "Registration number"
+msgstr "工号"
+
+msgid "Registration on the provider"
+msgstr "在提供商处注册"
+
+msgid "Required"
+msgstr "必填"
+
+msgid "Scopes"
+msgstr "Scopes"
+
+#, php-format
+msgid "Sign in with %s"
+msgstr "使用 %s 登录"
+
+msgid "Sign in with an external provider"
+msgstr "使用外部提供商登录"
+
+msgid "Single sign-on failed."
+msgstr "单点登录失败。"
+
+msgid "Single sign-on is currently unavailable."
+msgstr "单点登录暂时不可用。"
+
+msgid "Synchronize the user on each login"
+msgstr "每次登录时同步用户"
+
+msgid "The client secret is mandatory."
+msgstr "客户端密钥为必填项。"
+
+#, php-format
+msgid "The field \"%s\" is mandatory."
+msgstr "字段“%s”为必填项。"
+
+msgid "The issuer must be an HTTPS URL without query or fragment."
+msgstr "颁发者（issuer）必须是不含查询参数和片段的 HTTPS URL。"
+
+msgid "The username attribute mapping is mandatory."
+msgstr "用户名的属性映射为必填项。"
+
+msgid "Time zone"
+msgstr "时区"
+
+msgid "URL of the OpenID Provider (iss). Must exactly match the \"iss\" claim of its tokens."
+msgstr "OpenID 提供商的 URL（iss）。必须与其令牌的 “iss” claim 完全一致。"
+
+msgid "Updates the mapped attributes of an existing GLPI user at every login (empty claims never erase a value). Disabled by default."
+msgstr "每次登录时更新现有 GLPI 用户的已映射属性（空 claim 不会清除原有值）。默认停用。"
+
+msgid "User provisioning"
+msgstr "用户配置"
+
+msgid "Username"
+msgstr "用户名"
+
+msgid "Valid from"
+msgstr "有效期自"
+
+msgid "Valid until"
+msgstr "有效期至"
+
+msgid "e.g. locale: \"fr\", \"fr-FR\" or \"fr_FR\""
+msgstr "例如 locale：“zh”、“zh-CN” 或 “zh_CN”"
+
+msgid "e.g. zoneinfo: \"Indian/Reunion\""
+msgstr "例如 zoneinfo：“Asia/Shanghai”"
+
+msgid "Validate Signatures"
+msgstr "验证签名"
+
+msgid "Checks the signature of the ID token against the provider keys (JWKS). Disabled by default: the token is then trusted as received from the token endpoint over TLS, and only its claims (issuer, audience, expiry, nonce) are checked."
+msgstr "使用提供方的密钥 (JWKS) 验证 ID 令牌的签名。默认禁用：此时令牌被视为通过 TLS 从令牌端点接收的可信令牌，仅检查其声明（签发者、受众、过期时间、nonce）。"
+
+msgid "Sign out from the provider on logout"
+msgstr "同时退出提供方会话"
+
+msgid "On GLPI logout, also ends the session on the provider (RP-Initiated Logout) and returns to the login page. Requires the provider to expose an end_session_endpoint and the URI below to be registered there. Disabled by default."
+msgstr "退出 GLPI 时同时结束提供方的会话（RP-Initiated Logout），并返回登录页面。要求提供方公开 end_session_endpoint，并已在其上注册下方的 URI。默认禁用。"
+
+msgid "Post-logout redirect URI to register on the provider"
+msgstr "需在提供方注册的登出后重定向 URI"
+
+msgid "Authorization management"
+msgstr "授权管理"
+
+msgid "Claims usable in rules"
+msgstr "规则中可用的声明"
+
+msgid "OIDC provider"
+msgstr "OIDC 提供商"
+
+msgid "OIDC claim: %s"
+msgstr "OIDC 声明：%s"
+
+msgid "A GLPI user is created at first login. Attributes are only set at creation, unless synchronization is enabled."
+msgstr "首次登录时创建 GLPI 用户。除非启用同步，否则属性仅在创建时设置。"
+
+msgid "Apply the authorization rules on each login"
+msgstr "每次登录时应用授权规则"
+
+msgid "Re-applies the GLPI authorization rules at every login: profiles, entities, groups and default values. Otherwise they are only applied at creation. A login refusal rule always applies. Disabled by default."
+msgstr "每次登录时重新应用 GLPI 授权规则：配置文件、实体、组和默认值。否则仅在创建时应用。拒绝登录规则始终生效。默认禁用。"
+
+msgid "When the authorization rules are applied at login, also removes the dynamic groups that the rules no longer grant. Groups added manually are never touched. Disabled by default."
+msgstr "登录时应用授权规则的同时，移除规则不再授予的动态组。手动添加的组不会被修改。默认禁用。"
+
+msgid "Withdraw obsolete groups on each login"
+msgstr "每次登录时移除过期的组"
+
+msgid "Profiles, entities, groups, default values and login refusal are granted by the GLPI authorization rules, from the claims declared below."
+msgstr "配置文件、实体、组、默认值和拒绝登录由 GLPI 授权规则根据下面声明的声明项授予。"
+
+msgid "No active rule with an action uses an OpenID Connect criterion: the claims grant nothing."
+msgstr "没有带动作的启用规则使用 OpenID Connect 条件：声明不会授予任何内容。"
+
+msgid "As the rules are applied at each login, the dynamic profiles of existing users are withdrawn unless another rule grants them."
+msgstr "由于规则在每次登录时应用，现有用户的动态配置文件将被撤销，除非其他规则授予它们。"
+
+msgid "Criteria available in the rules"
+msgstr "规则中可用的条件"
+
+msgid "Rules using OpenID Connect criteria"
+msgstr "使用 OpenID Connect 条件的规则"
+
+msgid "No action"
+msgstr "无动作"
+
+msgid "Type a claim name"
+msgstr "输入声明名称"
+
+msgid "Type a claim name then press Enter (letters, digits and _ . : / - only). Save the form: each claim becomes a criterion of the authorization rules."
+msgstr "输入声明名称后按回车（仅限字母、数字和 _ . : / -）。保存表单后，每个声明都会成为授权规则的条件。"
+
+msgid "Too many claims: shorten the list (255 characters maximum)."
+msgstr "声明过多：请缩短列表（最多 255 个字符）。"
+
+msgid "Type a scope name"
+msgstr "输入 scope 名称"
+
+msgid "Type a scope name then press Enter. The openid scope is always requested."
+msgstr "输入 scope 名称后按回车键。openid scope 总是会被请求。"
+
+msgid "Invalid scope: %s"
+msgstr "无效的 scope：%s"
+
+msgid "Too many scopes: shorten the list (255 characters maximum)."
+msgstr "scope 过多：请缩短列表（最多 255 个字符）。"

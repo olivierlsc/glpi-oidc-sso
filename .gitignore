@@ -1,0 +1,6 @@
+.env
+.docker
+build/
+dist/
+phpunit.phar
+/.claude

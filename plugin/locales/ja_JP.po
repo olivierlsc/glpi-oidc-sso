@@ -1,0 +1,253 @@
+# Traductions 日本語 du plugin oidcsso (à relire par un locuteur natif)
+msgid ""
+msgstr ""
+"Project-Id-Version: oidcsso\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ja_JP\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "A provider with the same issuer and client ID already exists."
+msgstr "同じ発行者（issuer）とクライアント ID を持つプロバイダーが既に存在します。"
+
+msgid "An inactive provider is not offered on the login page."
+msgstr "無効なプロバイダーはログインページに表示されません。"
+
+msgid "Attribute mapping"
+msgstr "属性マッピング"
+
+msgid "Back to the login page"
+msgstr "ログインページに戻る"
+
+msgid "Client ID"
+msgstr "クライアント ID"
+
+msgid "Client secret"
+msgstr "クライアントシークレット"
+
+msgid "Continue"
+msgstr "続行"
+
+msgid "Copied"
+msgstr "コピーしました"
+
+msgid "Copy"
+msgstr "コピー"
+
+msgid "Email"
+msgstr "メールアドレス"
+
+msgid "Enter the issuer, not the discovery URL (without /.well-known/openid-configuration)."
+msgstr "検出 URL ではなく、発行者（issuer）を入力してください（/.well-known/openid-configuration は不要）。"
+
+msgid "First name"
+msgstr "名"
+
+msgid "Free text"
+msgstr "自由入力テキスト"
+
+msgid "GLPI attribute"
+msgstr "GLPI の属性"
+
+msgid "ISO 8601 date or Unix timestamp"
+msgstr "ISO 8601 形式の日付または Unix タイムスタンプ"
+
+msgid "ISO 8601 date or Unix timestamp. After this date the user can no longer log in."
+msgstr "ISO 8601 形式の日付または Unix タイムスタンプ。この日付以降、ユーザーはログインできなくなります。"
+
+msgid "Identity provider"
+msgstr "ID プロバイダー"
+
+#, php-format
+msgid "Invalid claim name: %s"
+msgstr "claim 名が無効です: %s"
+
+msgid "Issuer"
+msgstr "発行者（issuer）"
+
+msgid "Language"
+msgstr "言語"
+
+msgid "Last name"
+msgstr "姓"
+
+msgid "Leave empty to keep the current secret."
+msgstr "現在のシークレットを維持する場合は空のままにしてください。"
+
+msgid "Match each GLPI user attribute with the OIDC claim that provides it (ID token, completed by UserInfo). Only the username is mandatory."
+msgstr "GLPI ユーザーの各属性を、それを提供する OIDC claim に対応付けます（ID トークン、UserInfo で補完）。必須なのはユーザー名のみです。"
+
+msgid "Mobile phone"
+msgstr "携帯電話"
+
+msgid "Nickname"
+msgstr "ニックネーム"
+
+msgid "Not synchronized"
+msgstr "同期しない"
+
+msgid "OIDC claim"
+msgstr "OIDC claim"
+
+msgid "OIDC identity provider"
+msgid_plural "OIDC identity providers"
+msgstr[0] "OIDC ID プロバイダー"
+
+msgid "Phone"
+msgstr "電話"
+
+msgid "Phone 2"
+msgstr "電話 2"
+
+msgid "Redirect URI to register on the provider"
+msgstr "プロバイダーに登録するリダイレクト URI"
+
+msgid "Registration number"
+msgstr "社員番号"
+
+msgid "Registration on the provider"
+msgstr "プロバイダーへの登録"
+
+msgid "Required"
+msgstr "必須"
+
+msgid "Scopes"
+msgstr "Scopes"
+
+#, php-format
+msgid "Sign in with %s"
+msgstr "%s でログイン"
+
+msgid "Sign in with an external provider"
+msgstr "外部プロバイダーでログイン"
+
+msgid "Single sign-on failed."
+msgstr "シングルサインオンに失敗しました。"
+
+msgid "Single sign-on is currently unavailable."
+msgstr "シングルサインオンは現在ご利用いただけません。"
+
+msgid "Synchronize the user on each login"
+msgstr "ログインのたびにユーザーを同期する"
+
+msgid "The client secret is mandatory."
+msgstr "クライアントシークレットは必須です。"
+
+#, php-format
+msgid "The field \"%s\" is mandatory."
+msgstr "フィールド「%s」は必須です。"
+
+msgid "The issuer must be an HTTPS URL without query or fragment."
+msgstr "発行者（issuer）は、クエリやフラグメントを含まない HTTPS URL である必要があります。"
+
+msgid "The username attribute mapping is mandatory."
+msgstr "ユーザー名の属性マッピングは必須です。"
+
+msgid "Time zone"
+msgstr "タイムゾーン"
+
+msgid "URL of the OpenID Provider (iss). Must exactly match the \"iss\" claim of its tokens."
+msgstr "OpenID プロバイダーの URL（iss）。トークンの「iss」claim と完全に一致する必要があります。"
+
+msgid "Updates the mapped attributes of an existing GLPI user at every login (empty claims never erase a value). Disabled by default."
+msgstr "ログインのたびに、既存の GLPI ユーザーのマッピング済み属性を更新します（空の claim が既存の値を消すことはありません）。既定では無効です。"
+
+msgid "User provisioning"
+msgstr "ユーザーのプロビジョニング"
+
+msgid "Username"
+msgstr "ユーザー名"
+
+msgid "Valid from"
+msgstr "有効開始日"
+
+msgid "Valid until"
+msgstr "有効終了日"
+
+msgid "e.g. locale: \"fr\", \"fr-FR\" or \"fr_FR\""
+msgstr "例: locale: 「ja」「ja-JP」または「ja_JP」"
+
+msgid "e.g. zoneinfo: \"Indian/Reunion\""
+msgstr "例: zoneinfo: 「Asia/Tokyo」"
+
+msgid "Validate Signatures"
+msgstr "署名を検証する"
+
+msgid "Checks the signature of the ID token against the provider keys (JWKS). Disabled by default: the token is then trusted as received from the token endpoint over TLS, and only its claims (issuer, audience, expiry, nonce) are checked."
+msgstr "プロバイダーの鍵 (JWKS) で ID トークンの署名を検証します。既定では無効です。無効時は、TLS 経由でトークンエンドポイントから受信したトークンを信頼し、クレーム（発行者、オーディエンス、有効期限、nonce）のみを検査します。"
+
+msgid "Sign out from the provider on logout"
+msgstr "ログアウト時にプロバイダーからもサインアウトする"
+
+msgid "On GLPI logout, also ends the session on the provider (RP-Initiated Logout) and returns to the login page. Requires the provider to expose an end_session_endpoint and the URI below to be registered there. Disabled by default."
+msgstr "GLPI からのログアウト時にプロバイダー側のセッションも終了し（RP-Initiated Logout）、ログインページに戻ります。プロバイダーが end_session_endpoint を公開し、下記の URI が登録されている必要があります。既定では無効です。"
+
+msgid "Post-logout redirect URI to register on the provider"
+msgstr "プロバイダーに登録するログアウト後のリダイレクト URI"
+
+msgid "Authorization management"
+msgstr "権限管理"
+
+msgid "Claims usable in rules"
+msgstr "ルールで使用できるクレーム"
+
+msgid "OIDC provider"
+msgstr "OIDC プロバイダー"
+
+msgid "OIDC claim: %s"
+msgstr "OIDC クレーム：%s"
+
+msgid "A GLPI user is created at first login. Attributes are only set at creation, unless synchronization is enabled."
+msgstr "GLPI ユーザーは初回ログイン時に作成されます。同期が有効でない限り、属性は作成時にのみ設定されます。"
+
+msgid "Apply the authorization rules on each login"
+msgstr "ログインのたびに権限ルールを適用する"
+
+msgid "Re-applies the GLPI authorization rules at every login: profiles, entities, groups and default values. Otherwise they are only applied at creation. A login refusal rule always applies. Disabled by default."
+msgstr "ログインのたびに GLPI の権限ルール（プロファイル、エンティティ、グループ、既定値）を再適用します。無効の場合は作成時にのみ適用されます。ログイン拒否ルールは常に適用されます。既定では無効です。"
+
+msgid "When the authorization rules are applied at login, also removes the dynamic groups that the rules no longer grant. Groups added manually are never touched. Disabled by default."
+msgstr "ログイン時に権限ルールを適用する際、ルールが付与しなくなった動的グループも削除します。手動で追加したグループは変更されません。既定では無効です。"
+
+msgid "Withdraw obsolete groups on each login"
+msgstr "ログインのたびに不要になったグループを削除する"
+
+msgid "Profiles, entities, groups, default values and login refusal are granted by the GLPI authorization rules, from the claims declared below."
+msgstr "プロファイル、エンティティ、グループ、既定値、ログイン拒否は、下で宣言するクレームに基づき GLPI の権限ルールによって付与されます。"
+
+msgid "No active rule with an action uses an OpenID Connect criterion: the claims grant nothing."
+msgstr "アクションを持つ有効なルールで OpenID Connect の条件を使うものがありません。クレームは何も付与しません。"
+
+msgid "As the rules are applied at each login, the dynamic profiles of existing users are withdrawn unless another rule grants them."
+msgstr "ルールはログインのたびに適用されるため、他のルールが付与しない限り、既存ユーザーの動的プロファイルは取り消されます。"
+
+msgid "Criteria available in the rules"
+msgstr "ルールで使用できる条件"
+
+msgid "Rules using OpenID Connect criteria"
+msgstr "OpenID Connect の条件を使うルール"
+
+msgid "No action"
+msgstr "アクションなし"
+
+msgid "Type a claim name"
+msgstr "クレーム名を入力"
+
+msgid "Type a claim name then press Enter (letters, digits and _ . : / - only). Save the form: each claim becomes a criterion of the authorization rules."
+msgstr "クレーム名を入力して Enter を押します（英数字と _ . : / - のみ）。フォームを保存すると、各クレームが権限ルールの条件になります。"
+
+msgid "Too many claims: shorten the list (255 characters maximum)."
+msgstr "クレームが多すぎます。一覧を短くしてください（最大 255 文字）。"
+
+msgid "Type a scope name"
+msgstr "スコープ名を入力"
+
+msgid "Type a scope name then press Enter. The openid scope is always requested."
+msgstr "スコープ名を入力して Enter キーを押します。openid スコープは常に要求されます。"
+
+msgid "Invalid scope: %s"
+msgstr "無効なスコープ: %s"
+
+msgid "Too many scopes: shorten the list (255 characters maximum)."
+msgstr "スコープが多すぎます。リストを短くしてください（最大 255 文字）。"
