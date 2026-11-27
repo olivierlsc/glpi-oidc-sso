@@ -260,3 +260,68 @@ msgstr "Este plugin requer o PHP %s ou posterior."
 #, php-format
 msgid "This plugin requires the PHP library %s, normally provided by GLPI."
 msgstr "Este plugin requer a biblioteca PHP %s, normalmente fornecida pelo GLPI."
+
+msgid "Another active provider already redirects automatically."
+msgstr "Outro provedor ativo já redireciona automaticamente."
+
+msgid "At least one signature algorithm is mandatory."
+msgstr "Pelo menos um algoritmo de assinatura é obrigatório."
+
+#, php-format
+msgid "Authorization rules using OpenID Connect criteria have been deactivated: %s"
+msgstr "As regras de autorização que usam critérios do OpenID Connect foram desativadas: %s"
+
+#, php-format
+msgid "Invalid value for the field \"%s\"."
+msgstr "Valor inválido para o campo \"%s\"."
+
+#, php-format
+msgid "The clock skew must be a number of seconds between 0 and %d."
+msgstr "A diferença de relógio deve ser um número de segundos entre 0 e %d."
+
+#, php-format
+msgid "The field \"%s\" is too long (255 characters maximum)."
+msgstr "O campo \"%s\" é longo demais (máximo de 255 caracteres)."
+
+msgid "Unable to encrypt the client secret."
+msgstr "Não foi possível criptografar o segredo do cliente."
+
+#, php-format
+msgid "Unsupported signature algorithm: %s"
+msgstr "Algoritmo de assinatura não suportado: %s"
+
+msgid "Allow linking privileged accounts"
+msgstr "Permitir vincular contas privilegiadas"
+
+msgid "Allowed signing algorithms"
+msgstr "Algoritmos de assinatura permitidos"
+
+msgid "Automatic redirection"
+msgstr "Redirecionamento automático"
+
+msgid "Back-Channel Logout"
+msgstr "Logout back-channel"
+
+msgid "Clock skew (seconds)"
+msgstr "Diferença de relógio (segundos)"
+
+msgid "Create unknown users"
+msgstr "Criar usuários desconhecidos"
+
+msgid "First link by username"
+msgstr "Primeira vinculação por nome de usuário"
+
+msgid "First link by verified e-mail"
+msgstr "Primeira vinculação por e-mail verificado"
+
+msgid "Re-authentication"
+msgstr "Reautenticação"
+
+msgid "Second factor policy"
+msgstr "Política de segundo fator"
+
+msgid "The transitional username link cannot be turned back on."
+msgstr "A vinculação transitória por nome de usuário não pode ser reativada."
+
+msgid "Transitional username link"
+msgstr "Vinculação transitória por nome de usuário"

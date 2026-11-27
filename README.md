@@ -94,6 +94,33 @@ Volumes : `.docker/glpi` → `/var/glpi`, `.docker/mariadb/data` → `/var/lib/m
 
 Ces identifiants sont **réservés au développement local**.
 
+## Network, session and HTTP settings
+
+- Both stacks of `docker-compose.yml` publish their ports on `127.0.0.1` only: they cannot be reached from another
+  machine.
+- `SESSION_COOKIE_SAMESITE` sets `session.cookie_samesite` in the GLPI containers: `Strict` (default, as in the official
+  image) or `Lax`. Set it in `.env` or in the shell, then start the containers again.
+- An issuer or endpoint using plain HTTP is refused, `localhost` included, unless the server defines the constant
+  `PLUGIN_OIDCSSO_ALLOW_INSECURE_HTTP` to `true` (for instance in the GLPI file `config/local_define.php`). This is for
+  development and test stacks only: never define it in production. The development stack does not define it; the test
+  stack does.
+
+## Test stack
+
+The disposable test stack (profile `e2e`: GLPI 11, GLPI 12 and Keycloak, with dummy credentials) must be driven through
+`docker/e2e.sh` only, not with `docker compose` directly: the script uses its own compose project and volumes, separate
+from the development data.
+
+```bash
+docker/e2e.sh up 11                            # or: up 12, up (everything, Keycloak included)
+docker/e2e.sh install 11                       # install and activate the plugin
+docker/e2e.sh test 11 --colors=never           # PHPUnit; PHPUNIT_PHAR selects a local phar
+docker/e2e.sh lifecycle 11                     # destructive schema tests (install, upgrade, uninstall)
+docker/e2e.sh down                             # remove the containers and volumes of the test stack
+```
+
+The options are described at the top of [docker/e2e.sh](docker/e2e.sh).
+
 ## Développer le plugin
 
 Placer le code dans [plugin/](plugin/) (au minimum `setup.php` et `hook.php`). Le dossier est monté à chaud : les modifications
@@ -121,7 +148,7 @@ Documentation : [développer un plugin GLPI](https://glpi-developer-documentatio
 define('PLUGIN_OIDCSSO_VERSION', 'dev');
 ```
 
-Les en-têtes `@version dev` des fichiers PHP sont aussi remplacés. Les sources ne sont jamais modifiées.
+Les sources ne sont jamais modifiées.
 
 ## Internationalisation
 
@@ -191,19 +218,24 @@ le plugin avec les commandes `bin/console` ci-dessus ou depuis _Configuration > 
 
 ## CI/CD GitHub Actions
 
-Le workflow [.github/workflows/ci.yml](.github/workflows/ci.yml) s'exécute sur chaque pull request, chaque push sur `main` et chaque tag `v*`.
+The workflow [.github/workflows/ci.yml](.github/workflows/ci.yml) runs on every pull request, every push to `main` and
+every `v*` tag.
 
-| Job       | Contenu                                                                                                                  |
-| --------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `lint`    | `php -l` sur tout `plugin/` ; `make locales` ne doit produire aucune différence (`.pot` et `.mo` à jour)                  |
-| `test`    | Démarre la stack `docker compose` (GLPI + MariaDB), installe/active le plugin, lance PHPUnit (`make test`)               |
-| `package` | `make package` (après `lint` et `test`) ; archive `tar.gz` + `.sha256` disponible comme artefact du run                   |
+| Job            | Content                                                                                                     |
+| -------------- | ----------------------------------------------------------------------------------------------------------- |
+| `lint`         | `php -l` on all of `plugin/` with PHP 8.2, 8.3, 8.4 and 8.5, outside the GLPI containers                      |
+| `translations` | `make locales` must leave `plugin/locales/` unchanged                                                       |
+| `test-glpi11`  | GLPI 11.0.12 and 11.0.13: installation and activation of the plugin, PHPUnit, schema lifecycle tests           |
+| `test-glpi12`  | GLPI 12.0.2: only the suites that need no installed plugin; not blocking for now                              |
+| `package`      | `make package` after the jobs above; the `tar.gz` and its `.sha256` are kept as an artifact of the run        |
+| `release`      | `vX.Y.Z` tags only: GitHub release with those files and generated notes                                       |
 
-- Push sur `main` : artefact `oidcsso-main.tar.gz` (version `main`).
-- Tag `vX.Y.Z` : artefact `oidcsso-X.Y.Z.tar.gz` **et release GitHub** avec ces fichiers (notes générées automatiquement).
-- L'historique git complet est récupéré (`fetch-depth: 0`), requis par `git describe` et le `CHANGELOG.md`.
-- Aucun secret à configurer : la release utilise le `GITHUB_TOKEN` du workflow.
-- Version(s) de GLPI testée(s) : matrice `glpi` du job `test`.
+- The official GLPI images ship a single recent PHP version: PHPUnit does not run on PHP 8.2 or 8.3, which are only
+  covered by the syntax check.
+- The plugin does not declare GLPI 12 yet, so it is neither installed nor activated there.
+- Actions are pinned to commit SHAs. PHPUnit is pinned by version and SHA-256 checksum.
+- The default permission is `contents: read`; only `release` has `contents: write`. No secret has to be configured.
+- A push to `main` produces `oidcsso-main.tar.gz` (version `main`).
 
 ## Gérer les fournisseurs d'identité (administrateur)
 
@@ -215,7 +247,7 @@ fournisseur avec le bouton **+**.
 | ------------- | ------------------------------------------------------------------------------------------------------------ |
 | Nom           | Libellé affiché                                                                                              |
 | Actif         | Active ou suspend le fournisseur                                                                             |
-| Issuer        | URL de l'OP (`iss`) : HTTPS obligatoire (HTTP toléré pour `localhost`), sans requête ni fragment, `/` final retiré |
+| Issuer        | URL de l'OP (`iss`) : HTTPS required, `localhost` included (see [HTTP settings](#network-session-and-http-settings)); no query or fragment |
 | Client ID     | Identifiant du client enregistré sur l'OP ; le couple (issuer, client ID) est unique                         |
 | Client secret | Chiffré en base avec la clé GLPI ; jamais réaffiché, laissé vide en modification il est conservé            |
 | Scopes        | `openid` est toujours présent (ajouté s'il manque) ; défaut `openid profile email`                           |

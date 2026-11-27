@@ -23,6 +23,15 @@ STR = r"'((?:[^'\\]|\\.)*)'"
 RE_SIMPLE = re.compile(r"\b__s?\(\s*" + STR + r"\s*,\s*'" + DOMAIN + r"'\s*\)")
 RE_PLURAL = re.compile(r"\b_n\(\s*" + STR + r"\s*,\s*" + STR + r"\s*,[^,()]+,\s*'" + DOMAIN + r"'\s*\)")
 
+# printf conversion, with optional position, flags, width and precision. "%%" is matched
+# first so that it is consumed as a literal percent sign. The space flag is left out on
+# purpose: it would match prose such as "100% sure".
+RE_PRINTF = re.compile(r"%%|(%(?:\d+\$)?(?:[-+0]|'.)*\d*(?:\.\d+)?[bcdeEfFgGhHosuxX])")
+
+
+def is_php_format(s):
+    return any(m.group(1) for m in RE_PRINTF.finditer(s))
+
 
 def unq(s):
     """Unescape a single-quoted PHP/Twig string."""
@@ -60,7 +69,7 @@ def extract():
     ]
     for (msgid, plural), refs in sorted(entries.items()):
         out.append("#: " + " ".join(refs))
-        if "%s" in msgid:
+        if is_php_format(msgid) or (plural and is_php_format(plural)):
             out.append("#, php-format")
         out.append(f'msgid "{esc(msgid)}"')
         if plural:

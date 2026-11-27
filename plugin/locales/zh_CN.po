@@ -259,3 +259,68 @@ msgstr "此插件需要 PHP %s 或更高版本。"
 #, php-format
 msgid "This plugin requires the PHP library %s, normally provided by GLPI."
 msgstr "此插件需要 PHP 库 %s，该库通常由 GLPI 提供。"
+
+msgid "Another active provider already redirects automatically."
+msgstr "另一个已启用的提供商已设置为自动重定向。"
+
+msgid "At least one signature algorithm is mandatory."
+msgstr "至少需要一种签名算法。"
+
+#, php-format
+msgid "Authorization rules using OpenID Connect criteria have been deactivated: %s"
+msgstr "使用 OpenID Connect 条件的授权规则已被停用：%s"
+
+#, php-format
+msgid "Invalid value for the field \"%s\"."
+msgstr "字段“%s”的值无效。"
+
+#, php-format
+msgid "The clock skew must be a number of seconds between 0 and %d."
+msgstr "时钟偏差必须是 0 到 %d 之间的秒数。"
+
+#, php-format
+msgid "The field \"%s\" is too long (255 characters maximum)."
+msgstr "字段“%s”过长（最多 255 个字符）。"
+
+msgid "Unable to encrypt the client secret."
+msgstr "无法加密客户端密钥。"
+
+#, php-format
+msgid "Unsupported signature algorithm: %s"
+msgstr "不支持的签名算法：%s"
+
+msgid "Allow linking privileged accounts"
+msgstr "允许关联特权账户"
+
+msgid "Allowed signing algorithms"
+msgstr "允许的签名算法"
+
+msgid "Automatic redirection"
+msgstr "自动重定向"
+
+msgid "Back-Channel Logout"
+msgstr "后端通道注销"
+
+msgid "Clock skew (seconds)"
+msgstr "时钟偏差（秒）"
+
+msgid "Create unknown users"
+msgstr "创建未知用户"
+
+msgid "First link by username"
+msgstr "通过用户名进行首次关联"
+
+msgid "First link by verified e-mail"
+msgstr "通过已验证的电子邮件进行首次关联"
+
+msgid "Re-authentication"
+msgstr "重新认证"
+
+msgid "Second factor policy"
+msgstr "双因素认证策略"
+
+msgid "The transitional username link cannot be turned back on."
+msgstr "过渡性的用户名关联无法重新启用。"
+
+msgid "Transitional username link"
+msgstr "过渡性用户名关联"

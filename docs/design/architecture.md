@@ -229,7 +229,10 @@ final readonly class HttpResponse
 interface FlowStore
 {
     public function save(string $stateHash, AuthorizationFlow $flow): void;
-    /** Returns and deletes the flow (null when unknown or expired). Deletion happens before any check. */
+    /** Returns and deletes the flow; null only when unknown or unreadable. An expired flow is
+     *  returned (and deleted): OidcClient checks expiresAt with its clock and raises
+     *  state_expired (ADR 014, 18). Deletion happens before any check. save() may prune
+     *  expired entries. */
     public function take(string $stateHash): ?AuthorizationFlow;
 }
 
@@ -280,7 +283,11 @@ interface JwtVerifier
 }
 ```
 
-Implementation `FirebaseJwtVerifier` on `firebase/php-jwt` shipped by GLPI (ADR 001). It sets
+Implementation `final class FirebaseJwtVerifier implements JwtVerifier`, constructor
+`__construct(?LoggerInterface $logger = null)` (logs ignored keys and library errors, never the
+token), on `firebase/php-jwt` shipped by GLPI (ADR 001). The constructor never throws and does no
+I/O: the library check (`class_exists`, `Composer\InstalledVersions` against `^6.10 || ^7.0`)
+runs lazily in `supportedAlgorithms()` and `verify()`. `Services` passes its logger. It sets
 `JWT::$leeway = $clockSkew` and `JWT::$timestamp = $now` for the call only and restores them in
 `finally`. Keys are parsed one by one (`kty` RSA or EC, `use` absent or `sig`, `alg` absent or
 equal to the header `alg`); an unusable key (bad parameters, below the library minimum size) is
@@ -486,7 +493,7 @@ final readonly class PendingLogin
 ```php
 namespace GlpiPlugin\Oidcsso\Identity\Port;
 
-interface PolicyResolver                     // Storage\ProviderRepository
+interface PolicyResolver                     // Storage\ProviderPolicyRepository
 {
     /** @throws \GlpiPlugin\Oidcsso\Oidc\Exception\UnknownProviderException unknown or inactive */
     public function get(int $providerId): \GlpiPlugin\Oidcsso\Identity\ProviderPolicy;
@@ -713,9 +720,10 @@ core CAS strategy), `getVerifyUrl()` = `root_doc/plugins/oidcsso/reauth/start`, 
 
 | Class | Implements | Backend |
 |---|---|---|
-| `Storage\SessionFlowStore` | `FlowStore` | `$_SESSION['plugin_oidcsso_flows']`, max 5, oldest dropped; `take()` unsets the entry, then catches `\UnexpectedValueException` from `fromArray()`, logs and returns `null` (§4.6) |
+| `Storage\SessionFlowStore` | `FlowStore` | `$_SESSION['plugin_oidcsso_flows']`, max 5, expired then oldest dropped by `save()`; `take()` unsets the entry, then catches `\UnexpectedValueException` from `fromArray()`, logs and returns `null` (§4.6); it does not filter on expiry |
 | `Storage\DbReplayStore` | `ReplayStore` | table `logout_tokens`, insert relies on unique key |
-| `Storage\ProviderRepository` | `ProviderResolver`, `Identity\Port\PolicyResolver` | providers table, secret decrypted with `GLPIKey`; `toPolicy()` fills `backchannelLogout` |
+| `Storage\ProviderRepository` | `ProviderResolver` | providers table, `Provider::toConfig()`, secret decrypted with `GLPIKey` |
+| `Storage\ProviderPolicyRepository` | `Identity\Port\PolicyResolver` | same table, `Provider::toPolicy()` (fills `backchannelLogout`); two classes because both ports declare `get(int)` with different return types |
 | `Compat\CoreSecondFactor` | `Identity\Port\SecondFactor` | `Glpi\Security\TOTPManager` |
 | `Storage\FileLogger` | `Psr\Log\LoggerInterface` (psr/log 3.0.2 in both tags) | `Toolbox::logInFile('oidcsso', ...)`, spec §8 |
 | cache | `CacheInterface` | global `$GLPI_CACHE` |
@@ -903,6 +911,7 @@ Static files: `public/js/auto-redirect.js` (follows the link marked `data-oidcss
 | Plugin container autowires only `src/Controller/` | 11.0.13 `src/Glpi/DependencyInjection/PluginContainer.php:182-185`; 12.0.2 `:191-194` |
 | 12 `Glpi\Toolbox\HttpClient::request()` throws on 3xx, 4xx, 5xx | 12.0.2 `src/Glpi/Toolbox/HttpClient.php`, `request()` |
 | `psr/log` 3.0.2 in both | `composer.lock` |
+| `CommonGLPI::$rightname` untyped in 11, `string` in 12: a subclass cannot redeclare it for both; `Compat\ProviderBase` aliases a typed or untyped parent by reflection | 11.0.13 `src/CommonGLPI.php:111`; 12.0.2 `src/CommonGLPI.php:109` |
 | Normative points | OIDC Core 1.0 §2, §3.1.2.1, §3.1.3.7, §5.3.2, §5.7; Discovery 1.0 §3, §4, §4.3; RFC 9207 §2.4, §3; RFC 9700 §2.1, §2.1.1, §4.4.2, §4.5.3; RP-Initiated Logout 1.0 §2, §3; Back-Channel Logout 1.0 §2.4 (`jti`, `exp` REQUIRED), §2.6, §2.8; RFC 6749 §4.1.2.1 (`error` charset), §4.2.2 and §5.1 (`token_type` case insensitive) |
 
 ### Assumptions (to be confirmed by tests)

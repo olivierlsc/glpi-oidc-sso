@@ -56,7 +56,9 @@ oidc-protocol-dev and glpi-identity-dev. Facts read in the GLPI sources (11.0.13
    (wraps `TOTPManager`, rate limit by feature detection). Replaces `GlpiCompat::checkMfaRateLimit()`
    and `clearMfaFailures()`.
 10. **Provider policy lookup.** `Identity\Port\PolicyResolver`, implemented by
-    `Storage\ProviderRepository` (which already implements `Oidc\Port\ProviderResolver`).
+    `Storage\ProviderPolicyRepository`. Amended after lot 3: one class cannot implement both
+    ports (same `get(int)`, different return types), so `Storage\ProviderRepository` keeps
+    `Oidc\Port\ProviderResolver` only.
 11. **Back-channel gate.** `ProviderPolicy` gains `bool $backchannelLogout`
     (`backchannel_logout_enabled`). `BackchannelLogoutController` checks it **before**
     `validateLogoutToken()`: no JWKS fetch and no `jti` write for a disabled provider; answer
@@ -79,6 +81,22 @@ oidc-protocol-dev and glpi-identity-dev. Facts read in the GLPI sources (11.0.13
     `OidcClient` removes it after the `hash_equals` check (lot 5a), and ignores a `nonce` coming
     from UserInfo. `__debugInfo()` of `AuthenticationResult` therefore exposes no flow secret;
     the flow itself is already redacted by `AuthorizationFlow::__debugInfo()`.
+
+18. **`state_expired`.** `FlowStore::take()` returns an expired flow (after deleting it);
+    `OidcClient` compares `expiresAt` with its clock and raises `state_expired`. Otherwise the
+    code is dead and an expired login is reported as an unknown state.
+19. **`FirebaseJwtVerifier` constructor.** `__construct(?LoggerInterface $logger = null)`, no
+    I/O, never throws; library checks are lazy (architecture §4.3).
+20. **`legacy_username_link` is one-way** (ADR 004 addendum). Set only by the upgrade on
+    providers that existed before it; the form and the API can turn it off, never on.
+21. **HTTP issuers.** Refusing `http://` (localhost included) without
+    `PLUGIN_OIDCSSO_ALLOW_INSECURE_HTTP === true` is what spec §7 requires. Test stacks define
+    the constant.
+22. **Post-logout URI during the transition.** `toConfig()` already gives
+    `/plugins/oidcsso/logout/complete` (ADR 009); the former flow keeps `/index.php` until lot 6,
+    which deletes `Provider::getPostLogoutRedirectUri()` with the former code. The provider form
+    shows the URI of the flow actually in use; from lot 6 on, the new one, with the upgrade note
+    of §11 step 6.
 
 ## Consequences
 

@@ -11,20 +11,35 @@
 
 namespace GlpiPlugin\Oidcsso;
 
-use CommonDBTM;
 use Config;
 use Glpi\Application\View\TemplateRenderer;
+use GlpiPlugin\Oidcsso\Compat\ProviderBase;
+use GlpiPlugin\Oidcsso\Identity\MfaPolicy;
+use GlpiPlugin\Oidcsso\Identity\ProviderPolicy;
+use GlpiPlugin\Oidcsso\Oidc\ProviderConfig;
 use GLPIKey;
 use Session;
 
 /**
  * OpenID Connect identity provider (OP) declared by an administrator.
+ *
+ * Managing providers requires the "config" right ($rightname, declared by the parent class).
  */
-class Provider extends CommonDBTM
+class Provider extends ProviderBase
 {
     private const DEFAULT_SCOPE = 'openid profile email';
 
-    public static $rightname = 'config';
+    /** Signature algorithms that may be stored: asymmetric only (ADR 012). */
+    private const ALGORITHM_PATTERN = '/^(RS|PS|ES)(256|384|512)$/D';
+
+    private const MAX_CLOCK_SKEW = 300;
+
+    /** Yes / no columns of the table. */
+    private const BOOLEAN_FIELDS = [
+        'is_active', 'verify_signature', 'logout_enabled', 'sync_on_login', 'sync_profiles', 'sync_groups',
+        'provision_users', 'link_by_email', 'link_by_username', 'link_privileged', 'legacy_username_link',
+        'is_auto_redirect', 'backchannel_logout_enabled', 'reauth_enabled',
+    ];
 
     /**
      * Mappable GLPI attributes: table field => label. `name` (login) is the only mandatory one.
@@ -82,6 +97,28 @@ class Provider extends CommonDBTM
     public static function canPurge(): bool
     {
         return (bool) Session::haveRight(self::$rightname, UPDATE);
+    }
+
+    /** GLPI 12: managing providers asks for re-authentication, like the core authentication settings. */
+    protected static function itemTypeRequiresReauthentication(): bool
+    {
+        return true;
+    }
+
+    /** The client secret, even encrypted, never leaves through the API. */
+    public static function unsetUndisclosedFields(&$fields)
+    {
+        parent::unsetUndisclosedFields($fields);
+        unset($fields['client_secret']);
+    }
+
+    /** GLPI keeps a refused form in the session to fill it again: without the secret. */
+    protected function saveInput()
+    {
+        $input = $this->input;
+        unset($this->input['client_secret']);
+        parent::saveInput();
+        $this->input = $input;
     }
 
     public static function getMenuContent(): array
@@ -213,6 +250,76 @@ class Provider extends CommonDBTM
         exit;
     }
 
+    /** Post-logout redirect URI of the "signed out" page (ADR 009), used by toConfig(). */
+    public static function getSignedOutUri(): string
+    {
+        global $CFG_GLPI;
+        return rtrim($CFG_GLPI['url_base'] ?? '', '/') . '/plugins/oidcsso/logout/complete';
+    }
+
+    /** Settings of this provider for the protocol layer. Contains the decrypted client secret. */
+    public function toConfig(): ProviderConfig
+    {
+        $scopes = self::parseScopes($this->fields['scope'] ?? '');
+        if (!in_array('openid', $scopes, true)) {
+            array_unshift($scopes, 'openid');
+        }
+
+        return new ProviderConfig(
+            id: (int) $this->fields['id'],
+            issuer: (string) $this->fields['issuer'],
+            clientId: (string) $this->fields['client_id'],
+            clientSecret: $this->getClientSecret(),
+            scopes: $scopes,
+            allowedAlgorithms: self::parseScopes($this->fields['signing_algs'] ?? ''),
+            clockSkew: max(0, min(self::MAX_CLOCK_SKEW, (int) $this->fields['clock_skew'])),
+            redirectUri: self::getRedirectUri(),
+            postLogoutRedirectUri: self::getSignedOutUri(),
+            allowInsecureHttp: self::allowsInsecureHttp(),
+        );
+    }
+
+    /** Account and session settings of this provider for the identity layer. */
+    public function toPolicy(): ProviderPolicy
+    {
+        // Attributes without a claim are not synchronised: they are left out.
+        $map = [];
+        foreach (array_keys(self::MAPPING) as $field) {
+            $claim = trim((string) ($this->fields['map_' . $field] ?? ''));
+            if ($claim !== '') {
+                $map[$field] = $claim;
+            }
+        }
+        $flag = fn (string $name): bool => (int) ($this->fields[$name] ?? 0) === 1;
+
+        return new ProviderPolicy(
+            providerId: (int) $this->fields['id'],
+            providerName: (string) $this->fields['name'],
+            attributeMap: $map,
+            ruleClaims: Rights::parseClaims((string) ($this->fields['rule_claims'] ?? '')),
+            provisionUsers: $flag('provision_users'),
+            linkByEmail: $flag('link_by_email'),
+            linkByUsername: $flag('link_by_username'),
+            legacyUsernameLink: $flag('legacy_username_link'),
+            linkPrivileged: $flag('link_privileged'),
+            syncAttributes: $flag('sync_on_login'),
+            syncProfiles: $flag('sync_profiles'),
+            syncGroups: $flag('sync_groups'),
+            // An unknown stored value falls back to the policy that asks for the second factor.
+            mfaPolicy: MfaPolicy::tryFrom((string) ($this->fields['mfa_policy'] ?? '')) ?? MfaPolicy::GlpiTotp,
+            rpLogout: $flag('logout_enabled'),
+            reauthEnabled: $flag('reauth_enabled'),
+            backchannelLogout: $flag('backchannel_logout_enabled'),
+        );
+    }
+
+    /** Server-side switch for test stacks only (spec §7). */
+    private static function allowsInsecureHttp(): bool
+    {
+        return defined('PLUGIN_OIDCSSO_ALLOW_INSECURE_HTTP')
+            && constant('PLUGIN_OIDCSSO_ALLOW_INSECURE_HTTP') === true;
+    }
+
     /** Redirect URI to register at the provider. */
     public static function getRedirectUri(): string
     {
@@ -226,12 +333,13 @@ class Provider extends CommonDBTM
         if ($input === false) {
             return false;
         }
+        // Only the upgrade turns the transitional username link on (ADR 004).
+        $input['legacy_username_link'] = 0;
         if (($input['client_secret'] ?? '') === '') {
-            Session::addMessageAfterRedirect(__('The client secret is mandatory.', 'oidcsso'), false, ERROR);
+            Session::addMessageAfterRedirect(__s('The client secret is mandatory.', 'oidcsso'), false, ERROR);
             return false;
         }
-        $input['client_secret'] = (new GLPIKey())->encrypt($input['client_secret']);
-        return $input;
+        return self::encryptSecret($input);
     }
 
     public function prepareInputForUpdate($input)
@@ -240,12 +348,32 @@ class Provider extends CommonDBTM
         if ($input === false) {
             return false;
         }
+        // The transitional username link can be turned off, never back on (ADR 004).
+        if (($input['legacy_username_link'] ?? 0) === 1 && (int) ($this->fields['legacy_username_link'] ?? 0) !== 1) {
+            unset($input['legacy_username_link']);
+            Session::addMessageAfterRedirect(
+                __s('The transitional username link cannot be turned back on.', 'oidcsso'),
+                false,
+                WARNING
+            );
+        }
         // Secret left empty: kept as is.
         if (($input['client_secret'] ?? '') === '') {
             unset($input['client_secret']);
-        } else {
-            $input['client_secret'] = (new GLPIKey())->encrypt($input['client_secret']);
+            return $input;
         }
+        return self::encryptSecret($input);
+    }
+
+    private static function encryptSecret(array $input): array|false
+    {
+        $encrypted = (new GLPIKey())->encrypt($input['client_secret']);
+        // Empty when the GLPI key cannot be read: the stored secret must not be erased.
+        if ($encrypted === '') {
+            Session::addMessageAfterRedirect(__s('Unable to encrypt the client secret.', 'oidcsso'), false, ERROR);
+            return false;
+        }
+        $input['client_secret'] = $encrypted;
         return $input;
     }
 
@@ -486,12 +614,77 @@ class Provider extends CommonDBTM
         return (string) (new GLPIKey())->decrypt($this->fields['client_secret'] ?? '');
     }
 
+    /** Translated name of a field, as shown to the administrator; the key itself when unknown. */
+    private static function fieldLabel(string $field): string
+    {
+        if (str_starts_with($field, 'map_')) {
+            $label = self::MAPPING[substr($field, 4)] ?? null;
+            return $label !== null ? __($label, 'oidcsso') : $field;
+        }
+
+        return match ($field) {
+            'name'                       => __('Name'),
+            'is_active'                  => __('Active'),
+            'issuer'                     => __('Issuer', 'oidcsso'),
+            'client_id'                  => __('Client ID', 'oidcsso'),
+            'client_secret'              => __('Client secret', 'oidcsso'),
+            'scope'                      => __('Scopes', 'oidcsso'),
+            'rule_claims'                => __('Claims usable in rules', 'oidcsso'),
+            'verify_signature'           => __('Validate Signatures', 'oidcsso'),
+            'logout_enabled'             => __('Sign out from the provider on logout', 'oidcsso'),
+            'sync_on_login'              => __('Synchronize the user on each login', 'oidcsso'),
+            'sync_profiles'              => __('Apply the authorization rules on each login', 'oidcsso'),
+            'sync_groups'                => __('Withdraw obsolete groups on each login', 'oidcsso'),
+            'signing_algs'               => __('Allowed signing algorithms', 'oidcsso'),
+            'clock_skew'                 => __('Clock skew (seconds)', 'oidcsso'),
+            'provision_users'            => __('Create unknown users', 'oidcsso'),
+            'link_by_email'              => __('First link by verified e-mail', 'oidcsso'),
+            'link_by_username'           => __('First link by username', 'oidcsso'),
+            'legacy_username_link'       => __('Transitional username link', 'oidcsso'),
+            'link_privileged'            => __('Allow linking privileged accounts', 'oidcsso'),
+            'mfa_policy'                 => __('Second factor policy', 'oidcsso'),
+            'is_auto_redirect'           => __('Automatic redirection', 'oidcsso'),
+            'backchannel_logout_enabled' => __('Back-Channel Logout', 'oidcsso'),
+            'reauth_enabled'             => __('Re-authentication', 'oidcsso'),
+            default                      => $field,
+        };
+    }
+
+    /** HTTPS URL without user, query or fragment; HTTP only with the server-side test switch. */
+    private static function isValidIssuer(string $issuer): bool
+    {
+        if (preg_match('/[\x00-\x20\x7F?#\\\\]/', $issuer)) {
+            return false;
+        }
+        $parts = parse_url($issuer);
+        if ($parts === false || !isset($parts['scheme'], $parts['host']) || isset($parts['user']) || isset($parts['pass'])) {
+            return false;
+        }
+
+        return $parts['scheme'] === 'https' || ($parts['scheme'] === 'http' && self::allowsInsecureHttp());
+    }
+
     /**
      * Validates and normalizes the input. Returns false (with a message) when invalid.
      */
     private function normalize(array $input, ?int $selfId): array|false
     {
         $errors = [];
+
+        // Every other value is a single value: a list or an object is refused before any use.
+        foreach ($input as $key => $value) {
+            $isList = in_array($key, ['scope', 'rule_claims', 'signing_algs'], true);
+            $isText = in_array($key, ['name', 'issuer', 'client_id', 'client_secret', 'mfa_policy', 'clock_skew'], true)
+                || str_starts_with((string) $key, 'map_') || in_array($key, self::BOOLEAN_FIELDS, true);
+            if (($isText && !is_scalar($value) && $value !== null) || ($isList && is_object($value))) {
+                Session::addMessageAfterRedirect(
+                    htmlescape(sprintf(__('Invalid value for the field "%s".', 'oidcsso'), self::fieldLabel((string) $key))),
+                    false,
+                    ERROR
+                );
+                return false;
+            }
+        }
 
         foreach (array_keys(self::MAPPING) as $f) {
             $k = 'map_' . $f;
@@ -504,7 +697,7 @@ class Provider extends CommonDBTM
             $input[$k] = trim((string) $input[$k]);
             if ($f === 'name' && $input[$k] === '') {
                 $errors[] = __('The username attribute mapping is mandatory.', 'oidcsso');
-            } elseif ($input[$k] !== '' && !preg_match('/^[A-Za-z0-9_.:\/-]+$/', $input[$k])) {
+            } elseif ($input[$k] !== '' && !preg_match('/^[A-Za-z0-9_.:\/-]{1,64}$/D', $input[$k])) {
                 $errors[] = sprintf(__('Invalid claim name: %s', 'oidcsso'), $input[$k]);
             }
         }
@@ -531,25 +724,21 @@ class Provider extends CommonDBTM
             if (array_key_exists($f, $input)) {
                 $input[$f] = trim((string) $input[$f]);
                 if ($input[$f] === '') {
-                    $errors[] = sprintf(__('The field "%s" is mandatory.', 'oidcsso'), $f);
+                    $errors[] = sprintf(__('The field "%s" is mandatory.', 'oidcsso'), self::fieldLabel($f));
+                } elseif (mb_strlen($input[$f]) > 255) {
+                    $errors[] = sprintf(__('The field "%s" is too long (255 characters maximum).', 'oidcsso'), self::fieldLabel($f));
                 }
             } elseif ($selfId === null) {
-                $errors[] = sprintf(__('The field "%s" is mandatory.', 'oidcsso'), $f);
+                $errors[] = sprintf(__('The field "%s" is mandatory.', 'oidcsso'), self::fieldLabel($f));
             }
         }
 
-        if (isset($input['issuer'])) {
-            $input['issuer'] = rtrim($input['issuer'], '/');
-            if (str_ends_with($input['issuer'], '/.well-known/openid-configuration')) {
+        // Stored as entered, trailing "/" included: it must equal the "iss" of the provider exactly.
+        if (isset($input['issuer']) && $input['issuer'] !== '') {
+            if (str_ends_with(rtrim($input['issuer'], '/'), '/.well-known/openid-configuration')) {
                 $errors[] = __('Enter the issuer, not the discovery URL (without /.well-known/openid-configuration).', 'oidcsso');
             }
-            $parts = parse_url($input['issuer']);
-            $ok = $parts !== false
-                && isset($parts['host'], $parts['scheme'])
-                && ($parts['scheme'] === 'https'
-                    || ($parts['scheme'] === 'http' && in_array($parts['host'], ['localhost', '127.0.0.1'], true)))
-                && !isset($parts['query'], $parts['fragment']);
-            if (!$ok) {
+            if (!self::isValidIssuer($input['issuer'])) {
                 $errors[] = __('The issuer must be an HTTPS URL without query or fragment.', 'oidcsso');
             }
         }
@@ -576,6 +765,67 @@ class Provider extends CommonDBTM
             }
         }
 
+        foreach (self::BOOLEAN_FIELDS as $f) {
+            if (!array_key_exists($f, $input)) {
+                continue;
+            }
+            if (!in_array($input[$f], [0, 1, '0', '1', false, true], true)) {
+                $errors[] = sprintf(__('Invalid value for the field "%s".', 'oidcsso'), self::fieldLabel($f));
+                continue;
+            }
+            $input[$f] = (int) $input[$f];
+        }
+
+        if (array_key_exists('clock_skew', $input)) {
+            $skew = filter_var($input['clock_skew'], FILTER_VALIDATE_INT, [
+                'options' => ['min_range' => 0, 'max_range' => self::MAX_CLOCK_SKEW],
+            ]);
+            if ($skew === false || is_bool($input['clock_skew'])) {
+                $errors[] = sprintf(
+                    __('The clock skew must be a number of seconds between 0 and %d.', 'oidcsso'),
+                    self::MAX_CLOCK_SKEW
+                );
+            } else {
+                $input['clock_skew'] = $skew;
+            }
+        }
+
+        if (array_key_exists('signing_algs', $input)) {
+            $algorithms = self::parseScopes($input['signing_algs']); // same list format as the scopes
+            if ($algorithms === []) {
+                $errors[] = __('At least one signature algorithm is mandatory.', 'oidcsso');
+            }
+            foreach ($algorithms as $algorithm) {
+                if (!preg_match(self::ALGORITHM_PATTERN, $algorithm)) {
+                    $errors[] = sprintf(__('Unsupported signature algorithm: %s', 'oidcsso'), $algorithm);
+                }
+            }
+            $input['signing_algs'] = implode(' ', $algorithms);
+            if (strlen($input['signing_algs']) > 255) {
+                $errors[] = sprintf(__('Invalid value for the field "%s".', 'oidcsso'), self::fieldLabel('signing_algs'));
+            }
+        }
+
+        if (array_key_exists('mfa_policy', $input) && MfaPolicy::tryFrom((string) $input['mfa_policy']) === null) {
+            $errors[] = sprintf(__('Invalid value for the field "%s".', 'oidcsso'), self::fieldLabel('mfa_policy'));
+        }
+
+        // At most one active provider redirects automatically (ADR 008).
+        if (!$errors && (isset($input['is_auto_redirect']) || isset($input['is_active']))) {
+            $current = $selfId !== null ? $this->fields : [];
+            $auto    = (int) ($input['is_auto_redirect'] ?? $current['is_auto_redirect'] ?? 0);
+            $active  = (int) ($input['is_active'] ?? $current['is_active'] ?? 1);
+            if ($auto === 1 && $active === 1) {
+                $criteria = ['is_auto_redirect' => 1, 'is_active' => 1];
+                if ($selfId !== null) {
+                    $criteria['NOT'] = ['id' => $selfId];
+                }
+                if (countElementsInTable(self::getTable(), $criteria) > 0) {
+                    $errors[] = __('Another active provider already redirects automatically.', 'oidcsso');
+                }
+            }
+        }
+
         // (issuer, client_id) uniqueness: a clear message rather than an SQL error.
         $issuer   = $input['issuer']    ?? ($selfId !== null ? $this->fields['issuer']    ?? null : null);
         $clientId = $input['client_id'] ?? ($selfId !== null ? $this->fields['client_id'] ?? null : null);
@@ -591,104 +841,11 @@ class Provider extends CommonDBTM
 
         if ($errors) {
             foreach ($errors as $e) {
-                Session::addMessageAfterRedirect($e, false, ERROR);
+                // Messages quote entered values: escaped for display.
+                Session::addMessageAfterRedirect(htmlescape($e), false, ERROR);
             }
             return false;
         }
         return $input;
-    }
-
-    public static function install(\Migration $migration): void
-    {
-        global $DB;
-
-        $table = self::getTable();
-        if ($DB->tableExists($table)) {
-            self::upgrade($table);
-            return;
-        }
-        $charset   = \DBConnection::getDefaultCharset();
-        $collation = \DBConnection::getDefaultCollation();
-        $keySign   = \DBConnection::getDefaultPrimaryKeySignOption();
-
-        $DB->doQuery("CREATE TABLE `$table` (
-            `id` int {$keySign} NOT NULL AUTO_INCREMENT,
-            `name` varchar(255) NOT NULL,
-            `issuer` varchar(255) NOT NULL,
-            `client_id` varchar(255) NOT NULL,
-            `client_secret` text,
-            `scope` varchar(255) NOT NULL DEFAULT 'openid profile email',
-            `map_name` varchar(64) NOT NULL DEFAULT 'login',
-            `map_realname` varchar(64) NOT NULL DEFAULT 'family_name',
-            `map_firstname` varchar(64) NOT NULL DEFAULT 'given_name',
-            `map_email` varchar(64) NOT NULL DEFAULT 'email',
-            `map_phone` varchar(64) NOT NULL DEFAULT 'phone_number',
-            `map_mobile` varchar(64) NOT NULL DEFAULT '',
-            `map_registration_number` varchar(64) NOT NULL DEFAULT 'employee_number',
-            `map_phone2` varchar(64) NOT NULL DEFAULT '',
-            `map_nickname` varchar(64) NOT NULL DEFAULT '',
-            `map_language` varchar(64) NOT NULL DEFAULT '',
-            `map_timezone` varchar(64) NOT NULL DEFAULT '',
-            `map_begin_date` varchar(64) NOT NULL DEFAULT '',
-            `map_end_date` varchar(64) NOT NULL DEFAULT '',
-            `verify_signature` tinyint NOT NULL DEFAULT 0,
-            `logout_enabled` tinyint NOT NULL DEFAULT 0,
-            `sync_on_login` tinyint NOT NULL DEFAULT 0,
-            `sync_profiles` tinyint NOT NULL DEFAULT 0,
-            `sync_groups` tinyint NOT NULL DEFAULT 0,
-            `rule_claims` varchar(255) NOT NULL DEFAULT '',
-            `is_active` tinyint NOT NULL DEFAULT 1,
-            `date_creation` timestamp NULL DEFAULT NULL,
-            `date_mod` timestamp NULL DEFAULT NULL,
-            PRIMARY KEY (`id`),
-            UNIQUE KEY `issuer_client` (`issuer`, `client_id`),
-            KEY `is_active` (`is_active`)
-        ) ENGINE=InnoDB DEFAULT CHARSET={$charset} COLLATE={$collation} ROW_FORMAT=DYNAMIC");
-    }
-
-    /** Upgrade of an older table: `user_claim` becomes `map_name`, the other mapping columns are added. */
-    private static function upgrade(string $table): void
-    {
-        global $DB;
-
-        if (!$DB->fieldExists($table, 'map_name')) {
-            if ($DB->fieldExists($table, 'user_claim')) {
-                $DB->doQuery("ALTER TABLE `$table` CHANGE `user_claim` `map_name` varchar(64) NOT NULL DEFAULT 'login'");
-            } else {
-                $DB->doQuery("ALTER TABLE `$table` ADD `map_name` varchar(64) NOT NULL DEFAULT 'login'");
-            }
-        }
-        if (!$DB->fieldExists($table, 'sync_on_login')) {
-            $DB->doQuery("ALTER TABLE `$table` ADD `sync_on_login` tinyint NOT NULL DEFAULT 0");
-        }
-        if (!$DB->fieldExists($table, 'verify_signature')) {
-            $DB->doQuery("ALTER TABLE `$table` ADD `verify_signature` tinyint NOT NULL DEFAULT 0");
-        }
-        if (!$DB->fieldExists($table, 'logout_enabled')) {
-            $DB->doQuery("ALTER TABLE `$table` ADD `logout_enabled` tinyint NOT NULL DEFAULT 0");
-        }
-        if (!$DB->fieldExists($table, 'sync_profiles')) {
-            $DB->doQuery("ALTER TABLE `$table` ADD `sync_profiles` tinyint NOT NULL DEFAULT 0");
-            // Profile synchronization used to be tied to attribute synchronization: behaviour kept.
-            $DB->doQuery("UPDATE `$table` SET `sync_profiles` = `sync_on_login`");
-        }
-        // The columns of former plugin versions (map_roles, role_rules, map_groups, group_rules, map_entities,
-        // entity_rules, rights_mode, sync_entity) are no longer used; they are left in place and never read.
-        foreach (['sync_groups' => 'tinyint NOT NULL DEFAULT 0', 'rule_claims' => "varchar(255) NOT NULL DEFAULT ''"] as $col => $def) {
-            if (!$DB->fieldExists($table, $col)) {
-                $DB->doQuery("ALTER TABLE `$table` ADD `$col` $def");
-            }
-        }
-        foreach (self::MAPPING_DEFAULTS as $field => $default) {
-            if ($field !== 'name' && !$DB->fieldExists($table, 'map_' . $field)) {
-                $DB->doQuery("ALTER TABLE `$table` ADD `map_$field` varchar(64) NOT NULL DEFAULT '$default'");
-            }
-        }
-    }
-
-    public static function uninstall(): void
-    {
-        global $DB;
-        $DB->doQuery('DROP TABLE IF EXISTS `' . self::getTable() . '`');
     }
 }

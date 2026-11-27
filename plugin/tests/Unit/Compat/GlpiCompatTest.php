@@ -29,8 +29,8 @@ use PHPUnit\Framework\TestCase;
  */
 final class GlpiCompatTest extends TestCase
 {
-    /** @var array<string,mixed> */
-    private array $configuration;
+    /** Plain array on GLPI 11, ArrayAccess object on GLPI 12. */
+    private mixed $configuration;
 
     private mixed $database;
 
@@ -38,7 +38,8 @@ final class GlpiCompatTest extends TestCase
     {
         global $CFG_GLPI, $DB;
 
-        $this->configuration = $CFG_GLPI;
+        // An object must be cloned, or the snapshot would follow the changes made by the test.
+        $this->configuration = is_object($CFG_GLPI) ? clone $CFG_GLPI : $CFG_GLPI;
         $this->database      = $DB;
     }
 

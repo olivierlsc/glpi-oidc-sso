@@ -43,6 +43,16 @@ Option 2 for new providers, option C for migrated providers:
   it off once users have logged in. The provider screen shows how many users are still unlinked
   (users with `authtype = EXTERNAL` and no link).
 
+## Addendum (architect, after lot 3)
+
+`legacy_username_link` is one-way, as the decision above implies ("set on providers that exist
+at upgrade time; the administrator turns it off"): `Provider::prepareInputForAdd()` forces 0,
+`prepareInputForUpdate()` drops any value other than 0 when the stored value is 0 (form, API,
+mass update). Only the upgrade (`Install\Schema`) sets 1. Otherwise any administrator, or an API
+client with `config` UPDATE, could reopen username takeover on any provider. Consequence: an
+administrator who turns it off too early cannot turn it back on from GLPI (open point for the
+user, see the lot 3 report).
+
 ## Consequences
 
 - Account takeover through a chosen username is closed for new providers; for migrated ones it

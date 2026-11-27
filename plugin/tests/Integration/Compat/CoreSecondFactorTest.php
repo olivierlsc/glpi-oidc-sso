@@ -30,15 +30,16 @@ final class CoreSecondFactorTest extends IntegrationTestCase
 
     private int $usersId;
 
-    /** @var array<string,mixed> */
-    private array $configuration;
+    /** Plain array on GLPI 11, ArrayAccess object on GLPI 12. */
+    private mixed $configuration;
 
     protected function setUp(): void
     {
         global $CFG_GLPI;
 
         parent::setUp();
-        $this->configuration = $CFG_GLPI;
+        // An object must be cloned, or the snapshot would follow the changes made by the test.
+        $this->configuration = is_object($CFG_GLPI) ? clone $CFG_GLPI : $CFG_GLPI;
         $this->secondFactor  = new CoreSecondFactor();
         $this->totp          = new TOTPManager();
         $this->usersId       = (int) (new \User())->add(['name' => 'phpunit-2fa-' . uniqid()]);

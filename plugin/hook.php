@@ -14,9 +14,7 @@
  */
 function plugin_oidcsso_install(): bool
 {
-    $migration = new Migration(PLUGIN_OIDCSSO_VERSION);
-    \GlpiPlugin\Oidcsso\Provider::install($migration);
-    $migration->executeMigration();
+    \GlpiPlugin\Oidcsso\Install\Schema::install(new Migration(PLUGIN_OIDCSSO_VERSION));
     return true;
 }
 
@@ -25,7 +23,7 @@ function plugin_oidcsso_install(): bool
  */
 function plugin_oidcsso_uninstall(): bool
 {
-    \GlpiPlugin\Oidcsso\Provider::uninstall();
+    \GlpiPlugin\Oidcsso\Install\Schema::uninstall();
     return true;
 }
 

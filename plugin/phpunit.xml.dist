@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<phpunit bootstrap="tests/bootstrap.php" colors="true" cacheResult="false" failOnWarning="true" failOnRisky="true">
+<phpunit bootstrap="tests/bootstrap.php" colors="true" cacheResult="false" failOnWarning="true" failOnRisky="true" defaultTestSuite="unit,integration">
     <testsuites>
         <testsuite name="unit">
             <directory>tests/Unit</directory>
         </testsuite>
         <testsuite name="integration">
             <directory>tests/Integration</directory>
+        </testsuite>
+        <!-- Destructive (drops the plugin tables): docker/e2e.sh lifecycle, never run by default. -->
+        <testsuite name="lifecycle">
+            <directory>tests/Lifecycle</directory>
         </testsuite>
     </testsuites>
 </phpunit>

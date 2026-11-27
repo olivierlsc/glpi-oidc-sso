@@ -7,7 +7,9 @@ Status: accepted for the layer; minimum version (11.0.0) accepted by default (20
 Differences verified between 11.0.13 and 12.0.2 (architecture §13): HTTP client, CSRF
 (`_glpi_csrf_token` vs `Sec-Fetch-Site`/`Origin`), re-authentication, `Session::init()` signature
 and auth type source, `Auth::setAuthType()`, typed `Auth` properties, remember-me cookie API,
-`isSlave()`/`isReplica()`, session tracking, `csrf_compliant` hook constant removed in 12.
+`isSlave()`/`isReplica()`, session tracking, `csrf_compliant` hook constant removed in 12,
+`CommonGLPI::$rightname` untyped in 11 and typed `string` in 12 (11.0.13 `src/CommonGLPI.php:111`,
+12.0.2 `:109`; handled by `Compat\ProviderBase`, a `class_alias` chosen by reflection).
 Differences also exist inside 11.x: `TOTPManager::checkMFARateLimit()` missing before 11.0.9,
 `Auth::getRememberMeCookieName()` missing up to 11.0.12 included (absent from the 11.0.12
 container, present in 11.0.13 `src/Auth.php:1840`), `firebase/php-jwt` 6.x in 11.0.0.

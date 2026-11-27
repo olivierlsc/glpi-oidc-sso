@@ -260,3 +260,68 @@ msgstr "Dieses Plugin erfordert PHP %s oder höher."
 #, php-format
 msgid "This plugin requires the PHP library %s, normally provided by GLPI."
 msgstr "Dieses Plugin erfordert die PHP-Bibliothek %s, die normalerweise von GLPI bereitgestellt wird."
+
+msgid "Another active provider already redirects automatically."
+msgstr "Ein anderer aktiver Anbieter leitet bereits automatisch weiter."
+
+msgid "At least one signature algorithm is mandatory."
+msgstr "Mindestens ein Signaturalgorithmus ist erforderlich."
+
+#, php-format
+msgid "Authorization rules using OpenID Connect criteria have been deactivated: %s"
+msgstr "Berechtigungsregeln mit OpenID-Connect-Kriterien wurden deaktiviert: %s"
+
+#, php-format
+msgid "Invalid value for the field \"%s\"."
+msgstr "Ungültiger Wert für das Feld „%s“."
+
+#, php-format
+msgid "The clock skew must be a number of seconds between 0 and %d."
+msgstr "Die Zeitabweichung muss eine Anzahl von Sekunden zwischen 0 und %d sein."
+
+#, php-format
+msgid "The field \"%s\" is too long (255 characters maximum)."
+msgstr "Das Feld „%s“ ist zu lang (höchstens 255 Zeichen)."
+
+msgid "Unable to encrypt the client secret."
+msgstr "Das Client-Secret kann nicht verschlüsselt werden."
+
+#, php-format
+msgid "Unsupported signature algorithm: %s"
+msgstr "Nicht unterstützter Signaturalgorithmus: %s"
+
+msgid "Allow linking privileged accounts"
+msgstr "Verknüpfung privilegierter Konten erlauben"
+
+msgid "Allowed signing algorithms"
+msgstr "Zulässige Signaturalgorithmen"
+
+msgid "Automatic redirection"
+msgstr "Automatische Weiterleitung"
+
+msgid "Back-Channel Logout"
+msgstr "Back-Channel-Abmeldung"
+
+msgid "Clock skew (seconds)"
+msgstr "Zeitabweichung (Sekunden)"
+
+msgid "Create unknown users"
+msgstr "Unbekannte Benutzer anlegen"
+
+msgid "First link by username"
+msgstr "Erste Verknüpfung über den Benutzernamen"
+
+msgid "First link by verified e-mail"
+msgstr "Erste Verknüpfung über eine verifizierte E-Mail-Adresse"
+
+msgid "Re-authentication"
+msgstr "Erneute Authentifizierung"
+
+msgid "Second factor policy"
+msgstr "Richtlinie für den zweiten Faktor"
+
+msgid "The transitional username link cannot be turned back on."
+msgstr "Die übergangsweise Verknüpfung über den Benutzernamen kann nicht wieder aktiviert werden."
+
+msgid "Transitional username link"
+msgstr "Übergangsweise Verknüpfung über den Benutzernamen"

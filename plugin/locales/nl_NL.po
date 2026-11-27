@@ -260,3 +260,68 @@ msgstr "Deze plugin vereist PHP %s of later."
 #, php-format
 msgid "This plugin requires the PHP library %s, normally provided by GLPI."
 msgstr "Deze plugin vereist de PHP-bibliotheek %s, die normaal door GLPI wordt meegeleverd."
+
+msgid "Another active provider already redirects automatically."
+msgstr "Een andere actieve provider leidt al automatisch door."
+
+msgid "At least one signature algorithm is mandatory."
+msgstr "Minstens één ondertekeningsalgoritme is verplicht."
+
+#, php-format
+msgid "Authorization rules using OpenID Connect criteria have been deactivated: %s"
+msgstr "Autorisatieregels met OpenID Connect-criteria zijn uitgeschakeld: %s"
+
+#, php-format
+msgid "Invalid value for the field \"%s\"."
+msgstr "Ongeldige waarde voor het veld \"%s\"."
+
+#, php-format
+msgid "The clock skew must be a number of seconds between 0 and %d."
+msgstr "De klokafwijking moet een aantal seconden tussen 0 en %d zijn."
+
+#, php-format
+msgid "The field \"%s\" is too long (255 characters maximum)."
+msgstr "Het veld \"%s\" is te lang (maximaal 255 tekens)."
+
+msgid "Unable to encrypt the client secret."
+msgstr "Het clientgeheim kan niet worden versleuteld."
+
+#, php-format
+msgid "Unsupported signature algorithm: %s"
+msgstr "Niet-ondersteund ondertekeningsalgoritme: %s"
+
+msgid "Allow linking privileged accounts"
+msgstr "Koppelen van geprivilegieerde accounts toestaan"
+
+msgid "Allowed signing algorithms"
+msgstr "Toegestane ondertekeningsalgoritmen"
+
+msgid "Automatic redirection"
+msgstr "Automatische doorverwijzing"
+
+msgid "Back-Channel Logout"
+msgstr "Back-channel-afmelding"
+
+msgid "Clock skew (seconds)"
+msgstr "Klokafwijking (seconden)"
+
+msgid "Create unknown users"
+msgstr "Onbekende gebruikers aanmaken"
+
+msgid "First link by username"
+msgstr "Eerste koppeling via gebruikersnaam"
+
+msgid "First link by verified e-mail"
+msgstr "Eerste koppeling via geverifieerd e-mailadres"
+
+msgid "Re-authentication"
+msgstr "Herauthenticatie"
+
+msgid "Second factor policy"
+msgstr "Beleid voor tweede factor"
+
+msgid "The transitional username link cannot be turned back on."
+msgstr "De tijdelijke koppeling via gebruikersnaam kan niet opnieuw worden ingeschakeld."
+
+msgid "Transitional username link"
+msgstr "Tijdelijke koppeling via gebruikersnaam"

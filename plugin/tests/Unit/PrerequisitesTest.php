@@ -51,7 +51,11 @@ final class PrerequisitesTest extends TestCase
         $requirements = plugin_version_oidcsso()['requirements'];
 
         $this->assertSame('11.0.0', $requirements['glpi']['min']);
-        $this->assertSame('11.9.99', $requirements['glpi']['max']);
+        $this->assertSame(PLUGIN_OIDCSSO_MAX_GLPI, $requirements['glpi']['max']);
+        // Beyond GLPI 11 the suite may run on a copy declaring another maximum (E2E_MAX_GLPI).
+        if (version_compare(GLPI_VERSION, '12.0.0-dev', '<')) {
+            $this->assertSame('11.9.99', $requirements['glpi']['max']);
+        }
         $this->assertSame('8.2', $requirements['php']['min']);
         $this->assertSame('GPL-3.0-or-later', plugin_version_oidcsso()['license']);
     }

@@ -39,7 +39,8 @@ class Oidc
     public function discover(): array
     {
         $issuer = $this->provider->fields['issuer'];
-        $conf   = $this->getJson('GET', $issuer . '/.well-known/openid-configuration');
+        // Discovery §4.1: a trailing "/" of the issuer is removed before appending the path.
+        $conf   = $this->getJson('GET', rtrim($issuer, '/') . '/.well-known/openid-configuration');
         if (($conf['issuer'] ?? null) !== $issuer) {
             throw new RuntimeException('The issuer of the discovery document does not match the configured issuer.');
         }

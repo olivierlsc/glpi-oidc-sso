@@ -261,3 +261,68 @@ msgstr "Для этого плагина требуется PHP %s или нов
 #, php-format
 msgid "This plugin requires the PHP library %s, normally provided by GLPI."
 msgstr "Для этого плагина требуется библиотека PHP %s, которая обычно поставляется вместе с GLPI."
+
+msgid "Another active provider already redirects automatically."
+msgstr "Другой активный провайдер уже выполняет автоматическое перенаправление."
+
+msgid "At least one signature algorithm is mandatory."
+msgstr "Необходимо указать хотя бы один алгоритм подписи."
+
+#, php-format
+msgid "Authorization rules using OpenID Connect criteria have been deactivated: %s"
+msgstr "Правила авторизации, использующие критерии OpenID Connect, отключены: %s"
+
+#, php-format
+msgid "Invalid value for the field \"%s\"."
+msgstr "Недопустимое значение поля «%s»."
+
+#, php-format
+msgid "The clock skew must be a number of seconds between 0 and %d."
+msgstr "Расхождение часов должно быть числом секунд от 0 до %d."
+
+#, php-format
+msgid "The field \"%s\" is too long (255 characters maximum)."
+msgstr "Поле «%s» слишком длинное (не более 255 символов)."
+
+msgid "Unable to encrypt the client secret."
+msgstr "Не удалось зашифровать секрет клиента."
+
+#, php-format
+msgid "Unsupported signature algorithm: %s"
+msgstr "Неподдерживаемый алгоритм подписи: %s"
+
+msgid "Allow linking privileged accounts"
+msgstr "Разрешить привязку привилегированных учётных записей"
+
+msgid "Allowed signing algorithms"
+msgstr "Разрешённые алгоритмы подписи"
+
+msgid "Automatic redirection"
+msgstr "Автоматическое перенаправление"
+
+msgid "Back-Channel Logout"
+msgstr "Выход по обратному каналу (Back-Channel)"
+
+msgid "Clock skew (seconds)"
+msgstr "Расхождение часов (в секундах)"
+
+msgid "Create unknown users"
+msgstr "Создавать неизвестных пользователей"
+
+msgid "First link by username"
+msgstr "Первая привязка по имени пользователя"
+
+msgid "First link by verified e-mail"
+msgstr "Первая привязка по подтверждённому адресу электронной почты"
+
+msgid "Re-authentication"
+msgstr "Повторная аутентификация"
+
+msgid "Second factor policy"
+msgstr "Политика второго фактора"
+
+msgid "The transitional username link cannot be turned back on."
+msgstr "Переходную привязку по имени пользователя нельзя включить повторно."
+
+msgid "Transitional username link"
+msgstr "Переходная привязка по имени пользователя"

@@ -1,0 +1,252 @@
+{
+  "realm": "oidcsso",
+  "displayName": "OIDC SSO tests (dummy accounts)",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "roles": {
+    "realm": [
+      {
+        "name": "glpi-technician"
+      }
+    ]
+  },
+  "groups": [
+    {
+      "name": "glpi-users"
+    },
+    {
+      "name": "glpi-technicians"
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "glpi11",
+      "name": "GLPI 11 test instance",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "oidcsso-test-secret-glpi11",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": false,
+      "redirectUris": [
+        "${OIDCSSO_GLPI11_URL}/plugins/oidcsso/front/callback.php",
+        "http://glpi11/plugins/oidcsso/front/callback.php"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${OIDCSSO_GLPI11_URL}/*##http://glpi11/*",
+        "backchannel.logout.url": "http://glpi11/plugins/oidcsso/backchannel-logout/${OIDCSSO_PROVIDER_ID}",
+        "backchannel.logout.session.required": "true"
+      },
+      "protocolMappers": [
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "config": {
+            "claim.name": "groups",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "full.path": "false"
+          }
+        },
+        {
+          "name": "roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "roles",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "multivalued": "true",
+            "jsonType.label": "String"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "glpi12",
+      "name": "GLPI 12 test instance",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "oidcsso-test-secret-glpi12",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": false,
+      "redirectUris": [
+        "${OIDCSSO_GLPI12_URL}/plugins/oidcsso/front/callback.php",
+        "http://glpi12/plugins/oidcsso/front/callback.php"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${OIDCSSO_GLPI12_URL}/*##http://glpi12/*",
+        "backchannel.logout.url": "http://glpi12/plugins/oidcsso/backchannel-logout/${OIDCSSO_PROVIDER_ID}",
+        "backchannel.logout.session.required": "true"
+      },
+      "protocolMappers": [
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "config": {
+            "claim.name": "groups",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "full.path": "false"
+          }
+        },
+        {
+          "name": "roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "roles",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "multivalued": "true",
+            "jsonType.label": "String"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "alice",
+      "enabled": true,
+      "firstName": "Alice",
+      "lastName": "Martin",
+      "email": "alice@example.test",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "oidcsso-test-password",
+          "temporary": false
+        }
+      ],
+      "groups": [
+        "/glpi-users",
+        "/glpi-technicians"
+      ],
+      "realmRoles": [
+        "default-roles-oidcsso",
+        "glpi-technician"
+      ]
+    },
+    {
+      "username": "bob",
+      "enabled": true,
+      "firstName": "Bob",
+      "lastName": "Unverified",
+      "email": "bob@example.test",
+      "emailVerified": false,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "oidcsso-test-password",
+          "temporary": false
+        }
+      ],
+      "groups": [
+        "/glpi-users"
+      ],
+      "realmRoles": [
+        "default-roles-oidcsso"
+      ]
+    },
+    {
+      "username": "carol",
+      "enabled": false,
+      "firstName": "Carol",
+      "lastName": "Disabled",
+      "email": "carol@example.test",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "oidcsso-test-password",
+          "temporary": false
+        }
+      ],
+      "groups": [],
+      "realmRoles": [
+        "default-roles-oidcsso"
+      ]
+    },
+    {
+      "username": "dave",
+      "enabled": true,
+      "firstName": "Dave",
+      "lastName": "Inactive",
+      "email": "dave@example.test",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "oidcsso-test-password",
+          "temporary": false
+        }
+      ],
+      "groups": [
+        "/glpi-users"
+      ],
+      "realmRoles": [
+        "default-roles-oidcsso"
+      ]
+    },
+    {
+      "username": "erin",
+      "enabled": true,
+      "firstName": "Erin",
+      "lastName": "Newcomer",
+      "email": "erin@example.test",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "oidcsso-test-password",
+          "temporary": false
+        }
+      ],
+      "groups": [],
+      "realmRoles": [
+        "default-roles-oidcsso"
+      ]
+    },
+    {
+      "username": "glpi",
+      "enabled": true,
+      "firstName": "Glpi",
+      "lastName": "Homonym",
+      "email": "glpi@example.test",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "oidcsso-test-password",
+          "temporary": false
+        }
+      ],
+      "groups": [],
+      "realmRoles": [
+        "default-roles-oidcsso"
+      ]
+    }
+  ]
+}

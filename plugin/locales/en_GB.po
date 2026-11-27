@@ -260,3 +260,68 @@ msgstr "This plugin requires PHP %s or later."
 #, php-format
 msgid "This plugin requires the PHP library %s, normally provided by GLPI."
 msgstr "This plugin requires the PHP library %s, normally provided by GLPI."
+
+msgid "Another active provider already redirects automatically."
+msgstr "Another active provider already redirects automatically."
+
+msgid "At least one signature algorithm is mandatory."
+msgstr "At least one signature algorithm is mandatory."
+
+#, php-format
+msgid "Authorization rules using OpenID Connect criteria have been deactivated: %s"
+msgstr "Authorization rules using OpenID Connect criteria have been deactivated: %s"
+
+#, php-format
+msgid "Invalid value for the field \"%s\"."
+msgstr "Invalid value for the field \"%s\"."
+
+#, php-format
+msgid "The clock skew must be a number of seconds between 0 and %d."
+msgstr "The clock skew must be a number of seconds between 0 and %d."
+
+#, php-format
+msgid "The field \"%s\" is too long (255 characters maximum)."
+msgstr "The field \"%s\" is too long (255 characters maximum)."
+
+msgid "Unable to encrypt the client secret."
+msgstr "Unable to encrypt the client secret."
+
+#, php-format
+msgid "Unsupported signature algorithm: %s"
+msgstr "Unsupported signature algorithm: %s"
+
+msgid "Allow linking privileged accounts"
+msgstr "Allow linking privileged accounts"
+
+msgid "Allowed signing algorithms"
+msgstr "Allowed signing algorithms"
+
+msgid "Automatic redirection"
+msgstr "Automatic redirection"
+
+msgid "Back-Channel Logout"
+msgstr "Back-Channel Logout"
+
+msgid "Clock skew (seconds)"
+msgstr "Clock skew (seconds)"
+
+msgid "Create unknown users"
+msgstr "Create unknown users"
+
+msgid "First link by username"
+msgstr "First link by username"
+
+msgid "First link by verified e-mail"
+msgstr "First link by verified e-mail"
+
+msgid "Re-authentication"
+msgstr "Re-authentication"
+
+msgid "Second factor policy"
+msgstr "Second factor policy"
+
+msgid "The transitional username link cannot be turned back on."
+msgstr "The transitional username link cannot be turned back on."
+
+msgid "Transitional username link"
+msgstr "Transitional username link"

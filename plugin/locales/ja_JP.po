@@ -259,3 +259,68 @@ msgstr "このプラグインには PHP %s 以降が必要です。"
 #, php-format
 msgid "This plugin requires the PHP library %s, normally provided by GLPI."
 msgstr "このプラグインには PHP ライブラリ %s が必要です。通常は GLPI に同梱されています。"
+
+msgid "Another active provider already redirects automatically."
+msgstr "別の有効なプロバイダーがすでに自動リダイレクトを行っています。"
+
+msgid "At least one signature algorithm is mandatory."
+msgstr "署名アルゴリズムを少なくとも 1 つ指定する必要があります。"
+
+#, php-format
+msgid "Authorization rules using OpenID Connect criteria have been deactivated: %s"
+msgstr "OpenID Connect の条件を使用する権限ルールを無効にしました: %s"
+
+#, php-format
+msgid "Invalid value for the field \"%s\"."
+msgstr "フィールド「%s」の値が無効です。"
+
+#, php-format
+msgid "The clock skew must be a number of seconds between 0 and %d."
+msgstr "時刻のずれの許容値は 0 から %d までの秒数で指定してください。"
+
+#, php-format
+msgid "The field \"%s\" is too long (255 characters maximum)."
+msgstr "フィールド「%s」が長すぎます（最大 255 文字）。"
+
+msgid "Unable to encrypt the client secret."
+msgstr "クライアントシークレットを暗号化できません。"
+
+#, php-format
+msgid "Unsupported signature algorithm: %s"
+msgstr "サポートされていない署名アルゴリズムです: %s"
+
+msgid "Allow linking privileged accounts"
+msgstr "特権アカウントの関連付けを許可"
+
+msgid "Allowed signing algorithms"
+msgstr "許可する署名アルゴリズム"
+
+msgid "Automatic redirection"
+msgstr "自動リダイレクト"
+
+msgid "Back-Channel Logout"
+msgstr "バックチャネルログアウト"
+
+msgid "Clock skew (seconds)"
+msgstr "時刻のずれの許容値（秒）"
+
+msgid "Create unknown users"
+msgstr "未登録のユーザーを作成"
+
+msgid "First link by username"
+msgstr "ユーザー名による初回の関連付け"
+
+msgid "First link by verified e-mail"
+msgstr "確認済みメールアドレスによる初回の関連付け"
+
+msgid "Re-authentication"
+msgstr "再認証"
+
+msgid "Second factor policy"
+msgstr "二要素認証ポリシー"
+
+msgid "The transitional username link cannot be turned back on."
+msgstr "ユーザー名による移行用の関連付けは再度有効にできません。"
+
+msgid "Transitional username link"
+msgstr "ユーザー名による移行用の関連付け"

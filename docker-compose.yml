@@ -1,4 +1,40 @@
+# Two independent stacks live in this file. Every published port is bound to 127.0.0.1.
+#
+# 1. Development stack (default): `docker compose up -d` starts "mariadb" and "glpi" only.
+#    Its data lives in .docker/, its settings in .env.
+# 2. Test stack (profile "e2e"): "glpi11", "glpi12" (each with its own database) and "keycloak".
+#    Drive it with docker/e2e.sh, which uses a separate compose project and named volumes, so it
+#    never touches the development data. Every credential below is a dummy value for tests.
+
+x-glpi-session-ini: &glpi-session-ini ./docker/glpi/session.ini:/usr/local/etc/php/conf.d/zz-oidcsso-session.ini:ro,z
+
+# Common definition of the test GLPI instances.
+x-e2e-glpi: &e2e-glpi
+  profiles: ["e2e"]
+  healthcheck:
+    # Apache only starts once the entrypoint has installed or updated GLPI.
+    test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/index.php"]
+    interval: 5s
+    timeout: 10s
+    retries: 24
+    start_period: 300s
+
+# Common definition of the test databases.
+x-e2e-db: &e2e-db
+  profiles: ["e2e"]
+  image: mariadb:${E2E_MARIADB_VERSION:-11.8}
+  environment:
+    MARIADB_ROOT_PASSWORD: oidcsso-test-root
+    MARIADB_DATABASE: glpi
+    MARIADB_USER: glpi
+    MARIADB_PASSWORD: oidcsso-test-db
+  healthcheck:
+    test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+    interval: 5s
+    retries: 30
+
 services:
+  # --- Development stack -------------------------------------------------------------------------
   mariadb:
     image: mariadb:11
     container_name: mariadb
@@ -16,25 +52,132 @@ services:
       retries: 20
 
   glpi:
-    image: glpi/glpi:${GLPI_VERSION}
+    image: glpi/glpi:${GLPI_VERSION:-11.0.12}
     container_name: glpi
     restart: unless-stopped
     environment:
-      # Installation / mise à jour automatiques gérées par l'image officielle
+      # Automatic installation / update handled by the official image
       GLPI_DB_HOST: mariadb
       GLPI_DB_PORT: "3306"
       GLPI_DB_NAME: glpi
       GLPI_DB_USER: glpi
       GLPI_DB_PASSWORD: glpi
+      # Lax or Strict (the image default is Strict)
+      SESSION_COOKIE_SAMESITE: ${SESSION_COOKIE_SAMESITE:-Strict}
     ports:
-      - "${GLPI_PORT}:80"
+      - "127.0.0.1:${GLPI_PORT:-8080}:80"
     volumes:
       # config, files, logs, marketplace
       - .docker/glpi:/var/glpi:z
-      # Le code du plugin est monté à chaud : pas de rebuild nécessaire
-      - ./plugin:/var/www/glpi/plugins/${PLUGIN_KEY}
-      # Magasin de certificats de l'hôte (contient les AC CNAM) : requis pour joindre l'OP en HTTPS
+      # The plugin source is mounted live: no rebuild needed
+      - ./plugin:/var/www/glpi/plugins/${PLUGIN_KEY:-oidcsso}
+      - *glpi-session-ini
+      # Host certificate store, required to reach over HTTPS a provider signed by a private CA
       - /etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro
     depends_on:
       mariadb:
         condition: service_healthy
+
+  # --- Test stack (profile "e2e") ----------------------------------------------------------------
+  db11:
+    <<: *e2e-db
+    volumes:
+      - e2e-db11:/var/lib/mysql
+
+  db12:
+    <<: *e2e-db
+    volumes:
+      - e2e-db12:/var/lib/mysql
+
+  glpi11:
+    <<: *e2e-glpi
+    image: glpi/glpi:${GLPI11_VERSION:-11.0.13}
+    environment:
+      GLPI_DB_HOST: db11
+      GLPI_DB_PORT: "3306"
+      GLPI_DB_NAME: glpi
+      GLPI_DB_USER: glpi
+      GLPI_DB_PASSWORD: oidcsso-test-db
+      SESSION_COOKIE_SAMESITE: ${SESSION_COOKIE_SAMESITE:-Strict}
+    ports:
+      - "127.0.0.1:${GLPI11_PORT:-18011}:80"
+    volumes:
+      - e2e-glpi11:/var/glpi
+      - ${E2E_PLUGIN_DIR:-./plugin}:/var/www/glpi/plugins/oidcsso:ro,z
+      - *glpi-session-ini
+      - ./docker/glpi/local_define.php:/var/www/glpi/config/local_define.php:ro,z
+    depends_on:
+      db11:
+        condition: service_healthy
+
+  glpi12:
+    <<: *e2e-glpi
+    image: glpi/glpi:${GLPI12_VERSION:-12.0.2}
+    environment:
+      GLPI_DB_HOST: db12
+      GLPI_DB_PORT: "3306"
+      GLPI_DB_NAME: glpi
+      GLPI_DB_USER: glpi
+      GLPI_DB_PASSWORD: oidcsso-test-db
+      SESSION_COOKIE_SAMESITE: ${SESSION_COOKIE_SAMESITE:-Strict}
+    ports:
+      - "127.0.0.1:${GLPI12_PORT:-18012}:80"
+    volumes:
+      - e2e-glpi12:/var/glpi
+      - ${E2E_PLUGIN_DIR:-./plugin}:/var/www/glpi/plugins/oidcsso:ro,z
+      - *glpi-session-ini
+      - ./docker/glpi/local_define.php:/var/www/glpi/config/local_define.php:ro,z
+    depends_on:
+      db12:
+        condition: service_healthy
+
+  keycloak:
+    profiles: ["e2e"]
+    image: quay.io/keycloak/keycloak:${KEYCLOAK_VERSION:-26.8.2}
+    # Development mode, in-memory-like storage: the realm is imported again by each new container.
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: oidcsso-test-admin
+      # The issuer must be the same URL for the browser and for GLPI. The port is identical inside
+      # and outside the compose network; a browser on the host maps keycloak.test to 127.0.0.1.
+      # Its host name differs from the GLPI one on purpose: the callback is then cross-site, which
+      # is what the SameSite tests need.
+      KC_HOSTNAME: http://keycloak.test:${KEYCLOAK_PORT:-18080}
+      KC_HTTP_ENABLED: "true"
+      KC_HTTP_PORT: "${KEYCLOAK_PORT:-18080}"
+      KC_HEALTH_ENABLED: "true"
+      # Values substituted in the imported realm
+      OIDCSSO_GLPI11_URL: ${GLPI11_URL:-http://localhost:${GLPI11_PORT:-18011}}
+      OIDCSSO_GLPI12_URL: ${GLPI12_URL:-http://localhost:${GLPI12_PORT:-18012}}
+      # Identifier of the GLPI provider targeted by the back-channel logout URL
+      OIDCSSO_PROVIDER_ID: "${E2E_PROVIDER_ID:-1}"
+    ports:
+      - "127.0.0.1:${KEYCLOAK_PORT:-18080}:${KEYCLOAK_PORT:-18080}"
+    networks:
+      default:
+        aliases:
+          - keycloak.test
+    volumes:
+      - ./docker/keycloak:/opt/keycloak/data/import:ro,z
+    healthcheck:
+      # The image has no curl: HTTP request on the management port through bash.
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000
+          && printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+          && grep -q '"UP"' <&3
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      # The first start builds the server and the database: several minutes on a loaded machine.
+      start_period: 420s
+
+volumes:
+  e2e-db11:
+  e2e-db12:
+  e2e-glpi11:
+  e2e-glpi12:
