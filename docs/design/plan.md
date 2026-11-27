@@ -1,0 +1,101 @@
+# Work plan
+
+Each lot ends with the plugin installable on GLPI 11 (`bin/console plugin:install` and
+`plugin:activate`) and `make test` green. A lot is merged only when its tests pass; a lot that
+removes code lands together with the removal of the matching tests. Owners follow `.claude/CLAUDE.md`.
+
+## Lot 0. Decisions (main session and user)
+
+Done on 2026-11-27 (see spec §9).
+
+- Accepted by the user: ADR 001 (JOSE library), 004 (account linking and migration),
+  005 (just-in-time provisioning, on by default), 006 (second factor). Copyright holder:
+  Olivier LIN-SI-CHENG, licence `GPL-3.0-or-later`.
+- Accepted by default (presented as applied unless objected to, not contested): ADR 003, 007,
+  008, 009, 011, 012 (symmetric algorithms), 013 (minimum version 11.0.0).
+
+## Lot 1. Contracts as code (no behaviour change)
+
+| Owner | Work |
+|---|---|
+| oidc-protocol-dev | `src/Oidc/`: value objects, `Port\*` interfaces, `Jose\JwtVerifier` interface, exceptions, `OidcClient` signatures throwing `LogicException('not implemented')`. |
+| glpi-identity-dev | `src/Identity/`: enums, value objects, exceptions, service signatures. |
+| oidc-test-engineer | Unit tests for `toArray()`/`fromArray()` round trips and exception reason codes. |
+
+Gate: `php -l` on PHP 8.2, existing 41 tests green on 11.0.12.
+
+## Lot 1b. Contract amendments (ADR 014)
+
+| Owner | Change |
+|---|---|
+| oidc-protocol-dev | `Jose\JwtVerifier::verify()`: signature `(string $jwt, array $jwks, array $allowedAlgorithms, int $clockSkew, int $now, ?string $expectedTyp = null)`, `@throws ConfigurationException`; `supportedAlgorithms()` doc: `[]` when the library is unusable. `ConfigurationException`: add `DISCOVERY_HTTP_ERROR`, `DISCOVERY_INVALID_JSON`, `DISCOVERY_INVALID_METADATA`, `JWKS_HTTP_ERROR`, `JWKS_INVALID`, `ALG_UNSUPPORTED`, `JOSE_UNAVAILABLE`. `TransportException`: add `CONNECT_FAILED`; docblock of `HTTP_REDIRECT` as architecture §4.2. `TokenEndpointException`: add `TOKEN_TYPE_INVALID`; document `token_http_invalid`. `InvalidTokenException`: add `MALFORMED`. `UserinfoException`: add `USERINFO_HTTP_ERROR`. `InvalidLogoutTokenException`: add `JTI_MISSING`. New `Exception\AuthorizationResponseException` (`CODE_MISSING`). `OidcClient::completeAuthorization()` `@throws` adds it. `Port\HttpClient` docblocks as architecture §4.2. `ProviderConfig` docblock unchanged (already `supportedAlgorithms()`). `InvalidTokenException`, `UnknownKeyIdException`, `ProviderErrorException`: no change. |
+| glpi-identity-dev | Move `AccountRefusedException` and `MfaFailedException` to `Identity\Exception\`. Add `AccountRefusedException::REASON_SESSION_FAILED` and `MfaFailedException::REASON_NO_PENDING_LOGIN` (in `REASONS`). Rename `RuleCriteria` to `OidcRuleCriteria` (file and class; drop the homonym warning). `ProviderPolicy`: add last parameter `bool $backchannelLogout`. New `PendingLogin`, `Port\PolicyResolver`, `Port\SecondFactor` (architecture §5.1, §5.2). Constructors of `AccountResolver`, `SessionRegistry`, `LoginService`, `LogoutService`, `ReAuthService` as §5.3. Docblocks: `LoginOutcome` (§5.1), `LoginService` (§5.5), `handleBackchannel()` precondition. |
+| glpi-plugin-core | Lot 2: `GlpiCompat` without `checkMfaRateLimit()` / `clearMfaFailures()`; `Compat\CoreSecondFactor`; HTTP adapters as §6. Lot 3: `ProviderRepository` implements `PolicyResolver`, `Provider::toPolicy()` fills `backchannelLogout`; `SessionFlowStore::take()` as §7; `Storage\FileLogger`; `src/Services.php`. Lot 6: `hook.php` and `Provider` call `Identity\OidcRuleCriteria`; `BackchannelLogoutController` order of §9; exception mapping of §9. |
+| oidc-protocol-dev (lot 5a) | `completeAuthorization()` removes `nonce` from the ID token claims after the check and ignores a UserInfo `nonce`; `VerifiedIdentity` docblock of `$claims` as architecture §4.1. No change for `OidcException::UNSPECIFIED`. |
+| oidc-test-engineer | Tests for every reason constant (closed lists §4.5, §5.4); `PendingLogin` round trip and malformed input; `JwtVerifier` with an explicit `$now` (expired token refused when `$now` is current); every reason constant matches `^[a-z0-9_]{1,64}$`; `print_r()` of an `AuthenticationResult` contains no `nonce` (lot 5a). |
+
+## Lot 2. Hygiene and compatibility layer
+
+| Owner | Work |
+|---|---|
+| glpi-plugin-core | English comments and headers (SPDX `GPL-3.0-or-later`, copyright Olivier LIN-SI-CHENG); real plugin name and licence in `plugin_version_oidcsso()`; `plugin_oidcsso_boot()`; hooks only when the plugin is active; `secured_fields`; prerequisites (PHP 8.2, `firebase/php-jwt ^6.10 \|\| ^7.0`); remove `include inc/includes.php` from `front/*.php`; `src/Compat/` (interface, factory, 11 and 12 implementations, HTTP adapters); current `src/Oidc.php` switches to `Compat::httpClient()`; `plugin/composer.json` (dev tools only). `max` stays `11.9.99`. |
+| glpi-ui-dev | English comments in `templates/`; no string change. |
+| plugin-release-engineer | English comments in `Makefile`, `scripts/`, `.github/`; `.gitignore` additions if needed. |
+| oidc-test-engineer | Compat tests (feature detection, HTTP limits with a local test server or mocked transport). |
+
+Gate: install, activate, existing tests green on 11.0.12; `php -l` of the whole plugin on PHP 8.2.
+
+## Lot 3. Schema, storage, provider model
+
+| Owner | Work |
+|---|---|
+| glpi-plugin-core | `src/Install/Schema.php` with `Migration`: new provider columns and flags for existing rows, tables `identities`, `sessions`, `logout_tokens`, idempotent; uninstall (tables dropped, plugin rules deactivated). `Provider`: validation of the new fields, issuer stored as entered, `toConfig()`, `toPolicy()`, `itemTypeRequiresReauthentication()`. `src/Storage/`: `SessionFlowStore`, `DbReplayStore`, `ProviderRepository`, clock. `verify_signature` still read by the old code: not dropped yet. |
+| oidc-test-engineer | Install on empty DB, upgrade from a dump of the current schema (with `user_claim` and legacy columns), re-run of the upgrade, uninstall; storage tests. |
+
+## Lot 4. Test environment and CI matrix (can run in parallel with lot 3)
+
+| Owner | Work |
+|---|---|
+| oidc-test-engineer | `docker-compose.yml`: GLPI 11 and GLPI 12 services (or profile), Keycloak with an imported realm (dummy secrets, ports on `127.0.0.1`), `session.cookie_samesite` switchable `Lax`/`Strict`. Location of the realm file to be assigned (see report). |
+| plugin-release-engineer | CI matrix 11.x (PHP 8.2 and 8.3) and 12.x (PHP 8.3+), pinned actions, minimal permissions. On 12, only the new suites run until lot 6. |
+
+## Lot 5. Implementation (parallel, contracts frozen)
+
+| Owner | Work |
+|---|---|
+| 5a oidc-protocol-dev | `OidcClient`, discovery and JWKS caches, `FirebaseJwtVerifier`, authorization request, response and token validation (ADR 012), UserInfo, end-session URL, logout token. |
+| 5b glpi-identity-dev | `AccountResolver` (ADR 004/005, rules moved from `Rights`), `LoginService` and MFA gate (ADR 006), `SessionRegistry`, `LogoutService` (ADR 009), `ReAuthService` (ADR 007), `RuleCriteria`. |
+| 5c glpi-ui-dev | Templates of architecture §12, provider form fields, `public/` files, source strings, `fr_FR.po`, `make locales`. |
+| oidc-test-engineer | Unit tests for 5a with generated keys, mocked HTTP and clock; integration tests for 5b (`DbTestCase`-style, transactions). Mandatory negative cases: `state` missing, wrong or replayed; `iss` mismatch and missing when advertised; `nonce` wrong; `iss`, `aud`, `azp` wrong; expired or future token; `iat` before flow start; `alg=none`; HS256 signed with the public key; altered signature; unknown `kid` (one refresh only); UserInfo `sub` different; `email_verified` absent or false; ambiguous e-mail or username; privileged account; already linked account; username taken; deleted, inactive, out-of-validity user; rule denial; TOTP wrong and rate limited; logout token without `events`, with `nonce`, replayed `jti`; OP down, invalid JSON, oversized body. |
+
+The new code is not wired yet: the old flow keeps the existing tests green.
+
+## Lot 6. Switch to the new flow
+
+| Owner | Work |
+|---|---|
+| glpi-plugin-core | `src/Controller/*` and routes (architecture §9), stateless paths, `Bootstrap::onInit()`, `Compat\OidcReAuthStrategy`, hook wiring, `display_login` through the template; delete `front/login.php`, `front/callback.php`, `src/Oidc.php`, `src/Rights.php`, identity and logout code in `Provider`; drop `verify_signature` and legacy columns; `max` raised to the tested 12.x minor. |
+| oidc-test-engineer | Same change set: delete or port `ValidateIdTokenTest`, `MappingTest`, `FindOrCreateUserTest`; adapt `GlpiRulesTest` to the moved classes; controller tests (anonymous access to admin routes refused, open redirect refused, stateless routes start no session). |
+| plugin-release-engineer | 12 job becomes blocking. |
+
+Gate: full suite green on 11 and 12.
+
+## Lot 7. End-to-end
+
+oidc-test-engineer, on GLPI 11 and 12, with `Lax` and `Strict`: login, first login with
+provisioning, linking, inactive account, TOTP, auto-redirect and `noAUTO`, local fallback with the
+OP stopped, RP logout, back-channel logout (immediate on 12, next request on 11), re-authentication
+on 12, install / upgrade / uninstall.
+
+## Lot 8. Security review
+
+oidc-security-reviewer reads the code; each finding goes back to its owner; new review until no
+open finding of high or critical severity.
+
+## Lot 9. Release
+
+| Owner | Work |
+|---|---|
+| plugin-release-engineer | `README.md` (English: requirements, install, OP registration URLs, fallback, troubleshooting, upgrade notes from ADR 004/009/012), `plugin/README.md`, `SECURITY.md`, `CHANGELOG.md`, `oidcsso.xml`, `make package` content check (no tests, no `.claude`, `.mo` compiled). |
+| glpi-ui-dev | Final `make locales`. |
+| oidc-architect | Statuses of the ADRs, facts table refreshed on the released GLPI tags. |
