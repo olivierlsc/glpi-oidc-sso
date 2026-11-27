@@ -1,11 +1,12 @@
 <?php
 
 /**
- *  @package    oidcsso
- *  @version    dev
- *  @author
- *  @copyright  Copyright (c) 2026
- *  @license    Usage interne
+ * OIDC SSO plugin for GLPI.
+ *
+ * @copyright 2026 Olivier LIN-SI-CHENG
+ * @license   GPL-3.0-or-later
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 namespace GlpiPlugin\Oidcsso;
@@ -17,7 +18,7 @@ use GLPIKey;
 use Session;
 
 /**
- * Fournisseur d'identité OpenID Connect (OP) déclaré par un administrateur.
+ * OpenID Connect identity provider (OP) declared by an administrator.
  */
 class Provider extends CommonDBTM
 {
@@ -26,8 +27,8 @@ class Provider extends CommonDBTM
     public static $rightname = 'config';
 
     /**
-     * Attributs GLPI mappables : champ de table => libellé. `name` (identifiant) est le seul obligatoire.
-     * Les colonnes de mapping sont préfixées « map_ ».
+     * Mappable GLPI attributes: table field => label. `name` (login) is the only mandatory one.
+     * The mapping columns are prefixed with "map_".
      */
     public const MAPPING = [
         'name'                => 'Username',
@@ -45,7 +46,7 @@ class Provider extends CommonDBTM
         'end_date'            => 'Valid until',
     ];
 
-    /** Valeurs proposées par défaut (claims OIDC standard). */
+    /** Default values (standard OIDC claims). */
     public const MAPPING_DEFAULTS = [
         'name'                => 'login',
         'realname'            => 'family_name',
@@ -62,8 +63,6 @@ class Provider extends CommonDBTM
         'end_date'            => '',
     ];
 
-    /** Claim contenant les rôles, par défaut (mapping rôles -> profils GLPI). */
-
     public static function getTypeName($nb = 0): string
     {
         return _n('OIDC identity provider', 'OIDC identity providers', $nb, 'oidcsso');
@@ -79,7 +78,7 @@ class Provider extends CommonDBTM
         return (bool) Session::haveRight(self::$rightname, UPDATE);
     }
 
-    /** Le droit « config » n'a pas de bit PURGE : la suppression définitive suit le droit de modification. */
+    /** The "config" right has no PURGE bit: permanent deletion follows the update right. */
     public static function canPurge(): bool
     {
         return (bool) Session::haveRight(self::$rightname, UPDATE);
@@ -126,20 +125,20 @@ class Provider extends CommonDBTM
     {
         $this->initForm($ID, $options);
         $rules = Rights::oidcRules();
-        // Critères que ce fournisseur apporte aux règles (d'après les valeurs enregistrées).
+        // Criteria this provider brings to the rules (from the saved values).
         $criteria = [__('OIDC provider', 'oidcsso')];
         foreach (Rights::parseClaims((string) ($this->fields['rule_claims'] ?? '')) as $claim) {
             $criteria[] = sprintf(__('OIDC claim: %s', 'oidcsso'), $claim);
         }
-        // Saisie des claims : ceux du fournisseur, puis ceux déjà déclarés sur les autres. Aucun nom n'est imposé.
+        // Claim input: those of the provider, then those already declared on the others. No name is imposed.
         $selected = Rights::parseClaims((string) ($this->fields['rule_claims'] ?? ''));
-        $options  = array_values(array_unique(array_merge($selected, Rights::declaredClaims())));
-        // Même saisie pour les scopes. Après un enregistrement refusé, GLPI peut restituer la liste saisie.
+        $claimOptions = array_values(array_unique(array_merge($selected, Rights::declaredClaims())));
+        // Same input for the scopes. After a refused save, GLPI may give back the list that was entered.
         $scopes = self::parseScopes($this->fields['scope'] ?? '') ?: self::parseScopes(self::DEFAULT_SCOPE);
         TemplateRenderer::getInstance()->display('@oidcsso/provider.html.twig', [
             'scope_options'   => array_values(array_unique(array_merge($scopes, self::declaredScopes()))),
             'selected_scopes' => $scopes,
-            'claim_options'   => $options,
+            'claim_options'   => $claimOptions,
             'selected_claims' => $selected,
             'item'         => $this,
             'params'       => $options,
@@ -148,7 +147,7 @@ class Provider extends CommonDBTM
             'post_logout_redirect_uri' => self::getPostLogoutRedirectUri(),
             'rule_criteria' => $criteria,
             'oidc_rules'    => $rules,
-            // Aucune règle OIDC active et complète : les utilisateurs ne reçoivent rien par les claims.
+            // No active and complete OIDC rule: users get nothing from the claims.
             'no_oidc_rule'  => !array_filter($rules, fn ($r) => $r['is_active'] && $r['has_action']),
             'can_see_rules' => (bool) Session::haveRight('rule_ldap', READ),
             'rule_url'      => $GLOBALS['CFG_GLPI']['root_doc'] . '/front/ruleright.form.php?id=',
@@ -157,7 +156,7 @@ class Provider extends CommonDBTM
     }
 
     /**
-     * Découpe des scopes saisis (liste de l'écran ou chaîne séparée par des espaces).
+     * Splits the entered scopes (list of the form or space-separated string).
      *
      * @return string[]
      */
@@ -167,7 +166,7 @@ class Provider extends CommonDBTM
         return array_values(array_unique(preg_split('/\s+/', $text, -1, PREG_SPLIT_NO_EMPTY)));
     }
 
-    /** @return string[] Scopes déjà déclarés sur l'ensemble des fournisseurs, proposés à la saisie. */
+    /** @return string[] Scopes already declared on all the providers, offered as suggestions. */
     private static function declaredScopes(): array
     {
         global $DB;
@@ -178,7 +177,7 @@ class Provider extends CommonDBTM
         return array_values(array_unique($scopes));
     }
 
-    /** URI de retour après déconnexion (RP-Initiated Logout), à déclarer côté OP. */
+    /** Post-logout redirect URI (RP-Initiated Logout), to register at the provider. */
     public static function getPostLogoutRedirectUri(): string
     {
         global $CFG_GLPI;
@@ -186,9 +185,9 @@ class Provider extends CommonDBTM
     }
 
     /**
-     * Appelée à chaque requête vers front/logout.php : si l'utilisateur s'est connecté via un OP qui a la déconnexion
-     * activée, ferme la session GLPI puis redirige vers l'end_session_endpoint (RP-Initiated Logout).
-     * Sans objet (déconnexion GLPI classique) si l'option est désactivée, ou si l'OP ou la découverte échoue.
+     * Called on every request to front/logout.php: when the user signed in through a provider with logout enabled,
+     * closes the GLPI session and redirects to the end_session_endpoint (RP-Initiated Logout).
+     * Does nothing (plain GLPI logout) when the option is off, or when the provider or the discovery fails.
      */
     public static function logoutRedirect(): void
     {
@@ -214,7 +213,7 @@ class Provider extends CommonDBTM
         exit;
     }
 
-    /** URI de retour à déclarer côté OP. */
+    /** Redirect URI to register at the provider. */
     public static function getRedirectUri(): string
     {
         global $CFG_GLPI;
@@ -241,7 +240,7 @@ class Provider extends CommonDBTM
         if ($input === false) {
             return false;
         }
-        // Secret laissé vide : conservé tel quel.
+        // Secret left empty: kept as is.
         if (($input['client_secret'] ?? '') === '') {
             unset($input['client_secret']);
         } else {
@@ -251,8 +250,8 @@ class Provider extends CommonDBTM
     }
 
     /**
-     * Synchronise un compte existant avec les attributs OIDC mappés (option « sync_on_login »).
-     * Un claim absent ou vide ne vide jamais l'attribut GLPI ; l'identifiant (`name`) n'est pas modifié.
+     * Synchronizes an existing account with the mapped OIDC attributes ("sync_on_login" option).
+     * A missing or empty claim never empties the GLPI attribute; the login (`name`) is not changed.
      */
     private static function syncUser(self $provider, \User $user, array $claims): void
     {
@@ -292,8 +291,8 @@ class Provider extends CommonDBTM
     }
 
     /**
-     * Valeur d'un attribut GLPI d'après le mapping du fournisseur, convertie au format GLPI.
-     * Chaîne vide si le claim est absent ou si la valeur est invalide (l'attribut est alors ignoré).
+     * Value of a GLPI attribute according to the provider mapping, converted to the GLPI format.
+     * Empty string when the claim is missing or the value invalid (the attribute is then ignored).
      */
     private static function mapped(self $provider, array $claims, string $field): string
     {
@@ -306,14 +305,14 @@ class Provider extends CommonDBTM
         return $value === '' ? '' : self::convert($field, $value);
     }
 
-    /** Conversion d'une valeur de claim vers le format attendu par GLPI ('' si invalide). */
+    /** Converts a claim value to the format GLPI expects ('' when invalid). */
     private static function convert(string $field, string $value): string
     {
         global $CFG_GLPI;
 
         switch ($field) {
             case 'language':
-                // « fr », « fr-FR », « fr_fr » -> code de langue GLPI (« fr_FR »)
+                // "fr", "fr-FR", "fr_fr" -> GLPI language code ("fr_FR")
                 $wanted = strtolower(str_replace('-', '_', $value));
                 $codes  = array_keys($CFG_GLPI['languages'] ?? []);
                 foreach ($codes as $code) {
@@ -321,7 +320,7 @@ class Provider extends CommonDBTM
                         return $code;
                     }
                 }
-                foreach ($codes as $code) { // langue seule : « fr » -> « fr_FR » de préférence
+                foreach ($codes as $code) { // language only: "fr" -> "fr_FR" preferably
                     if (strtolower($code) === $wanted . '_' . $wanted) {
                         return $code;
                     }
@@ -343,7 +342,7 @@ class Provider extends CommonDBTM
 
             case 'begin_date':
             case 'end_date':
-                if (ctype_digit($value)) { // horodatage Unix (secondes ou millisecondes)
+                if (ctype_digit($value)) { // Unix timestamp (seconds or milliseconds)
                     $ts = (int) $value;
                     $ts = $ts > 99999999999 ? intdiv($ts, 1000) : $ts;
                 } else {
@@ -355,9 +354,9 @@ class Provider extends CommonDBTM
     }
 
     /**
-     * Un utilisateur sans aucune affectation reçoit le profil par défaut de GLPI (sans lui, la connexion échoue).
-     * Affectation de repli : non récursive, et marquée « dynamique / profil par défaut » comme le fait GLPI, pour
-     * disparaître dès qu'une règle d'habilitation accorde un droit.
+     * A user without any assignment gets the GLPI default profile (without one, the login fails).
+     * Fallback assignment: not recursive, and flagged "dynamic / default profile" as GLPI does, so that it
+     * disappears as soon as an authorization rule grants a right.
      */
     public static function ensureProfile(\User $user): void
     {
@@ -379,8 +378,8 @@ class Provider extends CommonDBTM
     }
 
     /**
-     * Retrouve l'utilisateur GLPI par son identifiant (attribut mappé sur `name`) ;
-     * s'il n'existe pas, le crée à partir des attributs OIDC mappés (profil par défaut de GLPI).
+     * Finds the GLPI user by login (attribute mapped to `name`); when there is none, creates it from the
+     * mapped OIDC attributes (GLPI default profile).
      */
     public static function findOrCreateUser(self $provider, array $claims): \User
     {
@@ -394,14 +393,14 @@ class Provider extends CommonDBTM
         $user = new \User();
         if ($user->getFromDBbyName($name)) {
             if (!empty($user->fields['is_deleted'])) {
-                // Un compte mis à la corbeille est volontairement désactivé : on ne le recrée ni ne le réactive.
+                // An account in the trash is disabled on purpose: it is neither recreated nor reactivated.
                 throw new \RuntimeException(sprintf('The GLPI account "%s" is in the trash (purge it to allow a new creation).', $name));
             }
             if (!empty($provider->fields['sync_on_login'])) {
                 self::syncUser($provider, $user, $claims);
             }
-            // Habilitations : règles d'affectation de GLPI (voir Rights). Elles sont évaluées à chaque connexion (un refus
-            // s'applique toujours) et appliquées avec la synchronisation des profils.
+            // Authorizations: GLPI assignment rules (see Rights). Evaluated at every login (a refusal always applies)
+            // and applied with the profile synchronization.
             $result = Rights::evaluate($provider, $claims, $name, self::mapped($provider, $claims, 'email'), $user);
             if (!empty($provider->fields['sync_profiles'])) {
                 Rights::apply($user, $result, !empty($provider->fields['sync_groups']));
@@ -426,7 +425,7 @@ class Provider extends CommonDBTM
         }
 
         $email = self::mapped($provider, $claims, 'email');
-        // Une adresse que l'OP déclare non vérifiée n'est pas enregistrée.
+        // An address the provider declares as unverified is not saved.
         if ($email !== '' && $provider->fields['map_email'] === 'email' && ($claims['email_verified'] ?? true) === false) {
             $email = '';
         }
@@ -434,7 +433,7 @@ class Provider extends CommonDBTM
             $input['_useremails'] = [-1 => $email];
         }
 
-        // Règles GLPI : évaluées avant la création, pour ne pas créer un compte dont la connexion est refusée.
+        // GLPI rules: evaluated before the creation, so that no account is created for a refused login.
         $rules = Rights::evaluate($provider, $claims, $name, self::mapped($provider, $claims, 'email'));
 
         $id = $user->add($input);
@@ -443,7 +442,7 @@ class Provider extends CommonDBTM
         }
         $user->getFromDB($id);
 
-        // Aucune session authentifiée à ce stade : les affectations viennent des règles, sinon profil par défaut de GLPI.
+        // No authenticated session at this point: assignments come from the rules, else the GLPI default profile.
         Rights::apply($user, $rules, false);
         return $user;
     }
@@ -464,13 +463,13 @@ class Provider extends CommonDBTM
                 . '</a>';
         }
         if ($buttons === '') {
-            return; // aucun fournisseur actif : pas de bloc
+            return; // no active provider: no block
         }
 
-        // GLPI place ce contenu dans une colonne « col-auto » à côté du formulaire. La règle ci-dessous la fait occuper
-        // toute la ligne pour que le bloc passe toujours sous le formulaire login / mot de passe.
-        // Même structure et même largeur de colonne (col-md-5 ≈ 21.4rem) que ce formulaire.
-        // Comme col-md-5 : pleine largeur sur petit écran, 21.4rem à partir de 768 px.
+        // GLPI puts this content in a "col-auto" column next to the form. The rule below makes it take the whole row,
+        // so that the block always sits under the login / password form.
+        // Same structure and column width (col-md-5, about 21.4rem) as that form.
+        // Like col-md-5: full width on small screens, 21.4rem from 768 px.
         echo '<style>.col-auto:has(> .oidcsso-login-providers){flex:0 0 100%;width:100%}'
             . '.oidcsso-login-providers{width:100%}'
             . '@media(min-width:768px){.oidcsso-login-providers{width:21.4rem}}</style>'
@@ -481,14 +480,14 @@ class Provider extends CommonDBTM
             . '</div>';
     }
 
-    /** Secret en clair (déchiffré), pour le flux OIDC. */
+    /** Decrypted secret, for the OIDC flow. */
     public function getClientSecret(): string
     {
         return (string) (new GLPIKey())->decrypt($this->fields['client_secret'] ?? '');
     }
 
     /**
-     * Valide et normalise la saisie. Retourne false (avec message) si invalide.
+     * Validates and normalizes the input. Returns false (with a message) when invalid.
      */
     private function normalize(array $input, ?int $selfId): array|false
     {
@@ -510,7 +509,7 @@ class Provider extends CommonDBTM
             }
         }
 
-        // Le formulaire envoie une liste (saisie par étiquettes) ; une chaîne « a, b » reste acceptée (API).
+        // The form sends a list (tag input); an "a, b" string is still accepted (API).
         if (isset($input['rule_claims_submitted'])) {
             $input['rule_claims'] = (array) ($input['rule_claims'] ?? []);
             unset($input['rule_claims_submitted']);
@@ -555,7 +554,7 @@ class Provider extends CommonDBTM
             }
         }
 
-        // Le formulaire envoie une liste (saisie par étiquettes) ; une chaîne « a b » reste acceptée (API).
+        // The form sends a list (tag input); an "a b" string is still accepted (API).
         if (isset($input['scope_submitted'])) {
             $input['scope'] = (array) ($input['scope'] ?? []);
             unset($input['scope_submitted']);
@@ -563,13 +562,13 @@ class Provider extends CommonDBTM
         if (isset($input['scope'])) {
             $scopes = self::parseScopes($input['scope']);
             foreach ($scopes as $scope) {
-                // Caractères autorisés dans un scope (RFC 6749 §3.3).
+                // Characters allowed in a scope (RFC 6749 §3.3).
                 if (!preg_match('/^[\x21\x23-\x5B\x5D-\x7E]+$/', $scope)) {
                     $errors[] = sprintf(__('Invalid scope: %s', 'oidcsso'), $scope);
                 }
             }
             if (!in_array('openid', $scopes, true)) {
-                array_unshift($scopes, 'openid'); // le scope « openid » est obligatoire (OIDC Core §3.1.2.1)
+                array_unshift($scopes, 'openid'); // the "openid" scope is mandatory (OIDC Core §3.1.2.1)
             }
             $input['scope'] = implode(' ', array_unique($scopes));
             if (strlen($input['scope']) > 255) {
@@ -577,7 +576,7 @@ class Provider extends CommonDBTM
             }
         }
 
-        // Unicité (issuer, client_id) : message clair plutôt qu'une erreur SQL.
+        // (issuer, client_id) uniqueness: a clear message rather than an SQL error.
         $issuer   = $input['issuer']    ?? ($selfId !== null ? $this->fields['issuer']    ?? null : null);
         $clientId = $input['client_id'] ?? ($selfId !== null ? $this->fields['client_id'] ?? null : null);
         if ($issuer !== null && $clientId !== null && !$errors) {
@@ -647,7 +646,7 @@ class Provider extends CommonDBTM
         ) ENGINE=InnoDB DEFAULT CHARSET={$charset} COLLATE={$collation} ROW_FORMAT=DYNAMIC");
     }
 
-    /** Migration d'une table antérieure : `user_claim` devient `map_name`, ajout des autres colonnes de mapping. */
+    /** Upgrade of an older table: `user_claim` becomes `map_name`, the other mapping columns are added. */
     private static function upgrade(string $table): void
     {
         global $DB;
@@ -670,11 +669,11 @@ class Provider extends CommonDBTM
         }
         if (!$DB->fieldExists($table, 'sync_profiles')) {
             $DB->doQuery("ALTER TABLE `$table` ADD `sync_profiles` tinyint NOT NULL DEFAULT 0");
-            // Auparavant, la synchronisation des profils était liée à celle des attributs : comportement conservé.
+            // Profile synchronization used to be tied to attribute synchronization: behaviour kept.
             $DB->doQuery("UPDATE `$table` SET `sync_profiles` = `sync_on_login`");
         }
-        // Les colonnes des anciens tableaux du plugin (map_roles, role_rules, map_groups, group_rules, map_entities,
-        // entity_rules, rights_mode, sync_entity) ne sont plus utilisées ; elles sont laissées en place, sans les lire.
+        // The columns of former plugin versions (map_roles, role_rules, map_groups, group_rules, map_entities,
+        // entity_rules, rights_mode, sync_entity) are no longer used; they are left in place and never read.
         foreach (['sync_groups' => 'tinyint NOT NULL DEFAULT 0', 'rule_claims' => "varchar(255) NOT NULL DEFAULT ''"] as $col => $def) {
             if (!$DB->fieldExists($table, $col)) {
                 $DB->doQuery("ALTER TABLE `$table` ADD `$col` $def");

@@ -1,4 +1,4 @@
-# Traductions português (Brasil) du plugin oidcsso (à relire par un locuteur natif)
+# Portuguese (Brazil) translations of the oidcsso plugin (to be reviewed by a native speaker)
 msgid ""
 msgstr ""
 "Project-Id-Version: oidcsso\n"
@@ -252,3 +252,11 @@ msgstr "Escopo inválido: %s"
 
 msgid "Too many scopes: shorten the list (255 characters maximum)."
 msgstr "Escopos demais: encurte a lista (máximo de 255 caracteres)."
+
+#, php-format
+msgid "This plugin requires PHP %s or later."
+msgstr "Este plugin requer o PHP %s ou posterior."
+
+#, php-format
+msgid "This plugin requires the PHP library %s, normally provided by GLPI."
+msgstr "Este plugin requer a biblioteca PHP %s, normalmente fornecida pelo GLPI."

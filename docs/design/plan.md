@@ -32,6 +32,7 @@ Gate: `php -l` on PHP 8.2, existing 41 tests green on 11.0.12.
 | glpi-identity-dev | Move `AccountRefusedException` and `MfaFailedException` to `Identity\Exception\`. Add `AccountRefusedException::REASON_SESSION_FAILED` and `MfaFailedException::REASON_NO_PENDING_LOGIN` (in `REASONS`). Rename `RuleCriteria` to `OidcRuleCriteria` (file and class; drop the homonym warning). `ProviderPolicy`: add last parameter `bool $backchannelLogout`. New `PendingLogin`, `Port\PolicyResolver`, `Port\SecondFactor` (architecture §5.1, §5.2). Constructors of `AccountResolver`, `SessionRegistry`, `LoginService`, `LogoutService`, `ReAuthService` as §5.3. Docblocks: `LoginOutcome` (§5.1), `LoginService` (§5.5), `handleBackchannel()` precondition. |
 | glpi-plugin-core | Lot 2: `GlpiCompat` without `checkMfaRateLimit()` / `clearMfaFailures()`; `Compat\CoreSecondFactor`; HTTP adapters as §6. Lot 3: `ProviderRepository` implements `PolicyResolver`, `Provider::toPolicy()` fills `backchannelLogout`; `SessionFlowStore::take()` as §7; `Storage\FileLogger`; `src/Services.php`. Lot 6: `hook.php` and `Provider` call `Identity\OidcRuleCriteria`; `BackchannelLogoutController` order of §9; exception mapping of §9. |
 | oidc-protocol-dev (lot 5a) | `completeAuthorization()` removes `nonce` from the ID token claims after the check and ignores a UserInfo `nonce`; `VerifiedIdentity` docblock of `$claims` as architecture §4.1. No change for `OidcException::UNSPECIFIED`. |
+| glpi-plugin-core (lot 6) | `Bootstrap::onInit()` calls `registerReAuthStrategy()` only once it is implemented; controllers follow the `redirectAfterLogin()` rule of architecture §6 (no `redirect` forwarded). |
 | oidc-test-engineer | Tests for every reason constant (closed lists §4.5, §5.4); `PendingLogin` round trip and malformed input; `JwtVerifier` with an explicit `$now` (expired token refused when `$now` is current); every reason constant matches `^[a-z0-9_]{1,64}$`; `print_r()` of an `AuthenticationResult` contains no `nonce` (lot 5a). |
 
 ## Lot 2. Hygiene and compatibility layer
@@ -75,7 +76,7 @@ The new code is not wired yet: the old flow keeps the existing tests green.
 | Owner | Work |
 |---|---|
 | glpi-plugin-core | `src/Controller/*` and routes (architecture §9), stateless paths, `Bootstrap::onInit()`, `Compat\OidcReAuthStrategy`, hook wiring, `display_login` through the template; delete `front/login.php`, `front/callback.php`, `src/Oidc.php`, `src/Rights.php`, identity and logout code in `Provider`; drop `verify_signature` and legacy columns; `max` raised to the tested 12.x minor. |
-| oidc-test-engineer | Same change set: delete or port `ValidateIdTokenTest`, `MappingTest`, `FindOrCreateUserTest`; adapt `GlpiRulesTest` to the moved classes; controller tests (anonymous access to admin routes refused, open redirect refused, stateless routes start no session). |
+| oidc-test-engineer | Same change set: delete or port `ValidateIdTokenTest`, `MappingTest`, `FindOrCreateUserTest`; adapt `GlpiRulesTest` to the moved classes; controller tests (anonymous access to admin routes refused, open redirect refused (including a `redirect` parameter added to `/callback/continue`), stateless routes start no session). |
 | plugin-release-engineer | 12 job becomes blocking. |
 
 Gate: full suite green on 11 and 12.

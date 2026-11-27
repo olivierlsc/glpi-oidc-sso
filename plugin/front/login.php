@@ -1,17 +1,16 @@
 <?php
 
 /**
- *  @package    oidcsso
- *  @version    dev
- *  @author
- *  @copyright  Copyright (c) 2026
- *  @license    Usage interne
+ * OIDC SSO plugin for GLPI.
+ *
+ * @copyright 2026 Olivier LIN-SI-CHENG
+ * @license   GPL-3.0-or-later
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 use GlpiPlugin\Oidcsso\Oidc;
 use GlpiPlugin\Oidcsso\Provider;
-
-include '../../../inc/includes.php';
 
 global $CFG_GLPI;
 
@@ -25,7 +24,7 @@ try {
     $redirect = (string) ($_GET['redirect'] ?? '');
     Html::redirect((new Oidc($provider))->buildAuthorizationUrl($redirect));
 } catch (\Glpi\Exception\RedirectException $e) {
-    throw $e; // Html::redirect() lève cette exception : à laisser remonter
+    throw $e; // thrown by Html::redirect(): let it propagate
 } catch (Throwable $e) {
     Toolbox::logInFile('oidcsso', 'login: ' . $e->getMessage() . "\n");
     Html::nullHeader('Login', $CFG_GLPI['root_doc'] . '/index.php');

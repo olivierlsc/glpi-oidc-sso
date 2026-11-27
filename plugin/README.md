@@ -1,8 +1,8 @@
-# Plugin Template
+# OIDC SSO
 
-Plugin GLPI 11 (squelette).
+OpenID Connect single sign-on plugin for GLPI.
 
-| Élément | Valeur |
-| ------- | ------ |
+| Item    | Value            |
+| ------- | ---------------- |
 | Version | dev |
 | GLPI    | 11.0.0 – 11.9.99 |

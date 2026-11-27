@@ -1,0 +1,23 @@
+{
+    "name": "glpi-plugin/oidcsso",
+    "description": "OpenID Connect single sign-on plugin for GLPI",
+    "type": "glpi-plugin",
+    "license": "GPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Olivier LIN-SI-CHENG"
+        }
+    ],
+    "require": {
+        "php": ">=8.2"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5 || ^12.0"
+    },
+    "config": {
+        "platform": {
+            "php": "8.2.0"
+        },
+        "sort-packages": true
+    }
+}

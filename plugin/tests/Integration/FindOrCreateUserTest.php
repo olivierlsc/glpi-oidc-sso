@@ -1,5 +1,14 @@
 <?php
 
+/**
+ * OIDC SSO plugin for GLPI.
+ *
+ * @copyright 2026 Olivier LIN-SI-CHENG
+ * @license   GPL-3.0-or-later
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 namespace GlpiPlugin\Oidcsso\Tests\Integration;
 
 use GlpiPlugin\Oidcsso\Provider;

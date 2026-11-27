@@ -1,15 +1,16 @@
 <?php
 
 /**
- *  @package    oidcsso
- *  @version    dev
- *  @author
- *  @copyright  Copyright (c) 2026
- *  @license    Usage interne
+ * OIDC SSO plugin for GLPI.
+ *
+ * @copyright 2026 Olivier LIN-SI-CHENG
+ * @license   GPL-3.0-or-later
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 /**
- * Installation du plugin (tables, configuration, droits…).
+ * Plugin installation and upgrade.
  */
 function plugin_oidcsso_install(): bool
 {
@@ -20,7 +21,7 @@ function plugin_oidcsso_install(): bool
 }
 
 /**
- * Désinstallation du plugin.
+ * Plugin uninstallation.
  */
 function plugin_oidcsso_uninstall(): bool
 {
@@ -29,7 +30,7 @@ function plugin_oidcsso_uninstall(): bool
 }
 
 /**
- * Critères OIDC ajoutés aux règles d'affectation d'habilitations (hook « use_rules »).
+ * OIDC criteria added to the authorization assignment rules ("use_rules" hook).
  */
 function plugin_oidcsso_getRuleCriteria(array $args): array
 {
@@ -37,7 +38,7 @@ function plugin_oidcsso_getRuleCriteria(array $args): array
 }
 
 /**
- * Valeurs des critères OIDC lors de l'évaluation des règles.
+ * Values of the OIDC criteria when the rules are evaluated.
  */
 function plugin_oidcsso_ruleCollectionPrepareInputDataForProcess(array $args): array
 {

@@ -1,4 +1,4 @@
-# Traductions русский du plugin oidcsso (à relire par un locuteur natif)
+# Russian translations of the oidcsso plugin (to be reviewed by a native speaker)
 msgid ""
 msgstr ""
 "Project-Id-Version: oidcsso\n"
@@ -253,3 +253,11 @@ msgstr "Недопустимый scope: %s"
 
 msgid "Too many scopes: shorten the list (255 characters maximum)."
 msgstr "Слишком много scope: сократите список (не более 255 символов)."
+
+#, php-format
+msgid "This plugin requires PHP %s or later."
+msgstr "Для этого плагина требуется PHP %s или новее."
+
+#, php-format
+msgid "This plugin requires the PHP library %s, normally provided by GLPI."
+msgstr "Для этого плагина требуется библиотека PHP %s, которая обычно поставляется вместе с GLPI."

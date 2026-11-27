@@ -645,7 +645,9 @@ interface GlpiCompat
     /** Auth with user, auth_succeded=true, extauth=1, user_present=true; on 12 setAuthType(Auth::EXTERNAL). */
     public function createExternalAuth(\User $user): \Auth;
     public function initSession(\Auth $auth): void;           // Session::init($auth)
-    /** Auth::redirectIfAuthenticated($returnTo): throws Glpi\Exception\RedirectException. */
+    /** Auth::redirectIfAuthenticated($returnTo): throws Glpi\Exception\RedirectException.
+     *  An empty $returnTo makes the core read $_POST['redirect'] then $_GET['redirect']
+     *  (11.0.13 src/Auth.php:1638-1644, 12.0.2 :1653-1659): see the rule below. */
     public function redirectAfterLogin(string $returnTo): never;
     public function clearRememberMeCookie(): void;
     public function coreLoginSessionUid(): ?string;           // 12: Session::getLoginSessionUID(); 11: null
@@ -674,12 +676,32 @@ is `final`, 11.0.13 and 12.0.2 `src/Glpi/Security/TOTPManager.php:62`). Rate lim
 HTTP adapters: GLPI 11 `Toolbox::getGuzzleClient()` (proxy, `proxy_excluded` when `Auth::class`
 is in `proxy_exclusions`); GLPI 12 `new Glpi\Toolbox\HttpClient(context: Auth::class)` (proxy and
 private networks follow the core settings for authentication endpoints). ADR 002.
-On 12 `Glpi\Toolbox\HttpClient::request()` throws `RedirectionException` on 3xx and
-`ClientException` / `ServerException` on 4xx / 5xx: the adapter sets `max_redirects` (3 for
-GET, 0 for POST), returns 4xx / 5xx as `HttpResponse` from the exception's response, and maps a
-3xx to `http_redirect`. Symfony transport errors map to `timeout`, `tls` or `connect_failed`.
-On 11 the Guzzle options are `http_errors => false` and `allow_redirects` with `max` 3 and
-`protocols` limited to the original scheme (`false` for POST).
+Both adapters share `Compat\HttpLimits` (connect 5 s, **10 s for the whole exchange including
+redirects**, 1 MiB per body, 3 redirects).
+
+- 12 (`Compat\CoreHttpClient`): `Glpi\Toolbox\HttpClient::request()` throws on 3xx, 4xx and
+  5xx; the adapter takes the response from the exception. It sends with `max_redirects` 0 and
+  follows redirects itself (GET only, at most 3, same scheme), removes `Authorization`,
+  `Proxy-Authorization` and `Cookie` when the origin changes, sets per hop `timeout` and
+  `max_duration` to the time left, `Accept-Encoding: identity`, and aborts in `on_progress`
+  above 1 MiB. Symfony transport errors map to `timeout`, `tls` or `connect_failed`; the
+  exception is not chained (it may hold credentials).
+- 11 (`Compat\GuzzleHttpClient`): `Toolbox::getGuzzleClient()` with `http_errors => false`,
+  `allow_redirects` (`max` 3, `protocols` the original scheme, no referer; `false` for POST),
+  and a middleware run per hop: Guzzle timeouts and sinks are per request, so it sets
+  `timeout` / `connect_timeout` to the time left before the 10 s deadline and a sink bounded
+  to 1 MiB for each hop.
+
+Lots 2 to 5: `Glpi12Compat::registerReAuthStrategy()` and `isOidcReAuthSelected()` throw
+`\LogicException` (not implemented); `Bootstrap::onInit()` must not call them before lot 6,
+when `Compat\OidcReAuthStrategy` lands. On 11 they are no-op / `false`.
+
+Rule for `redirectAfterLogin()` (lot 6 controllers): pass the flow or pending-login `returnTo`
+only. The core fallback to the request `redirect` parameter must find nothing: the bounce page
+forwards only `code`, `state`, `iss`, `error`, `error_description` (ADR 010), `/callback/continue`
+and `/mfa` never read nor forward `redirect`, and the MFA forms have no `redirect` field. An
+empty `returnTo` then gives the core default page. A controller test covers
+`/callback/continue?...&redirect=https://evil.example` (ignored).
 
 `Compat\OidcReAuthStrategy` (loaded only when the core interface exists) implements
 `Glpi\Security\ReAuth\ReAuthStrategyInterface`: `verify()` returns `false` (out of band, like the
@@ -863,7 +885,7 @@ Static files: `public/js/auto-redirect.js` (follows the link marked `data-oidcss
 | `Auth::setAuthType()` exists only in 12; `Auth` properties are typed in 12 (`int $extauth`, `bool $user_present`) | 12.0.2 `src/Auth.php:1914`, `55-100` |
 | `Auth::login()` triggers the core MFA redirect (`/MFA/Prompt`, `/MFA/Setup`); calling `Session::init()` directly skips it | 11.0.13 `src/Auth.php:1165-1170`; 12.0.2 `src/Auth.php:1166-1171` |
 | `TOTPManager` public API identical in 11.0.13 and 12.0.2; `checkMFARateLimit()` absent in 11.0.0 and 11.0.5, present in 11.0.9 | `src/Glpi/Security/TOTPManager.php` |
-| Remember-me: `Auth::setRememberMeCookie()` public in 11, private in 12; `Auth::getRememberMeCookieName()` absent up to 11.0.9 (cookie `session_name() . '_rememberme'`) | 11.0.13 `src/Auth.php:1854`; 12.0.2 `src/Auth.php:1871`; 11.0.0 `src/Auth.php:1745` |
+| Remember-me: `Auth::setRememberMeCookie()` public in 11, private in 12; `Auth::getRememberMeCookieName()` absent up to 11.0.12 included (cookie `session_name() . '_rememberme'`), present in 11.0.13 and 12.0.2; Compat 11 clears the cookie with `Auth::setRememberMeCookie('')`, Compat 12 by name | 11.0.13 `src/Auth.php:1840,1854`; 12.0.2 `src/Auth.php:1855,1871`; 11.0.0 `src/Auth.php:1745`; 11.0.12: reported by glpi-plugin-core from the test container, not read by the architect |
 | `Session::cleanOnLogout()` removes the remember-me cookie (and token, and the tracked session in 12) | 11.0.13 `src/Session.php:2384`; 12.0.2 `src/Session.php:2415` |
 | 12: `SessionTracker::revokeSession()` deletes the record and the PHP session (files or redis); `checkValidSessionId()` rejects sessions without record | 12.0.2 `src/Glpi/Security/SessionTracker.php:243`, `src/Session.php:1157` |
 | Re-authentication (12): plugins call `ReAuthManager::registerStrategy()`; highest priority wins; TOTP 100, password/LDAP/mail/CAS 50, fallback 0 (simple confirmation); CAS strategy is out of band with `verify()` returning false | 12.0.2 `src/Glpi/Security/ReAuth/*` |

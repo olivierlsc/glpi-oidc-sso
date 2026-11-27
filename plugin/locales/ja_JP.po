@@ -1,4 +1,4 @@
-# Traductions 日本語 du plugin oidcsso (à relire par un locuteur natif)
+# Japanese translations of the oidcsso plugin (to be reviewed by a native speaker)
 msgid ""
 msgstr ""
 "Project-Id-Version: oidcsso\n"
@@ -251,3 +251,11 @@ msgstr "無効なスコープ: %s"
 
 msgid "Too many scopes: shorten the list (255 characters maximum)."
 msgstr "スコープが多すぎます。リストを短くしてください（最大 255 文字）。"
+
+#, php-format
+msgid "This plugin requires PHP %s or later."
+msgstr "このプラグインには PHP %s 以降が必要です。"
+
+#, php-format
+msgid "This plugin requires the PHP library %s, normally provided by GLPI."
+msgstr "このプラグインには PHP ライブラリ %s が必要です。通常は GLPI に同梱されています。"

@@ -1,17 +1,26 @@
 <?php
 
+/**
+ * OIDC SSO plugin for GLPI.
+ *
+ * @copyright 2026 Olivier LIN-SI-CHENG
+ * @license   GPL-3.0-or-later
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 namespace GlpiPlugin\Oidcsso\Tests\Integration;
 
 use GlpiPlugin\Oidcsso\Provider;
 use GlpiPlugin\Oidcsso\Rights;
 
-/** Habilitations accordées par les règles d'affectation de GLPI à partir des claims OIDC. */
+/** Authorizations granted by the GLPI assignment rules from the OIDC claims. */
 final class GlpiRulesTest extends IntegrationTestCase
 {
     protected function setUp(): void
     {
         parent::setUp();
-        // Les règles actives de l'instance sont neutralisées (annulé avec la transaction) pour isoler les tests.
+        // Active rules of the instance are disabled (rolled back with the transaction) to isolate the tests.
         global $DB;
         $DB->update(\Rule::getTable(), ['is_active' => 0], ['sub_type' => 'RuleRight']);
         $this->reloadRules();
@@ -23,7 +32,7 @@ final class GlpiRulesTest extends IntegrationTestCase
         $this->reloadRules();
     }
 
-    /** GLPI garde la liste des règles en mémoire pour la durée du processus. */
+    /** GLPI keeps the rule list in memory for the whole process. */
     private function reloadRules(): void
     {
         $list = \SingletonRuleList::getInstance('RuleRight', 0);
@@ -37,8 +46,8 @@ final class GlpiRulesTest extends IntegrationTestCase
     }
 
     /**
-     * @param array<array{0:string,1:int,2:string}> $criteria [critère, condition, motif]
-     * @param array<string,int|string>              $actions  champ => valeur
+     * @param array<array{0:string,1:int,2:string}> $criteria [criterion, condition, pattern]
+     * @param array<string,int|string>              $actions  field => value
      */
     private function rule(array $criteria, array $actions): void
     {
@@ -64,7 +73,7 @@ final class GlpiRulesTest extends IntegrationTestCase
         ]);
     }
 
-    /** @return string[] « profil@entité » des affectations de l'utilisateur */
+    /** @return string[] "profile@entity" of the user assignments */
     private function assignments(int $users_id): array
     {
         global $DB;
@@ -95,7 +104,7 @@ final class GlpiRulesTest extends IntegrationTestCase
             ['profiles_id' => $tech, 'entities_id' => $entity, 'is_recursive' => 1]
         );
 
-        $u = Provider::findOrCreateUser($p, ['preferred_username' => 'phpunit.r1', 'roles' => ['AUTRE', 'MANAGER']]);
+        $u = Provider::findOrCreateUser($p, ['preferred_username' => 'phpunit.r1', 'roles' => ['OTHER', 'MANAGER']]);
         $this->assertSame([$tech . '@' . $entity], $this->assignments($u->getID()));
     }
 
@@ -111,9 +120,9 @@ final class GlpiRulesTest extends IntegrationTestCase
         $u = Provider::findOrCreateUser($p, ['preferred_username' => 'phpunit.r2', 'roles' => ['MANAGER']]);
         $this->assertContains($tech . '@' . $entity, $this->assignments($u->getID()));
 
-        $u = Provider::findOrCreateUser($p, ['preferred_username' => 'phpunit.r2', 'roles' => ['AUTRE']]);
+        $u = Provider::findOrCreateUser($p, ['preferred_username' => 'phpunit.r2', 'roles' => ['OTHER']]);
         $this->assertNotContains($tech . '@' . $entity, $this->assignments($u->getID()));
-        $this->assertNotEmpty($this->assignments($u->getID()), 'sans règle, le profil par défaut de GLPI est donné');
+        $this->assertNotEmpty($this->assignments($u->getID()), 'without a rule, the GLPI default profile is given');
     }
 
     public function testWithoutSynchronizationTheRulesAreOnlyAppliedAtCreation(): void
@@ -143,7 +152,7 @@ final class GlpiRulesTest extends IntegrationTestCase
         $this->assertSame($entity, (int) $u->fields['entities_id']);
         $this->assertSame(1, countElementsInTable(\Group_User::getTable(), ['users_id' => $u->getID(), 'groups_id' => $group, 'is_dynamic' => 1]));
 
-        Provider::findOrCreateUser($p, ['preferred_username' => 'phpunit.r4', 'organization' => 'AUTRE']);
+        Provider::findOrCreateUser($p, ['preferred_username' => 'phpunit.r4', 'organization' => 'OTHER']);
         $this->assertSame(0, countElementsInTable(\Group_User::getTable(), ['users_id' => $u->getID(), 'groups_id' => $group]));
     }
 
@@ -166,10 +175,10 @@ final class GlpiRulesTest extends IntegrationTestCase
     public function testDenyLoginRuleCreatesNoAccount(): void
     {
         $p = $this->rulesProvider();
-        $this->rule([[Rights::CRITERION_PREFIX . 'roles', \Rule::PATTERN_IS, 'BANNI']], ['_deny_login' => 1]);
+        $this->rule([[Rights::CRITERION_PREFIX . 'roles', \Rule::PATTERN_IS, 'BANNED']], ['_deny_login' => 1]);
         try {
-            Provider::findOrCreateUser($p, ['preferred_username' => 'phpunit.r6', 'roles' => ['BANNI']]);
-            $this->fail('la connexion aurait dû être refusée');
+            Provider::findOrCreateUser($p, ['preferred_username' => 'phpunit.r6', 'roles' => ['BANNED']]);
+            $this->fail('the login should have been refused');
         } catch (\RuntimeException $e) {
             $this->assertStringContainsString('denied', $e->getMessage());
         }
@@ -198,7 +207,7 @@ final class GlpiRulesTest extends IntegrationTestCase
     {
         $this->rulesProvider();
         $this->rule([[Rights::CRITERION_PREFIX . 'roles', \Rule::PATTERN_IS, 'X']], ['profiles_id' => $this->profileId('Technician')]);
-        $this->rule([['LOGIN', \Rule::PATTERN_IS, 'x']], ['profiles_id' => $this->profileId('Technician')]); // sans critère OIDC
+        $this->rule([['LOGIN', \Rule::PATTERN_IS, 'x']], ['profiles_id' => $this->profileId('Technician')]); // no OIDC criterion
         $this->rule([[Rights::CRITERION_PROVIDER, \Rule::PATTERN_IS, '1']], []);
 
         $mine = array_values(array_filter(Rights::oidcRules(), fn ($r) => str_starts_with($r['name'], 'phpunit-') && $r['is_active']));
@@ -236,7 +245,7 @@ final class GlpiRulesTest extends IntegrationTestCase
         $this->assertFalse($this->normalizeClaims(['rule_claims_submitted' => 1, 'rule_claims' => $long]));
     }
 
-    /** @return array<int,array<string,mixed>> lignes d'affectation de l'utilisateur */
+    /** @return array<int,array<string,mixed>> assignment rows of the user */
     private function rows(int $users_id): array
     {
         global $DB;
@@ -247,7 +256,7 @@ final class GlpiRulesTest extends IntegrationTestCase
     {
         $p = $this->rulesProvider();
         $u = Provider::findOrCreateUser($p, ['preferred_username' => 'phpunit.f1']);
-        Provider::findOrCreateUser($p, ['preferred_username' => 'phpunit.f1']); // deuxième connexion : pas de doublon
+        Provider::findOrCreateUser($p, ['preferred_username' => 'phpunit.f1']); // second login: no duplicate
 
         $rows = $this->rows($u->getID());
         $this->assertCount(1, $rows);
@@ -263,7 +272,7 @@ final class GlpiRulesTest extends IntegrationTestCase
         $this->rule([[Rights::CRITERION_PREFIX . 'roles', \Rule::PATTERN_IS, 'MANAGER']], ['profiles_id' => $tech, 'entities_id' => $entity]);
 
         $u = Provider::findOrCreateUser($p, ['preferred_username' => 'phpunit.f2', 'roles' => []]);
-        $this->assertCount(1, $this->rows($u->getID()), 'profil de repli');
+        $this->assertCount(1, $this->rows($u->getID()), 'fallback profile');
 
         Provider::findOrCreateUser($p, ['preferred_username' => 'phpunit.f2', 'roles' => ['MANAGER']]);
         $this->assertSame([$tech . '@' . $entity], $this->assignments($u->getID()));
@@ -278,9 +287,9 @@ final class GlpiRulesTest extends IntegrationTestCase
         $claims = fn (array $roles) => ['preferred_username' => 'phpunit.f3', 'roles' => $roles];
 
         $u = Provider::findOrCreateUser($p, $claims(['MANAGER']));
-        Provider::findOrCreateUser($p, $claims([]));           // droit retiré : repli ajouté par le plugin
+        Provider::findOrCreateUser($p, $claims([]));           // right withdrawn: fallback added by the plugin
         $this->assertCount(1, $this->rows($u->getID()));
-        Provider::findOrCreateUser($p, $claims(['MANAGER']));  // droit rendu : le repli disparaît
+        Provider::findOrCreateUser($p, $claims(['MANAGER']));  // right given back: the fallback goes away
         $this->assertSame([$tech . '@' . $entity], $this->assignments($u->getID()));
     }
 }

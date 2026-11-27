@@ -1,9 +1,18 @@
 <?php
 
 /**
- * Bootstrap des tests : démarre GLPI (noyau « production », comme bin/console) pour disposer des classes,
- * de $DB et du cache. À exécuter dans le conteneur `glpi` (voir `make test`).
- * Les tests d'intégration travaillent dans une transaction annulée à la fin : la base n'est pas modifiée.
+ * OIDC SSO plugin for GLPI.
+ *
+ * @copyright 2026 Olivier LIN-SI-CHENG
+ * @license   GPL-3.0-or-later
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+/**
+ * Test bootstrap: boots GLPI ("production" kernel, like bin/console) to get its classes, $DB and the
+ * cache. To be run in the `glpi` container (see `make test`).
+ * Integration tests run in a transaction rolled back at the end: the database is not modified.
  */
 
 use Symfony\Component\HttpFoundation\Request;
@@ -18,7 +27,7 @@ $kernel->getContainer()->get('request_stack')->push(Request::create('http://loca
 
 require_once __DIR__ . '/../setup.php';
 
-// Classes de base des tests (namespace GlpiPlugin\Oidcsso\Tests\ -> tests/).
+// Test classes (namespace GlpiPlugin\Oidcsso\Tests\ -> tests/).
 spl_autoload_register(static function (string $class): void {
     $prefix = 'GlpiPlugin\\Oidcsso\\Tests\\';
     if (str_starts_with($class, $prefix)) {

@@ -20,7 +20,9 @@ Status: accepted.
 - The redirect URI route is **stateless** (`registerPluginStatelessPath`): no session, no cookie.
   It returns a minimal page (`Cache-Control: no-store`, `Referrer-Policy: no-referrer`, no
   third-party resource, no inline script) whose meta refresh goes to `/callback/continue` with the
-  allowed parameters only (`code`, `state`, `iss`, `error`, `error_description`).
+  allowed parameters only (`code`, `state`, `iss`, `error`, `error_description`). Never
+  `redirect`: `Auth::redirectIfAuthenticated()` falls back to the request `redirect` parameter
+  when given an empty target (architecture §6).
 - `/callback/continue` is a same-site navigation: the session cookie is sent in `Lax` and `Strict`;
   all protocol and session work happens there.
 

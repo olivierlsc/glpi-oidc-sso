@@ -1,13 +1,22 @@
 <?php
 
+/**
+ * OIDC SSO plugin for GLPI.
+ *
+ * @copyright 2026 Olivier LIN-SI-CHENG
+ * @license   GPL-3.0-or-later
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 namespace GlpiPlugin\Oidcsso\Tests\Integration;
 
 use GlpiPlugin\Oidcsso\Provider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Chaque test s'exécute dans une transaction annulée à la fin : la base GLPI n'est pas modifiée.
- * (Les tables sont InnoDB ; aucune instruction DDL n'est utilisée.)
+ * Each test runs in a transaction rolled back at the end: the GLPI database is not modified.
+ * (The tables are InnoDB; no DDL statement is used.)
  */
 abstract class IntegrationTestCase extends TestCase
 {
@@ -23,7 +32,7 @@ abstract class IntegrationTestCase extends TestCase
         $DB->rollBack();
     }
 
-    /** Enregistre un fournisseur en base et le renvoie. */
+    /** Saves a provider in the database and returns it. */
     protected function createProvider(array $fields = []): Provider
     {
         global $DB;

@@ -1,40 +1,41 @@
 <?php
 
 /**
- *  @package    oidcsso
- *  @version    dev
- *  @author
- *  @copyright  Copyright (c) 2026
- *  @license    Usage interne
+ * OIDC SSO plugin for GLPI.
+ *
+ * @copyright 2026 Olivier LIN-SI-CHENG
+ * @license   GPL-3.0-or-later
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 namespace GlpiPlugin\Oidcsso;
 
 use Firebase\JWT\JWK;
 use Firebase\JWT\JWT;
+use GlpiPlugin\Oidcsso\Compat\CompatFactory;
 use RuntimeException;
-use Toolbox;
 
 /**
- * Client OpenID Connect (Authorization Code Flow + PKCE), OIDC Core 1.0 / Discovery 1.0.
+ * OpenID Connect client (Authorization Code Flow + PKCE), OIDC Core 1.0 / Discovery 1.0.
  */
 class Oidc
 {
-    // Le cookie de session GLPI est SameSite=Strict : il n'est pas renvoyé au retour de l'OP (navigation
-    // inter-sites). L'état du flux est donc gardé dans le cache serveur, indexé par `state`, et lié au navigateur
-    // par un cookie dédié SameSite=Lax.
+    // The GLPI session cookie may be SameSite=Strict: it is then not sent back on the return from the provider
+    // (cross-site navigation). The flow state is therefore kept in the server cache, indexed by `state`, and bound
+    // to the browser by a dedicated SameSite=Lax cookie.
     private const BIND_COOKIE = 'oidcsso_bind';
     private const FLOW_TTL    = 600;
     private const LEEWAY      = 60;
 
-    /** ID token brut de la dernière authentification (id_token_hint de la déconnexion). */
+    /** Raw ID token of the last authentication (id_token_hint of the logout). */
     private string $idToken = '';
 
     public function __construct(private readonly Provider $provider)
     {
     }
 
-    /** OIDC Discovery : <issuer>/.well-known/openid-configuration, `issuer` vérifié (Discovery §4.3). */
+    /** OIDC Discovery: <issuer>/.well-known/openid-configuration, `issuer` verified (Discovery §4.3). */
     public function discover(): array
     {
         $issuer = $this->provider->fields['issuer'];
@@ -51,7 +52,7 @@ class Oidc
     }
 
     /**
-     * Démarre le flux : mémorise state / nonce / code_verifier en session et retourne l'URL d'autorisation.
+     * Starts the flow: keeps state / nonce / code_verifier in the cache and returns the authorization URL.
      */
     public function buildAuthorizationUrl(string $redirect_after = ''): string
     {
@@ -86,7 +87,7 @@ class Oidc
     }
 
     /**
-     * Traite le retour de l'OP : retourne les claims validés (ID token + UserInfo) et l'URL de redirection.
+     * Handles the return from the provider: validated claims (ID token + UserInfo) and redirection URL.
      *
      * @return array{claims: array, redirect: string}
      */
@@ -98,7 +99,7 @@ class Oidc
         $state = (string) ($query['state'] ?? '');
         $flow  = $state !== '' ? self::cache()->get(self::flowKey($state)) : null;
         if ($state !== '') {
-            self::cache()->delete(self::flowKey($state)); // usage unique
+            self::cache()->delete(self::flowKey($state)); // single use
         }
         if (!is_array($flow)) {
             throw new RuntimeException('No authentication in progress (unknown or expired state).');
@@ -139,10 +140,11 @@ class Oidc
         $options = [];
         $methods = $conf['token_endpoint_auth_methods_supported'] ?? ['client_secret_basic'];
         if (in_array('client_secret_basic', $methods, true)) {
-            $options['auth'] = [
-                rawurlencode($this->provider->fields['client_id']),
-                rawurlencode($this->provider->getClientSecret()),
-            ];
+            // client_secret_basic: both parts form-encoded first (RFC 6749 §2.3.1).
+            $options['headers'] = ['Authorization' => 'Basic ' . base64_encode(
+                rawurlencode($this->provider->fields['client_id']) . ':'
+                . rawurlencode($this->provider->getClientSecret())
+            )];
         } else {
             $form['client_id']     = $this->provider->fields['client_id'];
             $form['client_secret'] = $this->provider->getClientSecret();
@@ -157,7 +159,7 @@ class Oidc
         $claims        = $this->validateIdToken((string) $token['id_token'], $conf, $flow['nonce']);
         $this->idToken = (string) $token['id_token'];
 
-        // Claims complémentaires (OIDC Core §5.3) ; `sub` doit correspondre (§5.3.2).
+        // Additional claims (OIDC Core §5.3); `sub` must match (§5.3.2).
         if (!empty($conf['userinfo_endpoint']) && !empty($token['access_token'])) {
             $info = $this->getJson('GET', $conf['userinfo_endpoint'], [
                 'headers' => ['Authorization' => 'Bearer ' . $token['access_token']],
@@ -169,17 +171,17 @@ class Oidc
         return $claims;
     }
 
-    /** Validation de l'ID token (OIDC Core §3.1.3.7) : signature JWKS (optionnelle), iss, aud/azp, exp, nonce. */
+    /** ID token validation (OIDC Core §3.1.3.7): JWKS signature (optional), iss, aud/azp, exp, nonce. */
     private function validateIdToken(string $jwt, array $conf, string $nonce): array
     {
         JWT::$leeway = self::LEEWAY;
         if (!empty($this->provider->fields['verify_signature'])) {
             $jwks = $this->getJson('GET', $conf['jwks_uri']);
-            $keys = JWK::parseKeySet($jwks, 'RS256'); // algorithme imposé par la clé : « none » impossible
-            $claims = (array) JWT::decode($jwt, $keys); // vérifie signature, exp, nbf, iat
+            $keys = JWK::parseKeySet($jwks, 'RS256'); // algorithm imposed by the key: "none" impossible
+            $claims = (array) JWT::decode($jwt, $keys); // checks signature, exp, nbf, iat
         } else {
-            // Signature non vérifiée (option désactivée). Le jeton vient directement du endpoint token en TLS
-            // (OIDC Core §3.1.3.7 pt 6) ; les contrôles de contenu ci-dessous restent appliqués.
+            // Signature not verified (option disabled). The token comes straight from the token endpoint over TLS
+            // (OIDC Core §3.1.3.7 item 6); the content checks below still apply.
             $parts = explode('.', $jwt);
             $claims = count($parts) === 3 ? json_decode(JWT::urlsafeB64Decode($parts[1]), true) : null;
             if (!is_array($claims)) {
@@ -213,7 +215,7 @@ class Oidc
     }
 
     /**
-     * RP-Initiated Logout : URL de l'end_session_endpoint de l'OP, ou null si l'OP ne le propose pas.
+     * RP-Initiated Logout: URL of the provider end_session_endpoint, null when it offers none.
      */
     public function buildLogoutUrl(string $id_token): ?string
     {
@@ -228,12 +230,19 @@ class Oidc
         ], '', '&', PHP_QUERY_RFC3986);
     }
 
+    /** @param array{headers?: array<string,string>, form_params?: array<string,string>} $options */
     protected function getJson(string $method, string $url, array $options = []): array
     {
         try {
-            $client   = Toolbox::getGuzzleClient();
-            $response = $client->request($method, $url, $options + ['timeout' => 10, 'headers' => ['Accept' => 'application/json']]);
-            $data     = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
+            $client   = CompatFactory::get()->httpClient();
+            $headers  = ($options['headers'] ?? []) + ['Accept' => 'application/json'];
+            $response = $method === 'POST'
+                ? $client->postForm($url, $options['form_params'] ?? [], $headers)
+                : $client->get($url, $headers);
+            if (intdiv($response->status, 100) !== 2) {
+                throw new RuntimeException('HTTP status ' . $response->status);
+            }
+            $data = json_decode($response->body, true, 512, JSON_THROW_ON_ERROR);
         } catch (\Throwable $e) {
             throw new RuntimeException("Request to $url failed: " . $e->getMessage(), 0, $e);
         }
@@ -245,7 +254,7 @@ class Oidc
 
     private static function cache(): \Psr\SimpleCache\CacheInterface
     {
-        global $GLPI_CACHE; // NOSONAR - cache imposé par GLPI
+        global $GLPI_CACHE; // NOSONAR - cache imposed by GLPI
         return $GLPI_CACHE;
     }
 

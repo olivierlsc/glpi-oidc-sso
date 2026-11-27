@@ -1,11 +1,12 @@
 <?php
 
 /**
- *  @package    oidcsso
- *  @version    dev
- *  @author
- *  @copyright  Copyright (c) 2026
- *  @license    Usage interne
+ * OIDC SSO plugin for GLPI.
+ *
+ * @copyright 2026 Olivier LIN-SI-CHENG
+ * @license   GPL-3.0-or-later
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 namespace GlpiPlugin\Oidcsso;
@@ -13,22 +14,22 @@ namespace GlpiPlugin\Oidcsso;
 use RuntimeException;
 
 /**
- * Habilitations par les règles natives de GLPI (« Règles d'affectation d'habilitations à un utilisateur ») : les claims
- * OIDC déclarés sur les fournisseurs deviennent des critères de ces règles (hook GLPI « use_rules »), le moteur est
- * déclenché à la connexion, et GLPI applique les actions (profils, entités, groupes, valeurs par défaut, refus).
+ * Authorizations through the native GLPI rules ("Authorizations assignment rules"): the OIDC claims declared on the
+ * providers become criteria of these rules (GLPI "use_rules" hook), the engine runs at login, and GLPI applies the
+ * actions (profiles, entities, groups, default values, refusal).
  */
 class Rights
 {
     public const CRITERION_PROVIDER = 'oidc_provider';
     public const CRITERION_PREFIX   = 'oidc_claim_';
 
-    /** Noms de claims d'une saisie « a, b c » (sans doublon). */
+    /** Claim names of an "a, b c" input, without duplicates. */
     public static function parseClaims(string $list): array
     {
         return array_values(array_unique(preg_split('/[\s,;]+/', $list, -1, PREG_SPLIT_NO_EMPTY)));
     }
 
-    /** Claims déclarés par l'ensemble des fournisseurs. */
+    /** Claims declared by all the providers. */
     public static function declaredClaims(): array
     {
         $claims = [];
@@ -40,11 +41,11 @@ class Rights
         return $claims;
     }
 
-    /** Critères ajoutés aux règles d'habilitation (hook getRuleCriteria). */
+    /** Criteria added to the authorization rules (getRuleCriteria hook). */
     public static function criteria(): array
     {
         $criteria = [
-            'oidcsso' => 'OpenID Connect', // titre du groupe de critères
+            'oidcsso' => 'OpenID Connect', // title of the criteria group
             self::CRITERION_PROVIDER => [
                 'table'     => Provider::getTable(),
                 'field'     => 'name',
@@ -67,7 +68,7 @@ class Rights
     }
 
     /**
-     * Règles d'habilitation qui utilisent au moins un critère OpenID Connect, pour l'écran du fournisseur.
+     * Authorization rules using at least one OpenID Connect criterion, for the provider screen.
      *
      * @return array<int,array{id:int,name:string,is_active:bool,has_action:bool}>
      */
@@ -102,8 +103,8 @@ class Rights
     }
 
     /**
-     * Données évaluées par les règles (hook ruleCollectionPrepareInputDataForProcess). Vide hors connexion OIDC :
-     * les autres authentifications ne fournissent pas de claims. Un claim à plusieurs valeurs est transmis en liste.
+     * Data evaluated by the rules (ruleCollectionPrepareInputDataForProcess hook). Empty outside an OIDC login: the
+     * other authentication methods provide no claim. A multi-valued claim is passed as a list.
      */
     public static function ruleInput(array $params): array
     {
@@ -127,9 +128,9 @@ class Rights
     }
 
     /**
-     * Évalue les règles d'habilitation pour une identité OIDC.
+     * Evaluates the authorization rules for an OIDC identity.
      *
-     * @throws RuntimeException si une règle refuse la connexion.
+     * @throws RuntimeException when a rule denies the login.
      */
     public static function evaluate(Provider $provider, array $claims, string $login, string $email, ?\User $user = null): array
     {
@@ -148,8 +149,8 @@ class Rights
     }
 
     /**
-     * Applique le résultat des règles : GLPI ajoute et retire les profils dynamiques, ajoute les groupes et pose les
-     * valeurs par défaut. Avec $removeGroups, les groupes dynamiques que les règles ne donnent plus sont retirés.
+     * Applies the result of the rules: GLPI adds and removes the dynamic profiles, adds the groups and sets the
+     * default values. With $removeGroups, the dynamic groups the rules no longer give are removed.
      */
     public static function apply(\User $user, array $result, bool $removeGroups): void
     {

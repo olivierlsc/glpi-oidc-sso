@@ -1,4 +1,4 @@
-# Traductions 简体中文 du plugin oidcsso (à relire par un locuteur natif)
+# Simplified Chinese translations of the oidcsso plugin (to be reviewed by a native speaker)
 msgid ""
 msgstr ""
 "Project-Id-Version: oidcsso\n"
@@ -251,3 +251,11 @@ msgstr "无效的 scope：%s"
 
 msgid "Too many scopes: shorten the list (255 characters maximum)."
 msgstr "scope 过多：请缩短列表（最多 255 个字符）。"
+
+#, php-format
+msgid "This plugin requires PHP %s or later."
+msgstr "此插件需要 PHP %s 或更高版本。"
+
+#, php-format
+msgid "This plugin requires the PHP library %s, normally provided by GLPI."
+msgstr "此插件需要 PHP 库 %s，该库通常由 GLPI 提供。"

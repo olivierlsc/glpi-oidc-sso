@@ -1,11 +1,20 @@
 <?php
 
+/**
+ * OIDC SSO plugin for GLPI.
+ *
+ * @copyright 2026 Olivier LIN-SI-CHENG
+ * @license   GPL-3.0-or-later
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 namespace GlpiPlugin\Oidcsso\Tests\Unit;
 
 use GlpiPlugin\Oidcsso\Provider;
 use PHPUnit\Framework\TestCase;
 
-/** Fabrique un fournisseur en mémoire (non enregistré en base) et appelle les méthodes privées. */
+/** Builds an in-memory provider (not saved) and calls private methods. */
 abstract class ProviderTestCase extends TestCase
 {
     protected const ISSUER    = 'https://op.example.org';
@@ -22,7 +31,7 @@ abstract class ProviderTestCase extends TestCase
         return $p;
     }
 
-    /** Appelle une méthode (privée ou non) de $object. */
+    /** Calls a method (private or not) of $object. */
     protected function call(object|string $object, string $method, mixed ...$args): mixed
     {
         $m = new \ReflectionMethod($object, $method);

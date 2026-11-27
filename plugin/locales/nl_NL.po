@@ -1,4 +1,4 @@
-# Traductions Nederlands du plugin oidcsso (à relire par un locuteur natif)
+# Dutch translations of the oidcsso plugin (to be reviewed by a native speaker)
 msgid ""
 msgstr ""
 "Project-Id-Version: oidcsso\n"
@@ -252,3 +252,11 @@ msgstr "Ongeldige scope: %s"
 
 msgid "Too many scopes: shorten the list (255 characters maximum)."
 msgstr "Te veel scopes: kort de lijst in (maximaal 255 tekens)."
+
+#, php-format
+msgid "This plugin requires PHP %s or later."
+msgstr "Deze plugin vereist PHP %s of later."
+
+#, php-format
+msgid "This plugin requires the PHP library %s, normally provided by GLPI."
+msgstr "Deze plugin vereist de PHP-bibliotheek %s, die normaal door GLPI wordt meegeleverd."

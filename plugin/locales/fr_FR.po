@@ -1,4 +1,4 @@
-# Traductions français du plugin oidcsso
+# French translations of the oidcsso plugin
 msgid ""
 msgstr ""
 "Project-Id-Version: oidcsso\n"
@@ -252,3 +252,11 @@ msgstr "Scope invalide : %s"
 
 msgid "Too many scopes: shorten the list (255 characters maximum)."
 msgstr "Trop de scopes : raccourcissez la liste (255 caractères au maximum)."
+
+#, php-format
+msgid "This plugin requires PHP %s or later."
+msgstr "Ce plugin nécessite PHP %s ou une version ultérieure."
+
+#, php-format
+msgid "This plugin requires the PHP library %s, normally provided by GLPI."
+msgstr "Ce plugin nécessite la bibliothèque PHP %s, normalement fournie par GLPI."

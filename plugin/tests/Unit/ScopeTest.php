@@ -1,9 +1,18 @@
 <?php
 
+/**
+ * OIDC SSO plugin for GLPI.
+ *
+ * @copyright 2026 Olivier LIN-SI-CHENG
+ * @license   GPL-3.0-or-later
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 namespace GlpiPlugin\Oidcsso\Tests\Unit;
 
 use GlpiPlugin\Oidcsso\Provider;
-/** Découpe des scopes saisis (liste de l'écran ou chaîne). */
+/** Splitting of the entered scopes (list from the form or string). */
 final class ScopeTest extends ProviderTestCase
 {
     public function testAStringIsSplitOnWhitespaceWithoutDuplicates(): void

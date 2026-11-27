@@ -1,10 +1,19 @@
 <?php
 
+/**
+ * OIDC SSO plugin for GLPI.
+ *
+ * @copyright 2026 Olivier LIN-SI-CHENG
+ * @license   GPL-3.0-or-later
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 namespace GlpiPlugin\Oidcsso\Tests\Unit;
 
 use GlpiPlugin\Oidcsso\Provider;
 
-/** Extraction des valeurs de claim mappées sur les attributs (sans base de données). */
+/** Extraction of the claim values mapped to attributes (no database). */
 final class MappingTest extends ProviderTestCase
 {
     public function testMappedTakesFirstValueOfAnArrayClaim(): void

@@ -2,11 +2,11 @@
 {% import 'components/form/fields_macros.html.twig' as fields %}
 
 {% block form_fields %}
-    {# Champs en colonnes, libellés au-dessus (disposition verticale) #}
+    {# Fields in columns, labels above (vertical layout) #}
     {% set v = {is_horizontal: false, field_class: 'col-12 col-lg-6'} %}
     {% set vfull = v|merge({full_width: true}) %}
 
-    {# ── 1. Fournisseur ──────────────────────────────────────────────── #}
+    {# ── 1. Provider ───────────────────────────────────────────────── #}
     {{ fields.largeTitle(__('Identity provider', 'oidcsso'), 'ti ti-id-badge-2', true) }}
 
     {{ fields.textField('name', item.fields['name'], __('Name'), v|merge({required: true})) }}
@@ -28,7 +28,7 @@
         helper: has_secret ? __('Leave empty to keep the current secret.', 'oidcsso') : ''
     })) }}
 
-    {# Saisie par étiquettes, comme les claims des règles. #}
+    {# Tag input, like the rule claims. #}
     <div class="col-12 mb-3">
         <label class="form-label" for="oidcsso_scope">{{ __('Scopes', 'oidcsso') }}</label>
         <input type="hidden" name="scope_submitted" value="1" />
@@ -47,7 +47,7 @@
         helper: __('Checks the signature of the ID token against the provider keys (JWKS). Disabled by default: the token is then trusted as received from the token endpoint over TLS, and only its claims (issuer, audience, expiry, nonce) are checked.', 'oidcsso')
     })) }}
 
-    {# ── 2. Mapping des attributs ───────────────────────────────────── #}
+    {# ── 2. Attribute mapping ──────────────────────────────────────── #}
     {{ fields.largeTitle(__('Attribute mapping', 'oidcsso'), 'ti ti-arrows-exchange') }}
 
     <div class="col-12 mb-3">
@@ -104,7 +104,7 @@
         </div>
     </div>
 
-    {# ── 3. Habilitations (règles GLPI) ─────────────────────────────── #}
+    {# ── 3. Authorizations (GLPI rules) ────────────────────────────── #}
     {{ fields.largeTitle(__('Authorization management', 'oidcsso'), 'ti ti-gavel') }}
 
     <div class="col-12">
@@ -127,8 +127,8 @@
         </div>
     {% endif %}
 
-    {# Saisie par étiquettes (select2 fourni par GLPI) : on tape un nom puis Entrée.
-       Le champ caché signale la saisie même quand toutes les étiquettes sont retirées. #}
+    {# Tag input (select2 shipped with GLPI): type a name then press Enter.
+       The hidden field marks the input as submitted even when every tag is removed. #}
     <div class="col-12 mb-3">
         <label class="form-label" for="oidcsso_rule_claims">{{ __('Claims usable in rules', 'oidcsso') }}</label>
         <input type="hidden" name="rule_claims_submitted" value="1" />
@@ -182,7 +182,7 @@
         helper: __('When the authorization rules are applied at login, also removes the dynamic groups that the rules no longer grant. Groups added manually are never touched. Disabled by default.', 'oidcsso')
     })) }}
 
-    {# ── 4. Provisionnement ─────────────────────────────────────────── #}
+    {# ── 4. Provisioning ───────────────────────────────────────────── #}
     {{ fields.largeTitle(__('User provisioning', 'oidcsso'), 'ti ti-user-check') }}
 
     <div class="col-12">
@@ -194,7 +194,7 @@
         helper: __('Updates the mapped attributes of an existing GLPI user at every login (empty claims never erase a value). Disabled by default.', 'oidcsso')
     })) }}
 
-    {# ── 5. Enregistrement côté fournisseur ─────────────────────────── #}
+    {# ── 5. Registration on the provider ───────────────────────────── #}
     {{ fields.largeTitle(__('Registration on the provider', 'oidcsso'), 'ti ti-link') }}
 
     {{ fields.sliderField('logout_enabled', item.fields['logout_enabled'] ?? 0, __('Sign out from the provider on logout', 'oidcsso'), vfull|merge({
@@ -224,8 +224,8 @@
     </div>
 
     <script>
-        // Suppression d'un fournisseur sans demande de confirmation : retire le confirm() du bouton standard de GLPI.
-        // Écouteur en phase de capture, juste avant le gestionnaire onclick du bouton (valable pour un formulaire chargé en AJAX).
+        // Provider deletion without a confirmation prompt: removes the confirm() of GLPI's standard button.
+        // Capture-phase listener, running just before the button's onclick handler (works for a form loaded through AJAX).
         if (!window.oidcssoNoConfirm) {
             window.oidcssoNoConfirm = true;
             document.addEventListener('click', function (e) {
@@ -239,7 +239,7 @@
     <script>
         (function () {
             if (!$.fn.select2) { return; }
-            // Un nom invalide n'est pas proposé (mêmes règles que les contrôles du serveur).
+            // An invalid name is not offered (same rules as the server-side checks).
             const tagField = function (selector, valid) {
                 const field = $(selector);
                 field.select2({

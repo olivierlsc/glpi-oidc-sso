@@ -1,18 +1,17 @@
 <?php
 
 /**
- *  @package    oidcsso
- *  @version    dev
- *  @author
- *  @copyright  Copyright (c) 2026
- *  @license    Usage interne
+ * OIDC SSO plugin for GLPI.
+ *
+ * @copyright 2026 Olivier LIN-SI-CHENG
+ * @license   GPL-3.0-or-later
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 use Glpi\Event;
 use GlpiPlugin\Oidcsso\Oidc;
 use GlpiPlugin\Oidcsso\Provider;
-
-include '../../../inc/includes.php';
 
 global $CFG_GLPI;
 
@@ -27,7 +26,7 @@ try {
     $auth->user_present  = 1;
     Session::init($auth);
 
-    // Contexte de la déconnexion unique (RP-Initiated Logout), lu par Provider::logoutRedirect().
+    // Context of the single logout (RP-Initiated Logout), read by Provider::logoutRedirect().
     $_SESSION['oidcsso_logout'] = ['provider' => (int) $result['provider']->getID(), 'id_token' => (string) $result['id_token']];
 
     if (!Session::getLoginUserID()) {
@@ -38,9 +37,9 @@ try {
         $user->fields['name'],
         $result['provider']->fields['name']
     ));
-    // Le cookie de session GLPI est SameSite=Strict (conservé tel quel) : une redirection HTTP 302 depuis cette page,
-    // atteinte depuis l'OP donc inter-sites, ne le transmettrait pas et GLPI répondrait « session expirée ». Une page
-    // intermédiaire avec redirection côté navigateur lance une navigation intra-site, qui renvoie le cookie.
+    // The GLPI session cookie may be SameSite=Strict (kept as is): an HTTP 302 from this page, reached from the
+    // provider and therefore cross-site, would not send it and GLPI would answer "session expired". An intermediate
+    // page with a browser-side redirection starts a same-site navigation, which sends the cookie.
     $target = (string) $result['redirect'];
     if ($target === '' || !str_starts_with($target, '/') || str_starts_with($target, '//') || str_contains($target, '\\')) {
         $target = $CFG_GLPI['root_doc'] . '/';
@@ -50,13 +49,12 @@ try {
     header('Refresh: 0; url=' . $target);
     echo '<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=' . $target . '">'
         . '<title>GLPI</title>'
-        // Lien de secours masqué : il n'apparaît que si la redirection automatique ne s'est pas faite au bout de 3 s.
+        // Hidden fallback link: it only shows up when the automatic redirection has not happened after 3 s.
         . '<style>p{opacity:0;animation:s 0s 3s forwards;font-family:sans-serif;text-align:center;margin-top:4rem}@keyframes s{to{opacity:1}}</style>'
         . '</head><body><p><a href="' . $target . '">'
         . __s('Continue', 'oidcsso') . '</a></p></body></html>';
-    exit;
 } catch (\Glpi\Exception\RedirectException $e) {
-    throw $e; // Html::redirect() lève cette exception : à laisser remonter
+    throw $e; // thrown by Html::redirect(): let it propagate
 } catch (Throwable $e) {
     Toolbox::logInFile('oidcsso', 'callback: ' . $e->getMessage() . "\n");
     Html::nullHeader('Login', $CFG_GLPI['root_doc'] . '/index.php');

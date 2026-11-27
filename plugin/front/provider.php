@@ -1,16 +1,15 @@
 <?php
 
 /**
- *  @package    oidcsso
- *  @version    dev
- *  @author
- *  @copyright  Copyright (c) 2026
- *  @license    Usage interne
+ * OIDC SSO plugin for GLPI.
+ *
+ * @copyright 2026 Olivier LIN-SI-CHENG
+ * @license   GPL-3.0-or-later
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 use GlpiPlugin\Oidcsso\Provider;
-
-include '../../../inc/includes.php';
 
 Session::checkRight(Provider::$rightname, READ);
 

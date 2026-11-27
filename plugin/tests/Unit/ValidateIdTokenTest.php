@@ -1,11 +1,20 @@
 <?php
 
+/**
+ * OIDC SSO plugin for GLPI.
+ *
+ * @copyright 2026 Olivier LIN-SI-CHENG
+ * @license   GPL-3.0-or-later
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 namespace GlpiPlugin\Oidcsso\Tests\Unit;
 
 use Firebase\JWT\JWT;
 use GlpiPlugin\Oidcsso\Oidc;
 
-/** Contrôles de contenu de l'ID token (OIDC Core §3.1.3.7), en mode « Validate Signatures » désactivé. */
+/** ID token content checks (OIDC Core §3.1.3.7), with "Validate Signatures" disabled. */
 final class ValidateIdTokenTest extends ProviderTestCase
 {
     private const NONCE = 'n-0S6_WzA2Mj';
@@ -19,7 +28,7 @@ final class ValidateIdTokenTest extends ProviderTestCase
         ], $override);
     }
 
-    /** Jeton non signé (la signature n'est pas lue quand l'option est désactivée). */
+    /** Unsigned token (the signature is not read when the option is disabled). */
     private function token(array $claims): string
     {
         $b64 = static fn (array $a) => rtrim(strtr(base64_encode(json_encode($a)), '+/', '-_'), '=');
@@ -77,7 +86,7 @@ final class ValidateIdTokenTest extends ProviderTestCase
 
     public function testNonceMismatch(): void
     {
-        $this->assertRejected($this->claims(['nonce' => 'autre']), 'nonce');
+        $this->assertRejected($this->claims(['nonce' => 'other']), 'nonce');
     }
 
     public function testMissingNonce(): void
@@ -97,7 +106,7 @@ final class ValidateIdTokenTest extends ProviderTestCase
     public function testMalformedToken(): void
     {
         $this->expectException(\RuntimeException::class);
-        $this->call(new Oidc($this->provider()), 'validateIdToken', 'pas-un-jwt', [], self::NONCE);
+        $this->call(new Oidc($this->provider()), 'validateIdToken', 'not-a-jwt', [], self::NONCE);
     }
 
     public function testSignatureIsChecked(): void
@@ -110,7 +119,7 @@ final class ValidateIdTokenTest extends ProviderTestCase
             'n' => rtrim(strtr(base64_encode($d['rsa']['n']), '+/', '-_'), '='),
             'e' => rtrim(strtr(base64_encode($d['rsa']['e']), '+/', '-_'), '=')];
 
-        // Fournisseur dont getJson() est remplacé par le JWKS de test.
+        // Client whose getJson() is replaced by the test JWKS.
         $oidc = new class ($this->provider(['verify_signature' => 1]), ['keys' => [$jwk]]) extends Oidc {
             public function __construct(\GlpiPlugin\Oidcsso\Provider $p, private array $jwks)
             {
