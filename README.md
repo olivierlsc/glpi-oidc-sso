@@ -1,60 +1,199 @@
-# GLPI OIDC SSO
+# OIDC SSO for GLPI
 
-Plugin GLPI 11 d'authentification unique (**SSO**) par **OpenID Connect**. GLPI joue le rôle de
-_Relying Party_ (RP) et délègue l'authentification à un fournisseur d'identité OpenID (_OpenID Provider_, OP) conforme à la
-spécification. La clé du plugin est `oidcsso`.
+Single sign-on for [GLPI](https://glpi-project.org) through **OpenID Connect**. GLPI acts as the Relying Party and
+delegates the authentication of its users to one or more OpenID Providers (Keycloak, Microsoft Entra ID, Authentik,
+LemonLDAP::NG and so on). The plugin key is `oidcsso`.
 
-Le dépôt contient aussi l'environnement Docker de développement (GLPI + MariaDB), le build d'une archive `tar.gz`
-versionnée et la CI GitHub Actions.
+| Item    | Value                                                    |
+| ------- | -------------------------------------------------------- |
+| GLPI    | 11.0 and 12.0 (tested on 11.0.12, 11.0.13 and 12.0.2)    |
+| PHP     | 8.2 or later (as required by the GLPI version)           |
+| License | GPL-3.0-or-later                                         |
 
-> **État d'avancement** : le dépôt contient pour l'instant le socle du plugin ([plugin/setup.php](plugin/setup.php),
-> [plugin/hook.php](plugin/hook.php)) ; le flux OIDC décrit ci-dessous est l'objectif de conformité, il reste à implémenter.
+This repository also holds the Docker development stack, the end-to-end test stack, the packaging scripts and the
+GitHub Actions workflow. Design documents are in [docs/design/](docs/design/).
 
-## Objectif et conformité OIDC
+## Features
 
-Le plugin vise la conformité avec les spécifications de l'OpenID Foundation :
+- Authorization Code flow with PKCE (`S256`). No implicit flow, no password grant.
+- Several providers, each with its own sign-in link on the GLPI login page; optional automatic redirection to one of
+  them, with the local login form always reachable.
+- ID token always verified: signature against the provider keys (JWKS, key rotation handled), allowed algorithms
+  (`RS256` by default; `RS384`, `RS512`, `ES256`, `ES384`; never `none` nor `HS*`), `iss`, `aud`, `azp`, `exp`, `iat`,
+  `nonce`. Issuer of the authorization response checked (RFC 9207). UserInfo `sub` must match.
+- Accounts identified by the provider identity (`iss` + `sub`), with an optional first link to an existing GLPI account
+  and an optional creation of unknown users.
+- Profiles, entities and groups from the native GLPI **authorization assignment rules**, with OpenID Connect claims as
+  rule criteria.
+- GLPI second factor (TOTP) asked after the provider sign-in, unless the provider is trusted for it.
+- Logout at the provider (RP-Initiated Logout) and logout initiated by the provider (Back-Channel Logout).
+- GLPI 12: re-authentication through the provider before sensitive actions.
+- Client secret encrypted with the GLPI key; nothing secret in the logs.
 
-- [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html), en tant que RP ;
-- [OpenID Connect Discovery 1.0](https://openid.net/specs/openid-connect-discovery-1_0.html) : configuration à partir de
-  l'URL de l'émetteur (`<issuer>/.well-known/openid-configuration`) ;
-- [OAuth 2.0 (RFC 6749)](https://datatracker.ietf.org/doc/html/rfc6749), [PKCE (RFC 7636)](https://datatracker.ietf.org/doc/html/rfc7636)
-  et [JWT / JWS (RFC 7519 / 7515)](https://datatracker.ietf.org/doc/html/rfc7519) pour la validation des jetons.
+## Installation
 
-Comportement attendu :
+1. Download `oidcsso-<version>.tar.gz` from the [releases](https://github.com/olivierlsc/glpi-oidc-sso/releases) and check
+   it against its `.sha256` file.
+2. Extract it in `<glpi>/plugins/` (or `<glpi>/marketplace/`): the folder must be named `oidcsso`.
+3. Install and activate the plugin from _Setup > Plugins_, or:
 
-| Domaine                | Exigence                                                                                                                              |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Flux                   | _Authorization Code Flow_ (`response_type=code`) avec PKCE (`S256`) ; pas de flux implicite                                           |
-| Requête d'autorisation | `scope` contenant `openid` (plus `profile`, `email`), `state` et `nonce` aléatoires liés à la session, `redirect_uri` exacte           |
-| Échange du code        | Appel au _token endpoint_ côté serveur, authentification client (`client_secret_basic` / `client_secret_post`)                         |
-| Validation de l'ID token | `iss`, `aud`, `exp`, `iat`, `nonce` toujours contrôlés. Signature vérifiée via le JWKS de l'OP (rotation des clés prise en charge, algorithme RS256 imposé, jamais `none`) si l'option « Validate Signatures » du fournisseur est activée (**désactivée par défaut** : le jeton est alors reçu directement du endpoint token en TLS, OIDC Core §3.1.3.7) |
-| Identité               | Identifiant stable = couple `iss` + `sub` ; attributs complétés par l'endpoint _UserInfo_ ou les claims de l'ID token                 |
-| Correspondance GLPI    | Rapprochement avec un utilisateur existant (claim configurable, ex. `email` ou `preferred_username`), création optionnelle            |
-| Déconnexion            | Déconnexion GLPI, et _RP-Initiated Logout_ (`id_token_hint`, `client_id`, `post_logout_redirect_uri`) si l'option « Se déconnecter aussi du fournisseur » est activée (désactivée par défaut) et que l'OP expose `end_session_endpoint` ; l'URI `<url_base>/index.php` est à enregistrer chez l'OP |
+   ```bash
+   php bin/console plugin:install --username=<admin> oidcsso
+   php bin/console plugin:activate oidcsso
+   ```
 
-URL de retour (`redirect_uri`) à déclarer côté OP : `<url_base GLPI>/plugins/oidcsso/front/callback.php` (provisoire,
-à confirmer à l'implémentation).
+4. Check that the GLPI URL (_Setup > General > URL of the application_, `url_base`) is the public HTTPS URL users type:
+   every URL registered at the provider is built from it.
 
-| Élément                 | Contenu                                                                                        |
-| ----------------------- | ---------------------------------------------------------------------------------------------- |
-| [plugin/](plugin/)      | Code du plugin (`setup.php`, `hook.php`, …), monté dans GLPI et embarqué dans l'archive        |
-| `docker-compose.yml`    | Stack de développement : GLPI (image officielle) + MariaDB                                     |
-| `Makefile`              | Build de l'archive `tar.gz` versionnée par tag git (voir [Build](#build-et-versions))          |
-| `scripts/`              | `version.sh` (version déduite des tags git) et `changelog.sh` (génération du `CHANGELOG.md`)   |
-| `.github/workflows/`    | CI GitHub Actions : lint, tests PHPUnit, package et release (voir [CI/CD](#cicd-github-actions)) |
-| `CHANGELOG.md`          | Historique des versions, généré par `make tag`                                                 |
-| `.docker/`              | Données persistantes de la stack (non versionné)                                               |
+Before going further, **keep at least one local GLPI account with a password and an administration profile**, protected
+by the GLPI two-factor authentication. It is the way in when the provider is down (see [Local fallback](#local-fallback)).
 
-## Prérequis
+## Configuring a provider
 
-- Un fournisseur d'identité OpenID Connect (client enregistré : `client_id`, `client_secret`, `redirect_uri` ci-dessus)
+Users with the GLPI "Setup" right open _Setup > OIDC identity providers_ and add a provider with **+**. Managing
+providers needs the update right on "Setup"; on GLPI 12 it also asks for a re-authentication.
 
-- Docker et Docker Compose v2
-- `make` et `git` pour le build
+### At the provider
 
-## Configuration
+Register a **confidential** client (with a client secret), Authorization Code flow, PKCE `S256` allowed, and the
+following URLs. The provider screen in GLPI shows them, ready to copy.
 
-Créer un fichier `.env` à la racine (ignoré par git) :
+| URL                       | Value                                                          | When                                  |
+| ------------------------- | -------------------------------------------------------------- | ------------------------------------- |
+| Redirect URI              | `<url_base>/plugins/oidcsso/front/callback.php`                | always                                |
+| Post-logout redirect URI  | `<url_base>/plugins/oidcsso/logout/complete`                   | "Sign out from the provider" is on    |
+| Back-channel logout URI   | `<url_base>/plugins/oidcsso/backchannel-logout/<provider id>`  | "Back-Channel Logout" is on           |
+
+The client must be allowed the `openid` scope, and usually `profile` and `email`.
+
+### In GLPI
+
+| Section | Setting | Default | Notes |
+| --- | --- | --- | --- |
+| Identity provider | Name, Active | | The name is shown on the sign-in link. |
+| | Issuer | | Exactly the `issuer` of the provider discovery document, trailing `/` included. HTTPS only. |
+| | Client ID, Client secret | | The secret is encrypted and never shown again; leave it empty to keep it. |
+| | Scopes | `openid profile email` | `openid` is always added. |
+| Token validation | Allowed signing algorithms | `RS256` | Use the algorithm the provider signs ID tokens with. |
+| | Clock skew | 60 s | 0 to 300 seconds. |
+| Attribute mapping | Username | `login` | Claim holding the GLPI login, often `preferred_username`. Mandatory. |
+| | Other attributes | `family_name`, `given_name`, `email`, `phone_number`, `employee_number` | Language (`fr`, `fr-FR`), time zone (IANA), validity dates (ISO 8601 or Unix time) are converted. An invalid or missing value never erases a GLPI value. |
+| | Synchronize the user on each login | off | Otherwise attributes are only set when the account is created. |
+| Authorization management | Claims usable in rules | | Claims offered as criteria of the authorization rules (see below). |
+| | Apply the authorization rules on each login | off | Otherwise the rules only apply when the account is created. |
+| | Withdraw obsolete groups on each login | off | Dynamic groups only. |
+| User accounts | Create unknown users | on | Refused when another account already has the name. |
+| | First link by username | on | See [Account linking](#account-linking). |
+| | First link by verified e-mail | off | |
+| | Allow linking privileged accounts | off | |
+| Sign-in | Second factor policy | GLPI TOTP | "Trust the provider" skips the GLPI second factor for this provider. |
+| | Automatic redirection | off | At most one active provider. |
+| | Re-authentication | on | GLPI 12 only. |
+| Logout | Sign out from the provider | off | Needs the post-logout redirect URI at the provider. |
+| | Back-Channel Logout | off | Needs the back-channel logout URI at the provider. |
+
+The **Test** button of the "Registration on the provider" section reads the provider configuration and reports what
+does not fit (issuer mismatch, missing PKCE, unusable algorithms, network or TLS errors).
+
+### Account linking
+
+Each GLPI account is linked to one provider identity (`iss` + `sub`). Once linked, the username and e-mail sent by the
+provider are no longer used to find the account: renaming a user at the provider does not move them to another account.
+
+At the first sign-in of an identity:
+
+1. **First link by verified e-mail** (off by default): the account owning the `email` claim, only when the provider
+   declares it verified (`email_verified: true`).
+2. **First link by username** (on by default): the account whose name is **exactly** the username claim (same case,
+   same accents).
+3. Otherwise, **Create unknown users** (on by default) creates the account, with the GLPI default profile unless a rule
+   grants other rights.
+
+A link is refused when the match is ambiguous, when the account is already linked to another identity of the same
+provider, when the account is deleted, inactive or outside its validity dates, and when the account is **privileged**
+(a profile with the update right on Setup, Profiles, Users or Authorization rules), unless "Allow linking privileged
+accounts" is on. Nothing is written for a refused sign-in.
+
+> **Warning.** First link by username trusts the provider for usernames. Keep it on only when users cannot choose or
+> change their username at the provider, and when the provider and GLPI use the same names for the same people.
+
+### Authorization rules
+
+Profiles, entities and groups come from _Administration > Rules > Authorization assignment rules_. The plugin adds the
+criteria "OIDC provider" and "OIDC claim: `<name>`" for every claim declared in "Claims usable in rules". A rule can also
+deny the sign-in (`_deny_login`). The core e-mail criterion only receives an address that the provider declared verified
+(standard `email` claim with `email_verified: true`); to use another address, declare its claim in "Claims usable in
+rules".
+
+Without any matching rule, a new account gets the GLPI default profile. With "Apply the authorization rules on each
+login", dynamic profiles and groups follow the rules at every sign-in; assignments made by hand are never touched.
+
+### Second factor
+
+With the policy "GLPI TOTP", a user who enabled the GLPI two-factor authentication types their code after the provider
+sign-in; a user for whom it is mandatory but not set up is refused. With "Trust the provider", the provider is assumed to
+enforce its own second factor; such sign-ins are marked in the GLPI events.
+
+### Logout
+
+The GLPI logout always ends the GLPI session. With "Sign out from the provider", the browser is then sent to the provider
+logout page with `id_token_hint`, and comes back to a "You are signed out" page. The ID token travels in that URL, as the
+specification requires, and may appear in the provider access logs.
+
+With "Back-Channel Logout", the provider notifies GLPI when the user signs out elsewhere: on GLPI 12 the GLPI session
+ends at once; on GLPI 11 at the next request of that browser.
+
+## Local fallback
+
+`<glpi>/index.php?noAUTO=1` always shows the GLPI login form, even with automatic redirection. The error pages of the
+plugin link to it.
+
+When the provider is down, users signed in through it cannot sign in again until it is back. On GLPI 12, a user whose
+session comes from the provider re-authenticates through it before sensitive actions (Setup, providers): while the
+provider is down, use the local administrator account.
+
+## Upgrading from an earlier version
+
+The upgrade keeps the providers and changes behaviour as follows:
+
+- The ID token signature is always verified. Check that "Allowed signing algorithms" matches the provider (`RS256` by
+  default). Providers signing with `HS256` are no longer supported.
+- Existing providers keep finding their users by username until each user is linked, through the **transitional
+  username link** shown on the provider screen with the number of users not linked yet. Turn it off once they all signed
+  in; it cannot be turned back on. Only the accounts created by the former plugin, recorded during the upgrade, may be
+  linked this way without the privilege check; none when GLPI also uses server-variable or x509 authentication.
+- Users who enabled the GLPI two-factor authentication are asked for their code after the provider sign-in.
+- Only the claims declared in "Claims usable in rules" reach the authorization rules.
+- The redirect URI does not change. Register the new post-logout redirect URI if "Sign out from the provider" is on.
+- Former columns (`verify_signature` and the earlier role and group mappings) are dropped.
+
+## Troubleshooting
+
+The plugin writes to `files/_log/oidcsso.log` (never tokens, codes or secrets); sign-ins and refusals also appear in the
+GLPI events (_Administration > Logs_). The error page shows a reference code:
+
+| Reference | Meaning |
+| --- | --- |
+| `state_unknown`, `state_expired` | The sign-in was started in another browser or took more than 10 minutes. Start again. |
+| `iss_mismatch`, `issuer_mismatch_discovery` | The issuer differs from the provider one: copy it from the discovery document. |
+| `connect_failed`, `timeout`, `tls` | GLPI cannot reach the provider: network, proxy (GLPI settings) or certificate. |
+| `alg`, `alg_unsupported` | The provider signs with an algorithm that is not allowed for it. |
+| `not_linked`, `provisioning_disabled` | No account matches and account creation is off. |
+| `privileged_link_refused` | The matching account is privileged: link it with "Allow linking privileged accounts", then turn it off. |
+| `username_taken` | Another account (possibly deleted) already has that name. |
+| `inactive`, `deleted`, `out_of_validity`, `denied_by_rule` | The GLPI account cannot sign in. |
+| `no_profile` | The account has no profile: check the authorization rules or the GLPI default profile. |
+| `mfa_setup_required` | GLPI requires a second factor the user has not set up. |
+
+Known limitations: an administrator who impersonates a user loses the link with the provider session for that browser
+(no provider logout, no back-channel logout, no re-authentication through the provider); signed or encrypted UserInfo
+responses and `private_key_jwt` client authentication are not supported.
+
+## Development
+
+### Development stack
+
+Create `.env` at the root (ignored by git):
 
 ```dotenv
 GLPI_VERSION=11.0.12
@@ -62,301 +201,76 @@ GLPI_PORT=8080
 PLUGIN_KEY=oidcsso
 ```
 
-| Variable       | Rôle                                                   |
-| -------------- | ------------------------------------------------------ |
-| `GLPI_VERSION` | Tag de l'image `glpi/glpi`                             |
-| `GLPI_PORT`    | Port local exposé pour GLPI                            |
-| `PLUGIN_KEY`   | Nom du dossier du plugin dans `/var/www/glpi/plugins/` |
-
-## Démarrage
-
 ```bash
-mkdir -p .docker/glpi && sudo chown 33:33 .docker/glpi   # une seule fois, voir ci-dessous
+mkdir -p .docker/glpi && sudo chown 33:33 .docker/glpi   # once: the GLPI container runs as www-data (uid 33)
 docker compose up -d
-docker compose logs -f glpi                              # attendre la fin de l'installation automatique
-```
-
-GLPI : http://localhost:8080 (selon `GLPI_PORT`) — login `glpi` / `glpi` (installation automatique au premier démarrage).
-
-> **Permissions** : le conteneur GLPI tourne en `www-data` (uid 33). Si `.docker/glpi` n'existe pas, Docker le crée
-> en `root` et le démarrage échoue avec `mkdir: cannot create directory '/var/glpi/config': Permission denied`.
-> Sans `sudo` : `docker run --rm -u 0 -v "$PWD/.docker/glpi:/d" --entrypoint chown glpi/glpi:<GLPI_VERSION> 33:33 /d`
-
-## Services
-
-| Service   | Conteneur | Détails                                                                                   |
-| --------- | --------- | ----------------------------------------------------------------------------------------- |
-| `glpi`    | `glpi`    | `glpi/glpi:${GLPI_VERSION}`, port `${GLPI_PORT}` → 80                                     |
-| `mariadb` | `mariadb` | `mariadb:11` — base, utilisateur, mot de passe : `glpi` / `glpi` / `glpi` (root : `root`) |
-
-Volumes : `.docker/glpi` → `/var/glpi`, `.docker/mariadb/data` → `/var/lib/mysql`,
-`./plugin` → `/var/www/glpi/plugins/$PLUGIN_KEY` (monté à chaud, aucun rebuild).
-
-Ces identifiants sont **réservés au développement local**.
-
-## Network, session and HTTP settings
-
-- Both stacks of `docker-compose.yml` publish their ports on `127.0.0.1` only: they cannot be reached from another
-  machine.
-- `SESSION_COOKIE_SAMESITE` sets `session.cookie_samesite` in the GLPI containers: `Strict` (default, as in the official
-  image) or `Lax`. Set it in `.env` or in the shell, then start the containers again.
-- An issuer or endpoint using plain HTTP is refused, `localhost` included, unless the server defines the constant
-  `PLUGIN_OIDCSSO_ALLOW_INSECURE_HTTP` to `true` (for instance in the GLPI file `config/local_define.php`). This is for
-  development and test stacks only: never define it in production. The development stack does not define it; the test
-  stack does.
-
-## Test stack
-
-The disposable test stack (profile `e2e`: GLPI 11, GLPI 12 and Keycloak, with dummy credentials) must be driven through
-`docker/e2e.sh` only, not with `docker compose` directly: the script uses its own compose project and volumes, separate
-from the development data.
-
-```bash
-docker/e2e.sh up 11                            # or: up 12, up (everything, Keycloak included)
-docker/e2e.sh install 11                       # install and activate the plugin
-docker/e2e.sh test 11 --colors=never           # PHPUnit; PHPUNIT_PHAR selects a local phar
-docker/e2e.sh lifecycle 11                     # destructive schema tests (install, upgrade, uninstall)
-docker/e2e.sh down                             # remove the containers and volumes of the test stack
-```
-
-The options are described at the top of [docker/e2e.sh](docker/e2e.sh).
-
-## Développer le plugin
-
-Placer le code dans [plugin/](plugin/) (au minimum `setup.php` et `hook.php`). Le dossier est monté à chaud : les modifications
-PHP, Twig, JS et CSS sont prises en compte sans redémarrer. Installer et activer le plugin :
-
-```bash
+docker compose logs -f glpi                              # wait for the automatic installation
 docker compose exec glpi bin/console plugin:install --username=glpi oidcsso
 docker compose exec glpi bin/console plugin:activate oidcsso
 docker compose exec glpi bin/console config:set url_base http://localhost:8080
 ```
 
-Si l'ancien rendu persiste après un changement de gabarit Twig, vider le cache :
+GLPI answers on `http://localhost:8080` (login `glpi` / `glpi`). `plugin/` is mounted live; clear the cache after a
+template change with `docker compose exec glpi bin/console cache:clear`. These credentials are for local development
+only.
+
+- `SESSION_COOKIE_SAMESITE` sets `session.cookie_samesite` in the GLPI containers: `Strict` (default) or `Lax`.
+- A plain HTTP issuer or endpoint is refused, `localhost` included, unless the server defines
+  `PLUGIN_OIDCSSO_ALLOW_INSECURE_HTTP` to `true` (for instance in `config/local_define.php`). Test stacks only, never in
+  production.
+
+### Tests
+
+PHPUnit tests are in `plugin/tests/` and run inside the GLPI container:
 
 ```bash
-docker compose exec glpi bin/console cache:clear
+curl -fsSL -o phpunit.phar https://phar.phpunit.de/phpunit-12.phar
+docker compose cp phpunit.phar glpi:/tmp/phpunit.phar      # again after the container is recreated
+make test                                                   # or: make test ARGS="--testsuite unit"
 ```
 
-Documentation : [développer un plugin GLPI](https://glpi-developer-documentation.readthedocs.io/en/master/plugins/index.html).
-
-### Convention de version
-
-`setup.php` doit définir la constante de version à la valeur `dev` ; le build la remplace dans l'archive :
-
-```php
-define('PLUGIN_OIDCSSO_VERSION', 'dev');
-```
-
-Les sources ne sont jamais modifiées.
-
-## Internationalisation
-
-Le plugin est disponible en **anglais** (`en_GB`, langue des sources) et en **français** (`fr_FR`), ainsi qu'en espagnol (`es_ES`),
-allemand (`de_DE`), portugais du Brésil (`pt_BR`), italien (`it_IT`), néerlandais (`nl_NL`), russe (`ru_RU`), chinois simplifié
-(`zh_CN`) et japonais (`ja_JP`). Les traductions autres que l'anglais et le français sont à faire relire par un locuteur natif.
-La langue suit la
-configuration de GLPI, sans réglage propre au plugin : langue de l'utilisateur connecté, sinon langue par défaut de GLPI
-(_Configuration > Générale > Langue par défaut_). Sur la page de connexion, c'est la langue par défaut de GLPI, ce qui vaut aussi
-pour le bouton « Se connecter avec … ». Une langue sans traduction retombe sur l'anglais.
-
-| Fichier                                | Rôle                                                              |
-| -------------------------------------- | ----------------------------------------------------------------- |
-| `plugin/locales/oidcsso.pot`       | Modèle : chaînes extraites des sources (généré)                   |
-| `plugin/locales/<langue>.po`           | Traductions à éditer (une par langue)                             |
-| `plugin/locales/<langue>.mo`           | Fichiers lus par GLPI (compilés, **à versionner**)                |
-| [scripts/locales.py](scripts/locales.py) | Extraction, compilation et contrôle, sans dépendance à `gettext`  |
-
-Dans le code, les textes visibles utilisent le domaine du plugin : `__('Texte', 'oidcsso')` (PHP et Twig), `__s()` pour le
-HTML et `_n()` pour les pluriels. Les messages techniques des logs restent en anglais. Après avoir ajouté ou modifié un texte :
+Integration tests run in a rolled-back transaction. The disposable test stack (GLPI 11, GLPI 12 and Keycloak, dummy
+credentials) is driven by [docker/e2e.sh](docker/e2e.sh), never by `docker compose` directly:
 
 ```bash
-make locales    # met à jour le .pot, compile les .mo, signale les chaînes non traduites
+docker/e2e.sh up                    # GLPI 11, GLPI 12 and Keycloak
+docker/e2e.sh install 11            # then: install 12
+docker/e2e.sh test 11               # PHPUnit
+docker/e2e.sh lifecycle 11          # destructive install, upgrade and uninstall tests
+for v in 11 12; do
+  docker/e2e.sh compose exec -T glpi$v php -- provider glpi$v oidcsso-test-secret-glpi$v \
+    logout_enabled=1 backchannel_logout_enabled=1 < docker/e2e/glpi.php
+done
+node docker/e2e/browser.mjs 11      # browser scenarios in headless Chrome (then: 12)
+docker/e2e.sh down
 ```
 
-Ajouter une langue : copier `oidcsso.pot` en `<code>.po` (par exemple `es_ES.po`, code GLPI), renseigner l'en-tête
-`Language` et `Plural-Forms`, traduire, puis `make locales`. Si le texte d'un formulaire ne change pas après une mise à jour,
-vider le cache : `docker compose exec glpi bin/console cache:clear`.
+### Translations
 
-## Build et versions
+Sources are in English; `fr_FR` is maintained, other languages (`de_DE`, `en_GB`, `es_ES`, `it_IT`, `ja_JP`, `nl_NL`,
+`pt_BR`, `ru_RU`, `zh_CN`) need a review by native speakers. After changing a string, run `make locales` (extraction,
+compilation of the `.mo` files, which are committed, and check); [scripts/locales.py](scripts/locales.py) needs no
+`gettext`.
 
-L'archive du plugin est construite avec `make` à partir de l'**état courant** de `plugin/`, commité ou non : fichiers suivis
-(modifications non commitées comprises) et fichiers non suivis non ignorés par `.gitignore`. `docs/` est exclu. Le
-`CHANGELOG.md` de la racine est ajouté.
+### Packaging and releases
 
-| Commande                 | Effet                                                                                                   |
-| ------------------------ | ------------------------------------------------------------------------------------------------------- |
-| `make version`           | Affiche la version déduite de git                                                                       |
-| `make package`           | Construit `dist/oidcsso-<version>.tar.gz` (avec `CHANGELOG.md`) et son `.sha256`                    |
-| `make tag VERSION=1.2.3` | Met à jour `CHANGELOG.md`, le commite, puis crée le tag annoté `v1.2.3` (arbre de travail propre exigé) |
-| `make locales`           | Régénère `oidcsso.pot` et compile les `.po` en `.mo` (voir [Internationalisation](#internationalisation))              |
-| `make clean`             | Supprime `build/` et `dist/`                                                                            |
+| Command | Effect |
+| --- | --- |
+| `make package` | `dist/oidcsso-<version>.tar.gz` and its `.sha256`, from the current state of `plugin/` plus `CHANGELOG.md`; tests and development files excluded |
+| `make tag VERSION=1.2.3` | Updates `CHANGELOG.md` from the commit messages since the previous tag, commits it and creates the tag `v1.2.3` |
+| `make version`, `make clean`, `make locales`, `make test` | |
 
-La version vient de `git describe --tags` (préfixe `v` retiré). `make package VERSION=…` impose une version :
+The version comes from `git describe --tags`; `setup.php` keeps `dev` and the package replaces it. Pushing a `vX.Y.Z` tag
+makes the CI build the package and publish a GitHub release.
 
-| Situation                | Version   |
-| ------------------------ | --------- |
-| HEAD sur le tag `v1.2.3` | `1.2.3`   |
-| 3 commits après `v1.2.3` | `1.2.3-3` |
-| aucun tag                | `dev`     |
+The [CI workflow](.github/workflows/ci.yml) runs the syntax check (PHP 8.2 to 8.5), the translation check, PHPUnit and
+the schema lifecycle tests on GLPI 11.0.12, 11.0.13 and 12.0.2, the browser end-to-end scenarios (not blocking yet) and
+the packaging. Actions are pinned to commit SHAs and PHPUnit by checksum.
 
-Publier une version :
+## Security
 
-```bash
-make tag VERSION=1.0.0           # génère CHANGELOG.md, commite « Changelog v1.0.0 », crée le tag
-git push origin main v1.0.0
-make package                     # -> dist/oidcsso-1.0.0.tar.gz (en local)
-```
+See [SECURITY.md](SECURITY.md) to report a vulnerability.
 
-La CI construit le paquet et crée la release GitHub dès le push du tag (voir ci-dessous).
+## License
 
-Le `CHANGELOG.md` liste, pour chaque version, les messages de commit depuis le tag précédent (les commits
-« Changelog v… » sont ignorés) : soignez les messages de commit, ils deviennent les notes de version.
-
-Installation de l'archive sur un GLPI : décompresser dans `<glpi>/plugins/` (le dossier doit s'appeler `oidcsso`), puis installer et activer
-le plugin avec les commandes `bin/console` ci-dessus ou depuis _Configuration > Plugins_.
-
-## CI/CD GitHub Actions
-
-The workflow [.github/workflows/ci.yml](.github/workflows/ci.yml) runs on every pull request, every push to `main` and
-every `v*` tag.
-
-| Job            | Content                                                                                                     |
-| -------------- | ----------------------------------------------------------------------------------------------------------- |
-| `lint`         | `php -l` on all of `plugin/` with PHP 8.2, 8.3, 8.4 and 8.5, outside the GLPI containers                      |
-| `translations` | `make locales` must leave `plugin/locales/` unchanged                                                       |
-| `test-glpi11`  | GLPI 11.0.12 and 11.0.13: installation and activation of the plugin, PHPUnit, schema lifecycle tests           |
-| `test-glpi12`  | GLPI 12.0.2: only the suites that need no installed plugin; not blocking for now                              |
-| `package`      | `make package` after the jobs above; the `tar.gz` and its `.sha256` are kept as an artifact of the run        |
-| `release`      | `vX.Y.Z` tags only: GitHub release with those files and generated notes                                       |
-
-- The official GLPI images ship a single recent PHP version: PHPUnit does not run on PHP 8.2 or 8.3, which are only
-  covered by the syntax check.
-- The plugin does not declare GLPI 12 yet, so it is neither installed nor activated there.
-- Actions are pinned to commit SHAs. PHPUnit is pinned by version and SHA-256 checksum.
-- The default permission is `contents: read`; only `release` has `contents: write`. No secret has to be configured.
-- A push to `main` produces `oidcsso-main.tar.gz` (version `main`).
-
-## Gérer les fournisseurs d'identité (administrateur)
-
-Les utilisateurs ayant le droit GLPI « Configuration » (lecture pour consulter, mise à jour pour créer/modifier) accèdent à
-la liste depuis _Configuration > Fournisseurs d'identité OIDC_ (`/plugins/oidcsso/front/provider.php`) et ajoutent un
-fournisseur avec le bouton **+**.
-
-| Champ         | Rôle                                                                                                         |
-| ------------- | ------------------------------------------------------------------------------------------------------------ |
-| Nom           | Libellé affiché                                                                                              |
-| Actif         | Active ou suspend le fournisseur                                                                             |
-| Issuer        | URL de l'OP (`iss`) : HTTPS required, `localhost` included (see [HTTP settings](#network-session-and-http-settings)); no query or fragment |
-| Client ID     | Identifiant du client enregistré sur l'OP ; le couple (issuer, client ID) est unique                         |
-| Client secret | Chiffré en base avec la clé GLPI ; jamais réaffiché, laissé vide en modification il est conservé            |
-| Scopes        | `openid` est toujours présent (ajouté s'il manque) ; défaut `openid profile email`                           |
-
-**Mapping des attributs** : le formulaire associe chaque attribut GLPI à un claim OIDC (ID token, complété par UserInfo).
-Seul le **nom d'utilisateur** (`name`) est obligatoire : il sert à retrouver l'utilisateur GLPI, créé s'il n'existe pas avec
-le profil GLPI par défaut. Un champ laissé vide n'est pas renseigné.
-
-| Attribut GLPI         | Claim par défaut  | Obligatoire |
-| --------------------- | ----------------- | ----------- |
-| Username (`name`)     | `login`           | oui         |
-| Last name             | `family_name`     | non         |
-| First name            | `given_name`      | non         |
-| Email                 | `email`           | non         |
-| Phone                 | `phone_number`    | non         |
-| Mobile phone          | _(vide)_          | non         |
-| Registration number   | `employee_number` | non         |
-| Phone 2               | _(vide)_          | non         |
-| Nickname              | _(vide)_          | non         |
-| Language              | _(vide)_          | non         |
-| Time zone             | _(vide)_          | non         |
-| Valid from / until    | _(vide)_          | non         |
-
-Conversions : **Language** accepte `fr`, `fr-FR` ou `fr_FR` (code de langue GLPI), **Time zone** un identifiant IANA
-(`Indian/Reunion`), **Valid from / until** une date ISO 8601 ou un horodatage Unix (après la date de fin, l'utilisateur ne peut
-plus se connecter). Une valeur invalide est ignorée : elle n'efface jamais l'attribut existant.
-
-**Rôles vers profils** : le claim des rôles (nom saisi par l'administrateur, sans valeur par défaut ; texte ou tableau) et une liste de règles « rôle → profil GLPI
-dans une entité » (avec la case « entités enfants » ; entité racine, récursif par défaut). Un même rôle peut avoir
-plusieurs règles ; une règle dont l'entité n'existe plus est ignorée et journalisée.
-Les affectations issues des rôles sont attribuées à la création et marquées _dynamiques_ ; sans rôle
-correspondant, le profil par défaut de GLPI est donné. Avec la case **« Synchronize the profiles on each login »** (désactivée par défaut, indépendante de la
-synchronisation des attributs), les profils dynamiques dont le rôle a disparu sont retirés et les nouveaux ajoutés à chaque
-connexion ; les profils attribués à la main ne sont jamais modifiés.
-
-**Valeurs de claim vers groupes** : un claim des groupes (nom saisi par l'administrateur, texte ou tableau) et une liste de
-règles « valeur → un ou plusieurs groupes GLPI ». Les appartenances sont attribuées à la création et marquées _dynamiques_ ;
-avec la case **« Synchronize the groups on each login »** (désactivée par défaut), elles sont recalculées à chaque connexion
-(retrait quand la valeur disparaît). Les appartenances ajoutées à la main ne sont jamais modifiées.
-
-Les deux tableaux de règles (rôles et groupes) sont **paginés** (10, 25, 50 ou 100 par page) et disposent d'une **recherche
-par valeur** ; toutes les règles, y compris celles des autres pages, sont enregistrées avec le formulaire. Les listes
-(profils, entités, groupes) ne sont chargées qu'à l'affichage d'une ligne, ce qui garde la page légère avec plusieurs centaines
-de règles.
-
-Par défaut, les attributs ne sont utilisés qu'à la **création** du compte. La case **« Synchronize the user on each login »**
-(désactivée par défaut) met aussi à jour les attributs mappés d'un compte existant à chaque connexion ; un claim absent ou
-vide n'efface jamais une valeur GLPI, et l'identifiant n'est pas modifié.
-
-La migration de la table (`user_claim` devient `map_name`, colonnes `map_*` ajoutées) est idempotente, dans
-`Provider::install()`. En développement, si le formulaire ne montre pas les nouveaux champs, vider le cache Twig :
-`docker compose exec glpi bin/console cache:clear`.
-
-Le formulaire affiche la `redirect_uri` à enregistrer côté OP. Cette étape ne fait que déclarer le fournisseur : le flux de
-connexion (découverte, redirection, callback) reste à implémenter.
-
-## Tests
-
-Les tests PHPUnit sont dans `plugin/tests/` (exclus de l'archive) :
-
-- `Unit/` : validation de l'ID token (iss, aud/azp, exp, nbf, nonce, signature RS256), lecture des règles et mappage des claims ;
-- `Integration/` : `findOrCreateUser`, synchronisation des profils et des groupes (affectations dynamiques vs manuelles).
-  Chaque test tourne dans une transaction annulée : la base GLPI n'est pas modifiée.
-
-Ils s'exécutent dans le conteneur `glpi` (le noyau GLPI est démarré par `tests/bootstrap.php`). Il faut y déposer un PHPUnit
-(11 ou 12), par exemple le phar officiel. Depuis la racine du dépôt :
-
-```bash
-curl -fsSL -o phpunit.phar https://phar.phpunit.de/phpunit-12.phar   # derrière un proxy : ajouter -x <proxy>
-docker compose cp phpunit.phar glpi:/tmp/phpunit.phar
-make test                    # tout
-make test ARGS="--testsuite unit"
-```
-
-Notes :
-
-- `phpunit.phar` est ignoré par git (`.gitignore`).
-- Le phar est copié dans `/tmp` du conteneur : après une recréation du conteneur, refaire le `docker compose cp`.
-- Pour un phar ailleurs : `make test PHPUNIT=/chemin/phpunit.phar`.
-- Erreur `Could not open input file: /tmp/phpunit.phar` : le phar n'a pas été copié dans le conteneur.
-
-## Points à finaliser
-
-- Le nom (`Plugin Template`) et la description de [plugin/setup.php](plugin/setup.php) et de
-  [plugin/README.md](plugin/README.md) sont ceux du gabarit initial : à renommer en « OIDC SSO ».
-- Le [CHANGELOG.md](CHANGELOG.md) est vide et sera alimenté par `make tag`.
-
-## Commandes utiles
-
-```bash
-docker compose logs -f glpi                                     # logs Apache / entrypoint
-docker compose exec glpi tail -f /var/glpi/logs/php-errors.log  # erreurs PHP
-docker compose exec glpi tail -f /var/glpi/logs/event.log       # journal GLPI
-docker compose exec glpi bash                                   # shell dans le conteneur
-docker compose down                                             # arrêt (données conservées)
-```
-
-### Réinitialisation complète
-
-Supprime la base et la configuration GLPI ; l'installation automatique repart de zéro.
-Ensuite, réinstaller et activer le plugin et redéfinir `url_base` (section [Développer le plugin](#développer-le-plugin)).
-
-```bash
-docker compose down
-sudo rm -rf .docker/glpi .docker/mariadb
-mkdir -p .docker/glpi && sudo chown 33:33 .docker/glpi
-docker compose up -d
-```
-
-## Licence
-
-Usage **interne** à l'organisation, non destiné à être publié.
+[GPL-3.0-or-later](LICENSE). Copyright 2026 Olivier LIN-SI-CHENG.

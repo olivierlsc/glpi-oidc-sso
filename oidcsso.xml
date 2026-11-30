@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Metadata for the GLPI plugins catalog (https://plugins.glpi-project.org).
+  Add a <version> entry for each release, once its tag is pushed and its archive published.
+-->
+<root>
+    <name>OIDC SSO</name>
+    <key>oidcsso</key>
+    <state>stable</state>
+    <logo></logo>
+    <description>
+        <short>
+            <en>Single sign-on through OpenID Connect providers.</en>
+            <fr>Authentification unique par des fournisseurs OpenID Connect.</fr>
+        </short>
+        <long>
+            <en>Signs GLPI users in through one or more OpenID Connect providers (Keycloak, Microsoft Entra ID and others): Authorization Code flow with PKCE, verified ID tokens, accounts linked to the provider identity, profiles, entities and groups from the GLPI authorization rules, GLPI second factor, provider logout and back-channel logout, GLPI 12 re-authentication.</en>
+            <fr>Connecte les utilisateurs de GLPI par un ou plusieurs fournisseurs OpenID Connect (Keycloak, Microsoft Entra ID et autres) : flux Authorization Code avec PKCE, jetons d'identité vérifiés, comptes liés à l'identité du fournisseur, profils, entités et groupes par les règles d'habilitation de GLPI, second facteur GLPI, déconnexion chez le fournisseur et déconnexion back-channel, ré-authentification de GLPI 12.</fr>
+        </long>
+    </description>
+    <homepage>https://github.com/olivierlsc/glpi-oidc-sso</homepage>
+    <download>https://github.com/olivierlsc/glpi-oidc-sso/releases</download>
+    <issues>https://github.com/olivierlsc/glpi-oidc-sso/issues</issues>
+    <readme>https://github.com/olivierlsc/glpi-oidc-sso/blob/main/README.md</readme>
+    <authors>
+        <author>Olivier LIN-SI-CHENG</author>
+    </authors>
+    <versions>
+        <version>
+            <num>1.0.0</num>
+            <compatibility>~11.0.0</compatibility>
+            <download_url>https://github.com/olivierlsc/glpi-oidc-sso/releases/download/v1.0.0/oidcsso-1.0.0.tar.gz</download_url>
+        </version>
+        <version>
+            <num>1.0.0</num>
+            <compatibility>~12.0.0</compatibility>
+            <download_url>https://github.com/olivierlsc/glpi-oidc-sso/releases/download/v1.0.0/oidcsso-1.0.0.tar.gz</download_url>
+        </version>
+    </versions>
+    <langs>
+        <lang>en_GB</lang>
+        <lang>fr_FR</lang>
+        <lang>de_DE</lang>
+        <lang>es_ES</lang>
+        <lang>it_IT</lang>
+        <lang>ja_JP</lang>
+        <lang>nl_NL</lang>
+        <lang>pt_BR</lang>
+        <lang>ru_RU</lang>
+        <lang>zh_CN</lang>
+    </langs>
+    <license>GPL v3+</license>
+    <tags>
+        <en>
+            <tag>SSO</tag>
+            <tag>OpenID Connect</tag>
+            <tag>OIDC</tag>
+            <tag>Authentication</tag>
+        </en>
+        <fr>
+            <tag>SSO</tag>
+            <tag>OpenID Connect</tag>
+            <tag>Authentification</tag>
+        </fr>
+    </tags>
+</root>

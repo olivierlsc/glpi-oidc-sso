@@ -136,3 +136,12 @@ open finding of high or critical severity.
 | plugin-release-engineer | `README.md` (English: requirements, install, OP registration URLs, fallback, troubleshooting, upgrade notes from ADR 004/009/012), `plugin/README.md`, `SECURITY.md`, `CHANGELOG.md`, `oidcsso.xml`, `make package` content check (no tests, no `.claude`, `.mo` compiled). |
 | glpi-ui-dev | Final `make locales`. |
 | oidc-architect | Statuses of the ADRs, facts table refreshed on the released GLPI tags. |
+
+## Status (2026-11-30)
+
+| Lot | State |
+| --- | --- |
+| 0 to 6 | Done: decisions recorded, contracts, compatibility layer, schema, test stacks, implementation, switch to the new flow (GLPI 11 and 12 suites green). |
+| 7 | Done: browser scenarios of [docker/e2e/browser.mjs](../../docker/e2e/browser.mjs) green on GLPI 11.0.13 and 12.0.2, SameSite Strict and Lax. |
+| 8 | Done: security review without critical or high finding; M1 (exact username) and M2 (recorded legacy accounts) fixed (ADR 004 addendum); F1 and F3 documented in the README; F2 and F4 accepted. |
+| 9 | Done: README, SECURITY.md, CHANGELOG header, plugin README, `oidcsso.xml`, package content checked. Not done: first tag and release, CI never run on GitHub, review of the non-French translations by native speakers. |
