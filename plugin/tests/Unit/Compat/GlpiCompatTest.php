@@ -118,21 +118,29 @@ final class GlpiCompatTest extends TestCase
         $this->assertInstanceOf(CoreHttpClient::class, $compat->httpClient());
     }
 
-    /** @return iterable<string,array{string}> */
-    public static function pendingMethods(): iterable
+    /** GLPI 12 only: the strategy is registered in the core manager, and offered by the plugin. */
+    public function testGlpi12RegistersTheOidcReAuthenticationStrategy(): void
     {
-        yield 'registration' => ['registerReAuthStrategy'];
-        yield 'selection' => ['isOidcReAuthSelected'];
+        if (!interface_exists(\Glpi\Security\ReAuth\ReAuthStrategyInterface::class)) {
+            $this->markTestSkipped('GLPI 12 re-authentication only.');
+        }
+
+        $strategy = new \GlpiPlugin\Oidcsso\Compat\OidcReAuthStrategy($this->reAuthService());
+        $this->assertSame(60, $strategy->getPriority());
+        $this->assertSame('GET', $strategy->getVerifyHttpMethod());
+        $this->assertStringEndsWith('/plugins/oidcsso/reauth/start', $strategy->getVerifyUrl());
+        $this->assertSame('@oidcsso/reauth_prompt.html.twig', $strategy->getPromptTemplate());
+        $this->assertFalse($strategy->verify(1, new \Symfony\Component\HttpFoundation\Request()), 'Verified out of band only');
+
+        (new Glpi12Compat())->registerReAuthStrategy($this->reAuthService());
+        $this->assertTrue(true);
     }
 
-    /** Expected until lot 6 (architecture 6): to be replaced when the strategy lands. */
-    #[DataProvider('pendingMethods')]
-    public function testGlpi12ReAuthenticationStrategyIsNotImplementedYet(string $method): void
+    public function testGlpi11HasNoReAuthenticationStrategy(): void
     {
-        $this->expectException(\LogicException::class);
-        $this->expectExceptionMessage('not implemented');
-
-        (new Glpi12Compat())->$method(...($method === 'registerReAuthStrategy' ? [$this->reAuthService()] : []));
+        $compat = new Glpi11Compat();
+        $compat->registerReAuthStrategy($this->reAuthService());
+        $this->assertFalse($compat->isOidcReAuthSelected());
     }
 
     /** @return iterable<string,array{class-string<GlpiCompat>}> */

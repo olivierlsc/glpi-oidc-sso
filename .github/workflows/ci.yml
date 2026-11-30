@@ -105,14 +105,12 @@ jobs:
         if: always()
         run: docker/e2e.sh down
 
-  # Until the switch to the new login flow (docs/design/plan.md, lot 6), the plugin does not declare
-  # GLPI 12: it is neither installed nor activated here, only the suites that do not need it run, and
-  # a failure does not block the workflow.
+  # The plugin declares GLPI 12.0 since the switch to the new login flow (docs/design/plan.md, lot 6):
+  # same checks as on GLPI 11, and a failure blocks the package.
   test-glpi12:
-    name: PHPUnit (GLPI ${{ matrix.glpi }}, partial)
+    name: PHPUnit (GLPI ${{ matrix.glpi }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
@@ -134,15 +132,14 @@ jobs:
       - name: Start GLPI
         run: docker/e2e.sh up 12
 
+      - name: Install the plugin
+        run: docker/e2e.sh install 12
+
       - name: PHPUnit
-        run: >-
-          docker/e2e.sh test 12 --colors=never
-          tests/Unit/Compat
-          tests/Unit/Identity
-          tests/Unit/Oidc
-          tests/Unit/Storage
-          tests/Unit/PrerequisitesTest.php
-          tests/Integration/Compat
+        run: docker/e2e.sh test 12 --colors=never
+
+      - name: Install, upgrade and uninstall
+        run: docker/e2e.sh lifecycle 12 --colors=never
 
       - name: Container logs (on failure)
         if: failure()

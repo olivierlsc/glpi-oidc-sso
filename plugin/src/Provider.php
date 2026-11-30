@@ -14,6 +14,9 @@ namespace GlpiPlugin\Oidcsso;
 use Config;
 use Glpi\Application\View\TemplateRenderer;
 use GlpiPlugin\Oidcsso\Compat\ProviderBase;
+use GlpiPlugin\Oidcsso\Http\Pages;
+use GlpiPlugin\Oidcsso\Identity\OidcRuleCriteria;
+use GlpiPlugin\Oidcsso\Install\Schema;
 use GlpiPlugin\Oidcsso\Identity\MfaPolicy;
 use GlpiPlugin\Oidcsso\Identity\ProviderPolicy;
 use GlpiPlugin\Oidcsso\Oidc\ProviderConfig;
@@ -36,7 +39,7 @@ class Provider extends ProviderBase
 
     /** Yes / no columns of the table. */
     private const BOOLEAN_FIELDS = [
-        'is_active', 'verify_signature', 'logout_enabled', 'sync_on_login', 'sync_profiles', 'sync_groups',
+        'is_active', 'logout_enabled', 'sync_on_login', 'sync_profiles', 'sync_groups',
         'provision_users', 'link_by_email', 'link_by_username', 'link_privileged', 'legacy_username_link',
         'is_auto_redirect', 'backchannel_logout_enabled', 'reauth_enabled',
     ];
@@ -161,15 +164,15 @@ class Provider extends ProviderBase
     public function showForm($ID, array $options = []): bool
     {
         $this->initForm($ID, $options);
-        $rules = Rights::oidcRules();
+        $rules = OidcRuleCriteria::oidcRules();
         // Criteria this provider brings to the rules (from the saved values).
         $criteria = [__('OIDC provider', 'oidcsso')];
-        foreach (Rights::parseClaims((string) ($this->fields['rule_claims'] ?? '')) as $claim) {
+        foreach (OidcRuleCriteria::parseClaims((string) ($this->fields['rule_claims'] ?? '')) as $claim) {
             $criteria[] = sprintf(__('OIDC claim: %s', 'oidcsso'), $claim);
         }
         // Claim input: those of the provider, then those already declared on the others. No name is imposed.
-        $selected = Rights::parseClaims((string) ($this->fields['rule_claims'] ?? ''));
-        $claimOptions = array_values(array_unique(array_merge($selected, Rights::declaredClaims())));
+        $selected = OidcRuleCriteria::parseClaims((string) ($this->fields['rule_claims'] ?? ''));
+        $claimOptions = array_values(array_unique(array_merge($selected, OidcRuleCriteria::declaredClaims())));
         // Same input for the scopes. After a refused save, GLPI may give back the list that was entered.
         $scopes = self::parseScopes($this->fields['scope'] ?? '') ?: self::parseScopes(self::DEFAULT_SCOPE);
         TemplateRenderer::getInstance()->display('@oidcsso/provider.html.twig', [
@@ -181,7 +184,12 @@ class Provider extends ProviderBase
             'params'       => $options,
             'has_secret'   => !$this->isNewID($ID) && !empty($this->fields['client_secret']),
             'redirect_uri' => self::getRedirectUri(),
-            'post_logout_redirect_uri' => self::getPostLogoutRedirectUri(),
+            'post_logout_redirect_uri' => self::getSignedOutUri(),
+            'backchannel_logout_uri'   => $this->isNewID($ID) ? null : self::getBackchannelLogoutUri((int) $ID),
+            'supported_algorithms'     => Services::jwtVerifier()->supportedAlgorithms(),
+            'unlinked_users_count'     => $this->isNewID($ID) ? null : self::countUnlinkedFormerUsers(),
+            'discovery_test_url'       => $this->isNewID($ID) ? null : Pages::url('provider/' . (int) $ID . '/discovery-test'),
+            'csrf_token'               => Services::compat()->csrfToken(),
             'rule_criteria' => $criteria,
             'oidc_rules'    => $rules,
             // No active and complete OIDC rule: users get nothing from the claims.
@@ -214,40 +222,37 @@ class Provider extends ProviderBase
         return array_values(array_unique($scopes));
     }
 
-    /** Post-logout redirect URI (RP-Initiated Logout), to register at the provider. */
-    public static function getPostLogoutRedirectUri(): string
+    /** Back-channel logout URI of a provider, to register at the provider (ADR 011). */
+    public static function getBackchannelLogoutUri(int $id): string
     {
         global $CFG_GLPI;
-        return rtrim($CFG_GLPI['url_base'] ?? '', '/') . '/index.php';
+        return rtrim($CFG_GLPI['url_base'] ?? '', '/') . '/plugins/oidcsso/backchannel-logout/' . $id;
     }
 
     /**
-     * Called on every request to front/logout.php: when the user signed in through a provider with logout enabled,
-     * closes the GLPI session and redirects to the end_session_endpoint (RP-Initiated Logout).
-     * Does nothing (plain GLPI logout) when the option is off, or when the provider or the discovery fails.
+     * Accounts that the former plugin created (external, no password) and that are not linked to an
+     * identity yet: they still rely on the transitional username link (ADR 004).
      */
-    public static function logoutRedirect(): void
+    private static function countUnlinkedFormerUsers(): int
     {
-        $ctx = $_SESSION['oidcsso_logout'] ?? null;
-        if (!is_array($ctx) || empty($ctx['provider']) || empty($ctx['id_token'])) {
-            return;
-        }
-        try {
-            $provider = new self();
-            if (!$provider->getFromDB((int) $ctx['provider']) || empty($provider->fields['logout_enabled'])) {
-                return;
-            }
-            $url = (new Oidc($provider))->buildLogoutUrl((string) $ctx['id_token']);
-        } catch (\Throwable $e) {
-            \Toolbox::logInFile('oidcsso', 'logout: ' . $e->getMessage() . "\n");
-            return;
-        }
-        if ($url === null) {
-            return;
-        }
-        \Session::cleanOnLogout();
-        header('Location: ' . $url);
-        exit;
+        global $DB;
+
+        $row = $DB->request([
+            'COUNT' => 'cpt',
+            'FROM'  => \User::getTable(),
+            'WHERE' => [
+                'authtype'   => \Auth::EXTERNAL,
+                'auths_id'   => 0,
+                'is_deleted' => 0,
+                'OR'         => [['password' => null], ['password' => '']],
+                'NOT'        => ['id' => new \Glpi\DBAL\QuerySubQuery([
+                    'SELECT' => 'users_id',
+                    'FROM'   => Schema::IDENTITIES,
+                ])],
+            ],
+        ])->current();
+
+        return (int) ($row['cpt'] ?? 0);
     }
 
     /** Post-logout redirect URI of the "signed out" page (ADR 009), used by toConfig(). */
@@ -296,7 +301,7 @@ class Provider extends ProviderBase
             providerId: (int) $this->fields['id'],
             providerName: (string) $this->fields['name'],
             attributeMap: $map,
-            ruleClaims: Rights::parseClaims((string) ($this->fields['rule_claims'] ?? '')),
+            ruleClaims: OidcRuleCriteria::parseClaims((string) ($this->fields['rule_claims'] ?? '')),
             provisionUsers: $flag('provision_users'),
             linkByEmail: $flag('link_by_email'),
             linkByUsername: $flag('link_by_username'),
@@ -378,234 +383,26 @@ class Provider extends ProviderBase
     }
 
     /**
-     * Synchronizes an existing account with the mapped OIDC attributes ("sync_on_login" option).
-     * A missing or empty claim never empties the GLPI attribute; the login (`name`) is not changed.
+     * "display_login" hook: one link per active provider, inside the core login form (no form, no
+     * submit button). The automatic redirection marks one link, decided here (ADR 008): never with
+     * "noAUTO", nor after an error.
      */
-    private static function syncUser(self $provider, \User $user, array $claims): void
-    {
-        $changes = [];
-        foreach (array_keys(self::MAPPING) as $field) {
-            if ($field === 'name' || $field === 'email') {
-                continue;
-            }
-            $value = self::mapped($provider, $claims, $field);
-            if ($value !== '' && $value !== (string) $user->fields[$field]) {
-                $changes[$field] = $value;
-            }
-        }
-        if ($changes) {
-            $changes['id'] = $user->getID();
-            if (!$user->update($changes)) {
-                throw new \RuntimeException('Unable to synchronize the GLPI user.');
-            }
-        }
-
-        $email = self::mapped($provider, $claims, 'email');
-        if ($email !== '' && $provider->fields['map_email'] === 'email' && ($claims['email_verified'] ?? true) === false) {
-            $email = '';
-        }
-        if ($email !== '' && $email !== $user->getDefaultEmail()) {
-            global $DB;
-            $table = \UserEmail::getTable();
-            $DB->update($table, ['is_default' => 0], ['users_id' => $user->getID()]);
-            $existing = $DB->request(['FROM' => $table, 'WHERE' => ['users_id' => $user->getID(), 'email' => $email]])->current();
-            if ($existing) {
-                $DB->update($table, ['is_default' => 1], ['id' => $existing['id']]);
-            } else {
-                (new \UserEmail())->add(['users_id' => $user->getID(), 'email' => $email, 'is_default' => 1]);
-            }
-        }
-        $user->getFromDB($user->getID());
-    }
-
-    /**
-     * Value of a GLPI attribute according to the provider mapping, converted to the GLPI format.
-     * Empty string when the claim is missing or the value invalid (the attribute is then ignored).
-     */
-    private static function mapped(self $provider, array $claims, string $field): string
-    {
-        $claim = trim((string) ($provider->fields['map_' . $field] ?? ''));
-        $value = $claim !== '' ? ($claims[$claim] ?? null) : null;
-        if (is_array($value)) {
-            $value = reset($value);
-        }
-        $value = is_scalar($value) ? trim((string) $value) : '';
-        return $value === '' ? '' : self::convert($field, $value);
-    }
-
-    /** Converts a claim value to the format GLPI expects ('' when invalid). */
-    private static function convert(string $field, string $value): string
-    {
-        global $CFG_GLPI;
-
-        switch ($field) {
-            case 'language':
-                // "fr", "fr-FR", "fr_fr" -> GLPI language code ("fr_FR")
-                $wanted = strtolower(str_replace('-', '_', $value));
-                $codes  = array_keys($CFG_GLPI['languages'] ?? []);
-                foreach ($codes as $code) {
-                    if (strtolower($code) === $wanted) {
-                        return $code;
-                    }
-                }
-                foreach ($codes as $code) { // language only: "fr" -> "fr_FR" preferably
-                    if (strtolower($code) === $wanted . '_' . $wanted) {
-                        return $code;
-                    }
-                }
-                foreach ($codes as $code) {
-                    if (str_starts_with(strtolower($code), $wanted . '_')) {
-                        return $code;
-                    }
-                }
-                return '';
-
-            case 'timezone':
-                foreach (\DateTimeZone::listIdentifiers() as $tz) {
-                    if (strcasecmp($tz, $value) === 0) {
-                        return $tz;
-                    }
-                }
-                return '';
-
-            case 'begin_date':
-            case 'end_date':
-                if (ctype_digit($value)) { // Unix timestamp (seconds or milliseconds)
-                    $ts = (int) $value;
-                    $ts = $ts > 99999999999 ? intdiv($ts, 1000) : $ts;
-                } else {
-                    $ts = strtotime($value);
-                }
-                return $ts === false ? '' : date('Y-m-d H:i:s', $ts);
-        }
-        return $value;
-    }
-
-    /**
-     * A user without any assignment gets the GLPI default profile (without one, the login fails).
-     * Fallback assignment: not recursive, and flagged "dynamic / default profile" as GLPI does, so that it
-     * disappears as soon as an authorization rule grants a right.
-     */
-    public static function ensureProfile(\User $user): void
-    {
-        if (\countElementsInTable(\Profile_User::getTable(), ['users_id' => $user->getID()])) {
-            return;
-        }
-        $default = \getAllDataFromTable(\Profile::getTable(), ['is_default' => 1, 'LIMIT' => 1]);
-        if (!$default) {
-            throw new \RuntimeException('No default profile defined in GLPI.');
-        }
-        (new \Profile_User())->add([
-            'users_id'           => $user->getID(),
-            'profiles_id'        => (int) array_key_first($default),
-            'entities_id'        => (int) ($user->fields['entities_id'] ?? 0),
-            'is_recursive'       => 0,
-            'is_dynamic'         => 1,
-            'is_default_profile' => 1,
-        ]);
-    }
-
-    /**
-     * Finds the GLPI user by login (attribute mapped to `name`); when there is none, creates it from the
-     * mapped OIDC attributes (GLPI default profile).
-     */
-    public static function findOrCreateUser(self $provider, array $claims): \User
-    {
-        $name = self::mapped($provider, $claims, 'name');
-        if ($name === '') {
-            throw new \RuntimeException(
-                sprintf('Claim "%s" (username) missing from the identity.', $provider->fields['map_name'])
-            );
-        }
-
-        $user = new \User();
-        if ($user->getFromDBbyName($name)) {
-            if (!empty($user->fields['is_deleted'])) {
-                // An account in the trash is disabled on purpose: it is neither recreated nor reactivated.
-                throw new \RuntimeException(sprintf('The GLPI account "%s" is in the trash (purge it to allow a new creation).', $name));
-            }
-            if (!empty($provider->fields['sync_on_login'])) {
-                self::syncUser($provider, $user, $claims);
-            }
-            // Authorizations: GLPI assignment rules (see Rights). Evaluated at every login (a refusal always applies)
-            // and applied with the profile synchronization.
-            $result = Rights::evaluate($provider, $claims, $name, self::mapped($provider, $claims, 'email'), $user);
-            if (!empty($provider->fields['sync_profiles'])) {
-                Rights::apply($user, $result, !empty($provider->fields['sync_groups']));
-            }
-            return $user;
-        }
-
-        $input = [
-            'name'      => $name,
-            'authtype'  => \Auth::EXTERNAL,
-            'auths_id'  => 0,
-            'is_active' => 1,
-        ];
-        foreach (array_keys(self::MAPPING) as $field) {
-            if ($field === 'name' || $field === 'email') {
-                continue;
-            }
-            $value = self::mapped($provider, $claims, $field);
-            if ($value !== '') {
-                $input[$field] = $value;
-            }
-        }
-
-        $email = self::mapped($provider, $claims, 'email');
-        // An address the provider declares as unverified is not saved.
-        if ($email !== '' && $provider->fields['map_email'] === 'email' && ($claims['email_verified'] ?? true) === false) {
-            $email = '';
-        }
-        if ($email !== '') {
-            $input['_useremails'] = [-1 => $email];
-        }
-
-        // GLPI rules: evaluated before the creation, so that no account is created for a refused login.
-        $rules = Rights::evaluate($provider, $claims, $name, self::mapped($provider, $claims, 'email'));
-
-        $id = $user->add($input);
-        if (!$id) {
-            throw new \RuntimeException("Unable to create the GLPI user \"$name\".");
-        }
-        $user->getFromDB($id);
-
-        // No authenticated session at this point: assignments come from the rules, else the GLPI default profile.
-        Rights::apply($user, $rules, false);
-        return $user;
-    }
-
     public static function displayLoginButtons(): void
     {
-        global $CFG_GLPI;
+        $query    = $_GET;
+        $redirect = is_string($query['redirect'] ?? null) ? $query['redirect'] : '';
+        $autoAllowed = !isset($query['noAUTO']) && !isset($query['error']);
 
-        $buttons = '';
+        $providers = [];
         foreach (getAllDataFromTable(self::getTable(), ['is_active' => 1, 'ORDER' => 'name']) as $row) {
-            $url = $CFG_GLPI['root_doc'] . '/plugins/oidcsso/front/login.php?id=' . (int) $row['id'];
-            if (!empty($_GET['redirect'])) {
-                $url .= '&redirect=' . rawurlencode((string) $_GET['redirect']);
-            }
-            $buttons .= '<a class="btn btn-primary w-100 mb-2" href="' . htmlspecialchars($url) . '">'
-                . '<i class="ti ti-shield-lock me-1"></i>'
-                . sprintf(__s('Sign in with %s', 'oidcsso'), htmlspecialchars($row['name']))
-                . '</a>';
-        }
-        if ($buttons === '') {
-            return; // no active provider: no block
+            $providers[] = [
+                'name' => (string) $row['name'],
+                'url'  => Pages::url('login/' . (int) $row['id'], $redirect !== '' ? ['redirect' => $redirect] : []),
+                'auto' => $autoAllowed && (int) $row['is_auto_redirect'] === 1,
+            ];
         }
 
-        // GLPI puts this content in a "col-auto" column next to the form. The rule below makes it take the whole row,
-        // so that the block always sits under the login / password form.
-        // Same structure and column width (col-md-5, about 21.4rem) as that form.
-        // Like col-md-5: full width on small screens, 21.4rem from 768 px.
-        echo '<style>.col-auto:has(> .oidcsso-login-providers){flex:0 0 100%;width:100%}'
-            . '.oidcsso-login-providers{width:100%}'
-            . '@media(min-width:768px){.oidcsso-login-providers{width:21.4rem}}</style>'
-            . '<div class="oidcsso-login-providers mx-auto mt-4">'
-            . '<div class="card-header mb-4"><h2 class="mx-auto">'
-            . __s('Sign in with an external provider', 'oidcsso') . '</h2></div>'
-            . $buttons
-            . '</div>';
+        TemplateRenderer::getInstance()->display('@oidcsso/login_buttons.html.twig', ['providers' => $providers]);
     }
 
     /** Decrypted secret, for the OIDC flow. */
@@ -630,7 +427,6 @@ class Provider extends ProviderBase
             'client_secret'              => __('Client secret', 'oidcsso'),
             'scope'                      => __('Scopes', 'oidcsso'),
             'rule_claims'                => __('Claims usable in rules', 'oidcsso'),
-            'verify_signature'           => __('Validate Signatures', 'oidcsso'),
             'logout_enabled'             => __('Sign out from the provider on logout', 'oidcsso'),
             'sync_on_login'              => __('Synchronize the user on each login', 'oidcsso'),
             'sync_profiles'              => __('Apply the authorization rules on each login', 'oidcsso'),
@@ -708,7 +504,7 @@ class Provider extends ProviderBase
             unset($input['rule_claims_submitted']);
         }
         if (isset($input['rule_claims'])) {
-            $claims = Rights::parseClaims(implode(',', array_filter((array) $input['rule_claims'], 'is_scalar')));
+            $claims = OidcRuleCriteria::parseClaims(implode(',', array_filter((array) $input['rule_claims'], 'is_scalar')));
             foreach ($claims as $claim) {
                 if (!preg_match('/^[A-Za-z0-9_.:\/-]+$/', $claim)) {
                     $errors[] = sprintf(__('Invalid claim name: %s', 'oidcsso'), $claim);

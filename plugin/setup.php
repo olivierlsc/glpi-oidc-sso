@@ -15,7 +15,7 @@ use Glpi\Plugin\Hooks;
 // Replaced by `make package` from the git tags: keep the "dev" value here.
 define('PLUGIN_OIDCSSO_VERSION', 'dev');
 define('PLUGIN_OIDCSSO_MIN_GLPI', '11.0.0');
-define('PLUGIN_OIDCSSO_MAX_GLPI', '11.9.99');
+define('PLUGIN_OIDCSSO_MAX_GLPI', '12.0.99');
 define('PLUGIN_OIDCSSO_MIN_PHP', '8.2');
 
 /**
@@ -23,8 +23,8 @@ define('PLUGIN_OIDCSSO_MIN_PHP', '8.2');
  */
 function plugin_oidcsso_boot(): void
 {
-    // Reserved for the paths served without a session (SessionManager::registerPluginStatelessPath()).
-    // None yet: the current callback script opens the GLPI session, so it cannot be stateless.
+    // Redirect URI and back-channel logout endpoint: served without a session (ADR 010).
+    \GlpiPlugin\Oidcsso\Bootstrap::onBoot();
 }
 
 /**
@@ -44,29 +44,22 @@ function plugin_init_oidcsso(): void
     // Re-encrypted by GLPI when its encryption key changes.
     $PLUGIN_HOOKS[Hooks::SECURED_FIELDS]['oidcsso'] = ['glpi_plugin_oidcsso_providers.client_secret'];
 
-    // Pages reachable without a session (start of the flow and redirect URI of the provider).
-    \Glpi\Http\Firewall::addPluginStrategyForLegacyScripts(
-        'oidcsso',
-        '#^/front/(login|callback)\.php$#',
-        \Glpi\Http\Firewall::STRATEGY_NO_CHECK
-    );
-
-    // Single logout: on GLPI logout, redirect to the provider (GLPI has no logout hook).
-    if (str_ends_with((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/front/logout.php')) {
-        \GlpiPlugin\Oidcsso\Provider::logoutRedirect();
-    }
-
-    // OIDC claims usable as criteria of the GLPI authorization rules (see Rights and hook.php).
+    // OIDC claims usable as criteria of the GLPI authorization rules (see hook.php).
     $PLUGIN_HOOKS[Hooks::USE_RULES]['oidcsso'] = [\RuleRight::class];
 
-    // "Sign in with ..." buttons on the login page.
-    $PLUGIN_HOOKS[Hooks::DISPLAY_LOGIN]['oidcsso'] = [\GlpiPlugin\Oidcsso\Provider::class, 'displayLoginButtons'];
+    // "Sign in with ..." links inside the core login form, and the automatic redirection (ADR 008).
+    $PLUGIN_HOOKS[Hooks::DISPLAY_LOGIN]['oidcsso']                 = [\GlpiPlugin\Oidcsso\Provider::class, 'displayLoginButtons'];
+    $PLUGIN_HOOKS[Hooks::ADD_CSS_ANONYMOUS_PAGE]['oidcsso']        = ['css/oidcsso.css'];
+    $PLUGIN_HOOKS[Hooks::ADD_JAVASCRIPT_ANONYMOUS_PAGE]['oidcsso'] = ['js/auto-redirect.js'];
 
     // Administrators ("config" right) manage the identity providers from the Setup menu.
     if (Session::getLoginUserID() && Session::haveRight('config', READ)) {
         $PLUGIN_HOOKS[Hooks::MENU_TOADD]['oidcsso']  = ['config' => \GlpiPlugin\Oidcsso\Provider::class];
         $PLUGIN_HOOKS[Hooks::CONFIG_PAGE]['oidcsso'] = 'front/provider.php';
     }
+
+    // Revocation of the OIDC session, RP-initiated logout, re-authentication strategy.
+    \GlpiPlugin\Oidcsso\Bootstrap::onInit();
 }
 
 /**

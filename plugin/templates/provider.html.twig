@@ -39,7 +39,7 @@
     } %}
     {% set values = {} %}
     {% for key in [
-        'is_active', 'verify_signature', 'clock_skew', 'signing_algs', 'sync_profiles', 'sync_groups',
+        'is_active', 'clock_skew', 'signing_algs', 'sync_profiles', 'sync_groups',
         'provision_users', 'sync_on_login', 'link_by_email', 'link_by_username', 'link_privileged',
         'legacy_username_link', 'mfa_policy', 'is_auto_redirect', 'reauth_enabled', 'logout_enabled',
         'backchannel_logout_enabled',
@@ -150,13 +150,6 @@
         step: 1,
         additional_attributes: {'aria-describedby': 'oidcsso_clock_skew_help'},
         add_field_html: ui.hint('clock_skew', __('Tolerated time difference between GLPI and the provider, from 0 to 300 seconds.', 'oidcsso')),
-    })) }}
-
-    {# Read by the current sign-in code: removed with it. #}
-    {{ fields.sliderField('verify_signature', values.verify_signature, __('Validate Signatures', 'oidcsso'), vfull|merge({
-        id: 'oidcsso_verify_signature',
-        additional_attributes: {'aria-describedby': 'oidcsso_verify_signature_help'},
-        add_field_html: ui.hint('verify_signature', __('Checks the signature of the ID token against the provider keys (JWKS). Disabled by default: the token is then trusted as received from the token endpoint over TLS, and only its claims (issuer, audience, expiry, nonce) are checked.', 'oidcsso')),
     })) }}
 
     {# ── 3. Attribute mapping ──────────────────────────────────────── #}

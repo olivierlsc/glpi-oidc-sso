@@ -80,12 +80,14 @@ final class Glpi12Compat extends AbstractGlpiCompat
 
     public function registerReAuthStrategy(ReAuthService $service): void
     {
-        throw new \LogicException('not implemented: the OpenID Connect re-authentication strategy comes with lot 6.');
+        ReAuthManager::getInstance()->registerStrategy(new OidcReAuthStrategy($service));
     }
 
     public function isOidcReAuthSelected(): bool
     {
-        throw new \LogicException('not implemented: the OpenID Connect re-authentication strategy comes with lot 6.');
+        // Needs a user in session: the core picks the strategy of $_SESSION['glpiID'].
+        return isset($_SESSION['glpiID'])
+            && ReAuthManager::getInstance()->isSelectedStrategy(OidcReAuthStrategy::class);
     }
 
     public function checkReAuthentication(string $itemtype): void

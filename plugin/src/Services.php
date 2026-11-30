@@ -138,7 +138,7 @@ final class Services
         return self::$clock ??= new SystemClock();
     }
 
-    private static function logger(): LoggerInterface
+    public static function logger(): LoggerInterface
     {
         return self::$logger ??= new FileLogger();
     }
@@ -148,7 +148,7 @@ final class Services
         return self::$sessions ??= new SessionRegistry(self::clock());
     }
 
-    private static function jwtVerifier(): JwtVerifier
+    public static function jwtVerifier(): JwtVerifier
     {
         // Its constructor does no I/O and never throws: the library is checked lazily on first use.
         return new FirebaseJwtVerifier(self::logger());

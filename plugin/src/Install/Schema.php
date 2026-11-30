@@ -43,8 +43,6 @@ final class Schema
      * Columns of the providers table, without "id". Used both to create the table and to add the
      * columns an older table lacks. The order matters: "sync_profiles" is filled from
      * "sync_on_login" when it is added.
-     *
-     * "verify_signature" is still read by the current sign-in code: it is dropped with that code.
      */
     private const PROVIDER_COLUMNS = [
         'name'                       => 'varchar(255) NOT NULL',
@@ -65,7 +63,6 @@ final class Schema
         'map_timezone'               => "varchar(64) NOT NULL DEFAULT ''",
         'map_begin_date'             => "varchar(64) NOT NULL DEFAULT ''",
         'map_end_date'               => "varchar(64) NOT NULL DEFAULT ''",
-        'verify_signature'           => 'tinyint NOT NULL DEFAULT 0',
         'logout_enabled'             => 'tinyint NOT NULL DEFAULT 0',
         'sync_on_login'              => 'tinyint NOT NULL DEFAULT 0',
         'sync_profiles'              => 'tinyint NOT NULL DEFAULT 0',
@@ -94,6 +91,15 @@ final class Schema
      */
     private const UPGRADE_DEFINITIONS = [
         'link_by_username' => 'tinyint NOT NULL DEFAULT 0',
+    ];
+
+    /**
+     * Columns of earlier versions that nothing reads any more, dropped by the upgrade (architecture
+     * §11). "verify_signature": the signature is always verified now (ADR 012).
+     */
+    private const OBSOLETE_PROVIDER_COLUMNS = [
+        'verify_signature', 'user_claim', 'map_roles', 'role_rules', 'map_groups', 'group_rules',
+        'map_entities', 'entity_rules', 'rights_mode', 'sync_entity',
     ];
 
     /** Installs the schema, or upgrades the one of an earlier version. */
@@ -178,6 +184,11 @@ final class Schema
                 $migration->migrationOneTable($table);
             }
         }
+
+        foreach (self::OBSOLETE_PROVIDER_COLUMNS as $name) {
+            $migration->dropField($table, $name);
+        }
+        $migration->migrationOneTable($table);
 
         // Providers that exist before the upgrade keep finding their users by username until each
         // of them is linked (ADR 004). The column is added with a default of 1, which sets the

@@ -26,7 +26,6 @@ abstract class ProviderTestCase extends TestCase
         $p->fields = $fields + [
             'issuer'           => self::ISSUER,
             'client_id'        => self::CLIENT_ID,
-            'verify_signature' => 0,
         ];
         return $p;
     }

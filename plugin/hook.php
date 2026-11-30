@@ -32,7 +32,7 @@ function plugin_oidcsso_uninstall(): bool
  */
 function plugin_oidcsso_getRuleCriteria(array $args): array
 {
-    return ($args['rule_itemtype'] ?? '') === RuleRight::class ? \GlpiPlugin\Oidcsso\Rights::criteria() : [];
+    return ($args['rule_itemtype'] ?? '') === RuleRight::class ? \GlpiPlugin\Oidcsso\Identity\OidcRuleCriteria::criteria() : [];
 }
 
 /**
@@ -41,6 +41,6 @@ function plugin_oidcsso_getRuleCriteria(array $args): array
 function plugin_oidcsso_ruleCollectionPrepareInputDataForProcess(array $args): array
 {
     return ($args['rule_itemtype'] ?? '') === RuleRight::class
-        ? \GlpiPlugin\Oidcsso\Rights::ruleInput((array) ($args['values']['params'] ?? []))
+        ? \GlpiPlugin\Oidcsso\Identity\OidcRuleCriteria::ruleInput((array) ($args['values']['params'] ?? []))
         : [];
 }

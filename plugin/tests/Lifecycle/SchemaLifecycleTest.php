@@ -27,6 +27,12 @@ use PHPUnit\Framework\TestCase;
  */
 final class SchemaLifecycleTest extends TestCase
 {
+    /** Columns of earlier versions dropped by the upgrade. */
+    private const OBSOLETE_COLUMNS = [
+        'verify_signature', 'user_claim', 'map_roles', 'role_rules', 'map_groups', 'group_rules',
+        'map_entities', 'entity_rules', 'rights_mode', 'sync_entity',
+    ];
+
     private const OLD_FIXTURES = ['e098a4b.sql', 'pre_mapping.sql'];
 
     /** @var list<int> */
@@ -234,13 +240,9 @@ final class SchemaLifecycleTest extends TestCase
 
         $this->install();
 
-        // Former columns stay until the code reading them is removed: every fresh column must match.
-        $this->assertSame($fresh[0], array_intersect_key($this->columns(), $fresh[0]));
+        // The obsolete columns are dropped (architecture §11): same schema as a fresh install.
+        $this->assertSame($fresh[0], $this->columns());
         $this->assertSame($fresh[1], $this->indexes());
-        $this->assertSame(
-            [],
-            array_filter(array_keys(array_diff_key($this->columns(), $fresh[0])), static fn (string $key): bool => !str_starts_with($key, Schema::PROVIDERS . '.')),
-        );
     }
 
     #[DataProvider('oldSchemas')]
@@ -260,6 +262,10 @@ final class SchemaLifecycleTest extends TestCase
                 unset($row['user_claim']);
             }
             foreach ($row as $column => $value) {
+                if (in_array($column, self::OBSOLETE_COLUMNS, true)) {
+                    $this->assertArrayNotHasKey($column, $after[$id], "$column is dropped");
+                    continue;
+                }
                 $this->assertSame($value, $after[$id][$column], "$column of provider $id");
             }
             $this->assertEquals(1, $after[$id]['legacy_username_link']);
