@@ -5,8 +5,8 @@ decisions; no user choice involved.
 
 ## Context
 
-The lot 1 contracts (`plugin/src/Oidc/`, `plugin/src/Identity/`) raised questions from
-oidc-protocol-dev and glpi-identity-dev. Facts read in the GLPI sources (11.0.13 and 12.0.2):
+The lot 1 contracts (`plugin/src/Oidc/`, `plugin/src/Identity/`) raised questions in the
+protocol and identity layers. Facts read in the GLPI sources (11.0.13 and 12.0.2):
 
 - `Session::init()` can fail after our own pre-checks in four ways: user not reloadable, user
   deleted, inactive or out of validity (race), no interface after the profile change, and on 12

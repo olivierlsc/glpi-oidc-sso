@@ -33,7 +33,7 @@ questions in its reports. Read in the code and in the sources:
 
 ## Decisions
 
-Protocol (oidc-protocol-dev):
+Protocol layer:
 
 1. New reason `TokenEndpointException::NO_ACCESS_TOKEN` (`no_access_token`).
 2. `buildEndSessionUrl()` may throw `ConfigurationException|TransportException`: contract updated;
@@ -52,7 +52,7 @@ Protocol (oidc-protocol-dev):
 6. Reasons for header defects confirmed: `crit` and non-string `kid` -> `malformed`; ambiguous
    key -> `kid` (one JWKS refresh, then failure).
 
-Identity (glpi-identity-dev):
+Identity layer:
 
 7. `SessionRegistry::updateSessionId(string $sessionRef, ?string $sessionId): void` added to the
    contract (re-authentication may bring a new `sid`).
@@ -112,7 +112,7 @@ Core and UI:
      `false` give nothing);
   2. the e-mail attribute of the provider is mapped to the standard claim `email`.
 
-  Condition 2 is the interpretation retained during the implementation (glpi-identity-dev):
+  Condition 2 is the interpretation retained during the implementation of the identity layer:
   `email_verified` qualifies only the standard `email` claim (OIDC Core §5.1), so an address read
   from another claim has no verification flag and is never treated as verified. Otherwise the
   rules get an empty e-mail. An administrator who wants an unverified or non-standard address in
@@ -129,5 +129,5 @@ Core and UI:
 
 ## Consequences
 
-Code changes per owner are in plan.md, "Lot 5b". U1 and U2 need no further code change; tests and
+Code changes per area are in plan.md, "Lot 5b". U1 and U2 need no further code change; tests and
 documentation are listed in plan.md.

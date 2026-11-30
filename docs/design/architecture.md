@@ -22,26 +22,26 @@ setup.php hooks ──> Bootstrap (core) ──> Identity\LogoutService, Compat
   never by `version_compare` outside `Compat`.
 - Controllers are thin: read the request, call one service, map exceptions to responses.
 
-## 2. Target tree and owners
+## 2. Target tree and areas
 
 ```
 plugin/
-  setup.php, hook.php                    glpi-plugin-core
-  composer.json                          glpi-plugin-core (dev tools only, no runtime "require" besides php)
-  front/provider.php, provider.form.php  glpi-plugin-core (no include, no exit)
-  public/css/oidcsso.css                 glpi-ui-dev
-  public/js/auto-redirect.js             glpi-ui-dev
-  src/Provider.php                       glpi-plugin-core (CommonDBTM; class name kept, see §9)
-  src/Bootstrap.php                      glpi-plugin-core (wiring called from setup.php)
-  src/Install/Schema.php                 glpi-plugin-core (install, upgrade, uninstall)
-  src/Compat/                            glpi-plugin-core
-  src/Controller/                        glpi-plugin-core
-  src/Storage/                           glpi-plugin-core (implementations of Oidc ports)
-  src/Oidc/                              oidc-protocol-dev
-  src/Identity/                          glpi-identity-dev
-  templates/                             glpi-ui-dev
-  locales/                               glpi-ui-dev
-  tests/, phpunit.xml.dist               oidc-test-engineer
+  setup.php, hook.php                    core
+  composer.json                          core (dev tools only, no runtime "require" besides php)
+  front/provider.php, provider.form.php  core (no include, no exit)
+  public/css/oidcsso.css                 UI
+  public/js/auto-redirect.js             UI
+  src/Provider.php                       core (CommonDBTM; class name kept, see §9)
+  src/Bootstrap.php                      core (wiring called from setup.php)
+  src/Install/Schema.php                 core (install, upgrade, uninstall)
+  src/Compat/                            core
+  src/Controller/                        core
+  src/Storage/                           core (implementations of Oidc ports)
+  src/Oidc/                              protocol
+  src/Identity/                          identity
+  templates/                             UI
+  locales/                               UI
+  tests/, phpunit.xml.dist               tests
 ```
 
 Removed at the end of the migration: `front/login.php`, `front/callback.php`, `src/Oidc.php`,
@@ -81,7 +81,7 @@ POST /plugins/oidcsso/backchannel-logout/{id}      BackchannelLogoutController (
 any request -> plugin_init -> LogoutService::enforceRevocation()
 ```
 
-## 4. Contracts: `GlpiPlugin\Oidcsso\Oidc` (owner: oidc-protocol-dev)
+## 4. Contracts: `GlpiPlugin\Oidcsso\Oidc` (area: protocol)
 
 All classes `final`, value objects `readonly`, PHP 8.2 syntax (no typed class constants, no
 `#[\Override]`). Secrets are passed with `#[\SensitiveParameter]`. Exceptions to `final`: the
@@ -416,7 +416,7 @@ That exception never reaches a controller:
 
 `Oidc\Internal\ArrayReader` is internal to the plugin; `Identity` may use it.
 
-## 5. Contracts: `GlpiPlugin\Oidcsso\Identity` (owner: glpi-identity-dev)
+## 5. Contracts: `GlpiPlugin\Oidcsso\Identity` (area: identity)
 
 Identity uses the GLPI globals (`$DB` through `$DB->request()` and `CommonDBTM`, `$CFG_GLPI`)
 like core code; collaborators are injected (§5.3). Clarifications of ADR 014 apply.
@@ -491,7 +491,7 @@ final readonly class PendingLogin
 }
 ```
 
-### 5.2 Ports (implemented by glpi-plugin-core)
+### 5.2 Ports (implemented by the core layer)
 
 ```php
 namespace GlpiPlugin\Oidcsso\Identity\Port;
@@ -653,7 +653,7 @@ re-read, then the session is opened as above.
 Privileged account (ADR 004): any assigned profile with UPDATE on `config`, `profile`, `user`
 or `rule_ldap`.
 
-## 6. Contracts: `GlpiPlugin\Oidcsso\Compat` (owner: glpi-plugin-core)
+## 6. Contracts: `GlpiPlugin\Oidcsso\Compat` (area: core)
 
 ```php
 namespace GlpiPlugin\Oidcsso\Compat;
@@ -731,7 +731,7 @@ core CAS strategy), `getVerifyUrl()` = `root_doc/plugins/oidcsso/reauth/start`, 
 `isAvailable()` delegates to `ReAuthService`, priority 60, prompt template
 `@oidcsso/reauth_prompt.html.twig`.
 
-## 7. Storage implementations (owner: glpi-plugin-core)
+## 7. Storage implementations (area: core)
 
 | Class | Implements | Backend |
 |---|---|---|
@@ -878,7 +878,7 @@ path is `/front/logout.php`, `Compat::registerReAuthStrategy()`. `onInit()` catc
 7. Issuers saved by the former code had their trailing `/` removed. The discovery test reports
    an issuer mismatch so the administrator can restore the exact value.
 
-## 12. Template contracts (owner: glpi-ui-dev; variables passed by core controllers)
+## 12. Template contracts (area: UI; variables passed by core controllers)
 
 All values are auto-escaped; none is HTML. `csrf_token` is `Compat::csrfToken()` and is
 rendered as `_glpi_csrf_token` only when non-empty.
@@ -910,7 +910,7 @@ Static files: `public/js/auto-redirect.js` (follows the link marked `data-oidcss
 | `Auth::setAuthType()` exists only in 12; `Auth` properties are typed in 12 (`int $extauth`, `bool $user_present`) | 12.0.2 `src/Auth.php:1914`, `55-100` |
 | `Auth::login()` triggers the core MFA redirect (`/MFA/Prompt`, `/MFA/Setup`); calling `Session::init()` directly skips it | 11.0.13 `src/Auth.php:1165-1170`; 12.0.2 `src/Auth.php:1166-1171` |
 | `TOTPManager` public API identical in 11.0.13 and 12.0.2; `checkMFARateLimit()` absent in 11.0.0 and 11.0.5, present in 11.0.9 | `src/Glpi/Security/TOTPManager.php` |
-| Remember-me: `Auth::setRememberMeCookie()` public in 11, private in 12; `Auth::getRememberMeCookieName()` absent up to 11.0.12 included (cookie `session_name() . '_rememberme'`), present in 11.0.13 and 12.0.2; Compat 11 clears the cookie with `Auth::setRememberMeCookie('')`, Compat 12 by name | 11.0.13 `src/Auth.php:1840,1854`; 12.0.2 `src/Auth.php:1855,1871`; 11.0.0 `src/Auth.php:1745`; 11.0.12: reported by glpi-plugin-core from the test container, not read by the architect |
+| Remember-me: `Auth::setRememberMeCookie()` public in 11, private in 12; `Auth::getRememberMeCookieName()` absent up to 11.0.12 included (cookie `session_name() . '_rememberme'`), present in 11.0.13 and 12.0.2; Compat 11 clears the cookie with `Auth::setRememberMeCookie('')`, Compat 12 by name | 11.0.13 `src/Auth.php:1840,1854`; 12.0.2 `src/Auth.php:1855,1871`; 11.0.0 `src/Auth.php:1745`; 11.0.12: reported by core from the test container, not read by the architect |
 | `Session::cleanOnLogout()` removes the remember-me cookie (and token, and the tracked session in 12) | 11.0.13 `src/Session.php:2384`; 12.0.2 `src/Session.php:2415` |
 | 12: `SessionTracker::revokeSession()` deletes the record and the PHP session (files or redis); `checkValidSessionId()` rejects sessions without record | 12.0.2 `src/Glpi/Security/SessionTracker.php:243`, `src/Session.php:1157` |
 | Re-authentication (12): plugins call `ReAuthManager::registerStrategy()`; highest priority wins; TOTP 100, password/LDAP/mail/CAS 50, fallback 0 (simple confirmation); CAS strategy is out of band with `verify()` returning false | 12.0.2 `src/Glpi/Security/ReAuth/*` |
