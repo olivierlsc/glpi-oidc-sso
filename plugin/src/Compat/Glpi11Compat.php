@@ -63,6 +63,11 @@ final class Glpi11Compat extends AbstractGlpiCompat
         return false;
     }
 
+    public function checkReAuthentication(string $itemtype): void
+    {
+        // No re-authentication on GLPI 11.
+    }
+
     public function completeReAuth(): Response
     {
         throw new \LogicException('GLPI 11 has no re-authentication.');

@@ -314,7 +314,8 @@ final class OidcClient
     /** Creates state (32 bytes), nonce (32 bytes), verifier (64 bytes, base64url), saves the flow
      *  under sha256(state), returns the authorization URL (response_type=code, response_mode
      *  absent i.e. query, S256). Refuses an OP that advertises code_challenge_methods without S256.
-     *  @throws ConfigurationException|TransportException */
+     *  @throws ConfigurationException|TransportException
+     *  @throws \InvalidArgumentException programming error: prompt not in OIDC values, maxAge < 0 */
     public function startAuthorization(ProviderConfig $provider, AuthorizationOptions $options): string;
 
     /** Order: state -> flow taken; provider resolved; RFC 9207 iss; OP error; code; token
@@ -327,7 +328,8 @@ final class OidcClient
     public function completeAuthorization(array $query, ProviderResolver $providers): AuthenticationResult;
 
     /** null when the OP has no end_session_endpoint. Parameters: id_token_hint, client_id,
-     *  post_logout_redirect_uri (RP-Initiated Logout 1.0 §2). */
+     *  post_logout_redirect_uri (RP-Initiated Logout 1.0 §2).
+     *  @throws ConfigurationException|TransportException discovery failure (ADR 015) */
     public function buildEndSessionUrl(ProviderConfig $provider, #[\SensitiveParameter] string $idTokenHint): ?string;
 
     /** Back-Channel Logout 1.0 §2.6; jti recorded through ReplayStore.
@@ -379,12 +381,13 @@ subclass matches the pattern. HTTP status on the plugin error page:
 | `TokenEndpointException` | `token_http_<status>` | status other than 200 (`token_http_invalid` outside 100..599); the OAuth `error` of the body may be logged after the same sanitising |
 | | `token_invalid_json` | body not a JSON object |
 | | `token_type_invalid` | `token_type` absent or not `Bearer` (case-insensitive, RFC 6749 §5.1) |
+| | `no_access_token` | `access_token` absent or not a non-empty string (RFC 6749 §5.1; ADR 015) |
 | | `no_id_token` | `id_token` absent or not a string |
-| `InvalidTokenException` | `malformed` | not three base64url parts, or header / payload not a JSON object |
+| `InvalidTokenException` | `malformed` | not three base64url parts, header / payload not a JSON object, too long, `crit` present, `kid` not a non-empty string |
 | | `alg` | header `alg` absent, `none`, `HS*`, not allowed or not supported |
-| | `kid` | (`UnknownKeyIdException`) no usable key, after one JWKS refresh |
+| | `kid` | (`UnknownKeyIdException`) no usable key, or several, after one JWKS refresh |
 | | `signature` | signature invalid |
-| | `typ` | `typ` present and not the expected value |
+| | `typ` | `typ` present and not accepted: ID token `JWT`; logout token `logout+jwt` or `JWT` (ADR 015) |
 | | `exp`, `nbf`, `iat` | missing (`exp`, `iat`) or out of the time window with skew; `iat` before flow start |
 | | `iss`, `aud`, `azp`, `nonce` | claim checks of ADR 012 |
 | | `sub` | absent, not a non-empty string, longer than 255 |
@@ -528,6 +531,8 @@ final class AccountResolver
 {
     public function __construct(ClockInterface $clock, ?LoggerInterface $logger = null) {}
     /** Link lookup, optional first link, provisioning, attribute sync, authorization rules.
+     *  Rules get the e-mail only from the standard "email" claim with email_verified === true
+     *  (ADR 015, U1); the stored contact e-mail is refused only when email_verified === false.
      *  Concurrent first logins: the unique index on identities decides; the loser re-reads.
      *  @throws Exception\AccountRefusedException */
     public function resolve(VerifiedIdentity $identity, ProviderPolicy $policy): ResolvedAccount;
@@ -538,8 +543,11 @@ final class SessionRegistry                  // table glpi_plugin_oidcsso_sessio
     public function __construct(ClockInterface $clock) {}
     public function register(int $usersId, VerifiedIdentity $identity, ?string $coreSessionUid): string; // returns session_ref
     public function close(string $sessionRef): void;
-    /** @return list<array{session_ref:string, core_session_uid:?string}> */
+    /** New sid after a re-authentication; no-op when $sessionId is null (ADR 015). */
+    public function updateSessionId(string $sessionRef, ?string $sessionId): void;
+    /** @return list<array{session_ref_hash:string, core_session_uid:?string}> */
     public function revokeMatching(LogoutNotice $notice): array;
+    /** true when unknown, closed, revoked or malformed (closed by default). */
     public function isRevoked(string $sessionRef): bool;
     public function purge(): void;            // closed or revoked > 1 day, created > 30 days
 }
@@ -548,7 +556,8 @@ final class LoginService
 {
     public function __construct(
         AccountResolver $accounts, SessionRegistry $sessions, Port\SecondFactor $secondFactor,
-        GlpiCompat $compat, ClockInterface $clock, ?LoggerInterface $logger = null,
+        Port\PolicyResolver $policies, GlpiCompat $compat, ClockInterface $clock,
+        ?LoggerInterface $logger = null,
     ) {}
     /** Resolves the account, applies the MFA policy, opens the session (Compat::initSession)
      *  or stores a PendingLogin for MfaController.
@@ -583,7 +592,8 @@ final class ReAuthService                    // used only through Compat on GLPI
         ClockInterface $clock, ?LoggerInterface $logger = null,
     ) {}
     public function isAvailable(int $usersId): bool;
-    /** @throws \GlpiPlugin\Oidcsso\Oidc\Exception\OidcException */
+    /** @throws \GlpiPlugin\Oidcsso\Oidc\Exception\OidcException
+     *  @throws \LogicException when isAvailable() is false (controller checks it first) */
     public function start(int $usersId): string;      // authorization URL
     public function complete(AuthenticationResult $result): bool;
 }
@@ -628,7 +638,9 @@ Otherwise:
 
 Session content written after `Session::init()` (which wipes the session):
 `$_SESSION['plugin_oidcsso'] = ['provider_id', 'session_ref', 'issuer', 'sub', 'sid',
-'id_token', 'auth_time', 'logged_in_at']`. Pending login before init:
+'id_token', 'auth_time', 'logged_in_at']`. `Session::startImpersonating()` and
+`stopImpersonating()` call `Session::init()` and drop it: accepted limitation in version 1
+(ADR 015, U2; no RP logout, back-channel logout or OIDC re-authentication for that browser). Pending login before init:
 `$_SESSION['plugin_oidcsso_pending'] = PendingLogin::toArray()`. Flows:
 `$_SESSION['plugin_oidcsso_flows']` (at most 5).
 
@@ -669,6 +681,9 @@ interface GlpiCompat
     /** ReAuthManager::authenticate() then core "pages/redirect_post.html.twig" replay. */
     public function completeReAuth(): \Symfony\Component\HttpFoundation\Response;
     public function reAuthFailedUrl(): string;                // root_doc . '/ReAuth/Prompt?failed=1'
+    /** 12: $itemtype::checkReAuthenticationOrRedirect() (throws RedirectException); 11: no-op.
+     *  Called by the provider scripts and the discovery test before any right check (ADR 015). */
+    public function checkReAuthentication(string $itemtype): void;
 }
 
 final class CompatFactory { public static function get(): GlpiCompat; }  // Glpi11Compat | Glpi12Compat
@@ -747,7 +762,8 @@ every step idempotent (field and table existence checks), because the source ver
 | `signing_algs` | varchar(255) default `'RS256'` | space separated |
 | `clock_skew` | smallint default 60 | 0..300 |
 | `provision_users` | tinyint default 1 (ADR 005) | migrated rows: 1 |
-| `link_by_email`, `link_by_username`, `link_privileged` | tinyint default 0 | |
+| `link_by_email`, `link_privileged` | tinyint default 0 | |
+| `link_by_username` | tinyint default 1 (ADR 004 addendum, 2026-11-30) | migrated rows: 0 (column added with default 0, then default set to 1) |
 | `legacy_username_link` | tinyint default 0 | migrated rows: 1 |
 | `mfa_policy` | varchar(32) default `'glpi_totp'` | |
 | `is_auto_redirect` | tinyint default 0 | at most one active row with 1 (checked in `prepareInputFor*`) |
@@ -850,7 +866,7 @@ path is `/front/logout.php`, `Compat::registerReAuthStrategy()`. `onInit()` catc
 1. Keep class `GlpiPlugin\Oidcsso\Provider` and table `glpi_plugin_oidcsso_providers`: rule
    criteria, logs and display preferences reference them.
 2. Add the new columns; for rows existing before the upgrade set `legacy_username_link = 1`,
-   `provision_users = 1` (current behaviour), keep `logout_enabled`.
+   `provision_users = 1` (current behaviour), `link_by_username = 0`, keep `logout_enabled`.
 3. Drop `verify_signature` and the unused legacy columns once the new protocol code is active
    (same lot, see plan).
 4. Create `identities`, `sessions`, `logout_tokens`.
@@ -875,7 +891,8 @@ rendered as `_glpi_csrf_token` only when non-empty.
 | `@oidcsso/mfa_prompt.html.twig` | `provider_name`, `verify_url`, `cancel_url`, `csrf_token`, `failed` (bool), `rate_limited` (bool) |
 | `@oidcsso/signed_out.html.twig` | `login_url` |
 | `@oidcsso/reauth_prompt.html.twig` (included by core `pages/reauth/prompt.html.twig`) | core context only; explanatory text, the core renders the button |
-| `@oidcsso/provider.html.twig` | current variables plus `redirect_uri`, `post_logout_redirect_uri`, `backchannel_logout_uri`, `supported_algorithms`, `unlinked_users_count`, `discovery_test_url`, `csrf_token` |
+| `@oidcsso/provider.html.twig` | current variables plus `redirect_uri`, `post_logout_redirect_uri`, `backchannel_logout_uri`, `supported_algorithms`, `selected_algorithms`, `unlinked_users_count`, `discovery_test_url`, `csrf_token` |
+| `@oidcsso/discovery_result.html.twig` (fragment returned by `ProviderTestController`, HTTP 200 for success and protocol failure) | `success` (bool), `reason` (?string, `OidcException::reason()`), `metadata` (?`Oidc\ProviderMetadata`), `usable_algorithms` (list of strings: configured ∩ `supportedAlgorithms()`) |
 
 Static files: `public/js/auto-redirect.js` (follows the link marked `data-oidcsso-auto`),
 `public/css/oidcsso.css` (replaces the inline `<style>` of the current hook).

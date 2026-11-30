@@ -8,23 +8,110 @@ msgstr ""
 "Language: it_IT\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "%1$s created by OpenID Connect provider %2$s"
+msgstr "%1$s creato dal provider OpenID Connect %2$s"
+
+msgid "%1$s linked to an identity of OpenID Connect provider %2$s (method: %3$s)"
+msgstr "%1$s collegato a un'identità del provider OpenID Connect %2$s (metodo: %3$s)"
+
+msgid "%1$s logged in with OpenID Connect provider %2$s from IP %3$s"
+msgstr "%1$s ha effettuato l'accesso con il provider OpenID Connect %2$s dall'IP %3$s"
+
+msgid "%1$s logged in with OpenID Connect provider %2$s from IP %3$s (second factor delegated to the provider)"
+msgstr "%1$s ha effettuato l'accesso con il provider OpenID Connect %2$s dall'IP %3$s (secondo fattore delegato al provider)"
+
+msgid "%d user is not linked yet."
+msgid_plural "%d users are not linked yet."
+msgstr[0] "%d utente non è ancora collegato."
+msgstr[1] "%d utenti non sono ancora collegati."
+
 msgid "A provider with the same issuer and client ID already exists."
 msgstr "Esiste già un provider con lo stesso issuer e lo stesso ID client."
+
+msgid "Algorithms accepted for the signature of the tokens. Keep only those the provider uses (RS256 in most cases)."
+msgstr "Algoritmi accettati per la firma dei token. Mantenere solo quelli usati dal provider (RS256 nella maggior parte dei casi)."
+
+msgid "Allow linking privileged accounts"
+msgstr "Consenti il collegamento degli account privilegiati"
+
+msgid "Allowed signing algorithms"
+msgstr "Algoritmi di firma consentiti"
+
+msgid "Also allows these first links for accounts that can change the configuration, profiles, users or authorization rules. Disabled by default."
+msgstr "Consente questi primi collegamenti anche per gli account che possono modificare la configurazione, i profili, gli utenti o le regole di autorizzazione. Disattivato per impostazione predefinita."
 
 msgid "An inactive provider is not offered on the login page."
 msgstr "Un provider inattivo non viene proposto nella pagina di accesso."
 
+msgid "Another active provider already redirects automatically."
+msgstr "Un altro provider attivo esegue già il reindirizzamento automatico."
+
+msgid "Apply the authorization rules on each login"
+msgstr "Applica le regole di autorizzazione a ogni accesso"
+
+msgid "As the rules are applied at each login, the dynamic profiles of existing users are withdrawn unless another rule grants them."
+msgstr "Poiché le regole sono applicate a ogni accesso, i profili dinamici degli utenti esistenti vengono rimossi, salvo che un'altra regola li assegni."
+
+msgid "At least one signature algorithm is mandatory."
+msgstr "È obbligatorio almeno un algoritmo di firma."
+
+msgid "At the first login, links the identity to the only existing user that owns the same e-mail address, if the provider declares it verified. Disabled by default."
+msgstr "Al primo accesso, collega l'identità all'unico utente esistente con lo stesso indirizzo e-mail, se il provider lo dichiara verificato. Disattivato per impostazione predefinita."
+
+msgid "Enabled by default. At the first login, links the identity to the only existing user with the same username; the username is used only this once, then the link to the identity is permanent. Privileged accounts are never linked this way unless the option below is enabled. Turn it off if users can choose their own username at the provider: anyone could then take over the GLPI account of that name."
+msgstr "Attivato per impostazione predefinita. Al primo accesso, collega l'identità all'unico utente esistente con lo stesso nome utente; il nome utente è usato solo questa volta, poi il collegamento con l'identità è permanente. Gli account privilegiati non vengono mai collegati così, a meno che l'opzione seguente sia attivata. Disattivarlo se gli utenti possono scegliere il proprio nome utente presso il provider: chiunque potrebbe altrimenti appropriarsi dell'account GLPI con quel nome."
+
 msgid "Attribute mapping"
 msgstr "Mappatura degli attributi"
 
+msgid "Authentication code"
+msgstr "Codice di autenticazione"
+
+msgid "Authorization endpoint"
+msgstr "Endpoint di autorizzazione"
+
+msgid "Authorization management"
+msgstr "Gestione delle autorizzazioni"
+
+#, php-format
+msgid "Authorization rules using OpenID Connect criteria have been deactivated: %s"
+msgstr "Le regole di autorizzazione che usano criteri OpenID Connect sono state disattivate: %s"
+
+msgid "Automatic redirection"
+msgstr "Reindirizzamento automatico"
+
 msgid "Back to the login page"
 msgstr "Torna alla pagina di accesso"
+
+msgid "Back-Channel Logout"
+msgstr "Disconnessione back-channel"
+
+msgid "Back-channel logout URI to register on the provider"
+msgstr "URI di logout back-channel da registrare sul provider"
+
+msgid "Back-channel logout from OpenID Connect provider %1$s: %2$d session(s) revoked"
+msgstr "Logout back-channel dal provider OpenID Connect %1$s: %2$d sessione/i revocata/e"
+
+msgid "Backup code"
+msgstr "Codice di backup"
+
+msgid "Cancel sign-in"
+msgstr "Annulla l'accesso"
+
+msgid "Checks the signature of the ID token against the provider keys (JWKS). Disabled by default: the token is then trusted as received from the token endpoint over TLS, and only its claims (issuer, audience, expiry, nonce) are checked."
+msgstr "Verifica la firma dell'ID token con le chiavi del provider (JWKS). Disattivato per impostazione predefinita: il token è considerato affidabile così come ricevuto dall'endpoint token via TLS e vengono controllati solo i suoi claim (emittente, audience, scadenza, nonce)."
+
+msgid "Claims usable in rules"
+msgstr "Claim utilizzabili nelle regole"
 
 msgid "Client ID"
 msgstr "ID client"
 
 msgid "Client secret"
 msgstr "Segreto client"
+
+msgid "Clock skew (seconds)"
+msgstr "Scostamento dell'orologio (secondi)"
 
 msgid "Continue"
 msgstr "Continua"
@@ -35,11 +122,26 @@ msgstr "Copiato"
 msgid "Copy"
 msgstr "Copia"
 
+msgid "Create unknown users"
+msgstr "Crea gli utenti sconosciuti"
+
+msgid "Creates a GLPI user at the first login of an unknown identity. Otherwise the login is refused."
+msgstr "Crea un utente GLPI al primo accesso di un'identità sconosciuta. In caso contrario l'accesso viene rifiutato."
+
+msgid "Criteria available in the rules"
+msgstr "Criteri disponibili nelle regole"
+
 msgid "Email"
 msgstr "E-mail"
 
 msgid "Enter the issuer, not the discovery URL (without /.well-known/openid-configuration)."
 msgstr "Inserire l'issuer, non l'URL di discovery (senza /.well-known/openid-configuration)."
+
+msgid "First link by username"
+msgstr "Primo collegamento tramite nome utente"
+
+msgid "First link by verified e-mail"
+msgstr "Primo collegamento tramite e-mail verificata"
 
 msgid "First name"
 msgstr "Nome"
@@ -47,8 +149,14 @@ msgstr "Nome"
 msgid "Free text"
 msgstr "Testo libero"
 
+msgid "GLPI 12 only: asks the provider to authenticate the user again before sensitive actions. Otherwise GLPI only asks for a confirmation."
+msgstr "Solo GLPI 12: chiede al provider di autenticare di nuovo l'utente prima delle azioni sensibili. In caso contrario GLPI richiede solo una conferma."
+
 msgid "GLPI attribute"
 msgstr "Attributo GLPI"
+
+msgid "GLPI second factor when enabled on the account"
+msgstr "Secondo fattore GLPI se attivato sull'account"
 
 msgid "ISO 8601 date or Unix timestamp"
 msgstr "Data ISO 8601 o timestamp Unix"
@@ -63,8 +171,18 @@ msgstr "Provider di identità"
 msgid "Invalid claim name: %s"
 msgstr "Nome di claim non valido: %s"
 
+msgid "Invalid scope: %s"
+msgstr "Scope non valido: %s"
+
+#, php-format
+msgid "Invalid value for the field \"%s\"."
+msgstr "Valore non valido per il campo \"%s\"."
+
 msgid "Issuer"
 msgstr "Issuer"
+
+msgid "Issuer parameter in the response (RFC 9207)"
+msgstr "Parametro issuer nella risposta (RFC 9207)"
 
 msgid "Language"
 msgstr "Lingua"
@@ -75,6 +193,18 @@ msgstr "Cognome"
 msgid "Leave empty to keep the current secret."
 msgstr "Lasciare vuoto per mantenere il segreto attuale."
 
+msgid "Lets the provider end GLPI sessions by calling the back-channel logout URI. On GLPI 11 a session ends at the next request of the browser."
+msgstr "Consente al provider di terminare le sessioni GLPI richiamando l'URI di logout back-channel. Su GLPI 11 la sessione termina alla richiesta successiva del browser."
+
+msgid "Linked to an identity of OpenID Connect provider %1$s (method: %2$s)"
+msgstr "Collegato a un'identità del provider OpenID Connect %1$s (metodo: %2$s)"
+
+msgid "Logout"
+msgstr "Disconnessione"
+
+msgid "Logout endpoint"
+msgstr "Endpoint di logout"
+
 msgid "Match each GLPI user attribute with the OIDC claim that provides it (ID token, completed by UserInfo). Only the username is mandatory."
 msgstr "Associa ogni attributo dell'utente GLPI al claim OIDC che lo fornisce (ID token, completato da UserInfo). Solo il nome utente è obbligatorio."
 
@@ -84,16 +214,52 @@ msgstr "Cellulare"
 msgid "Nickname"
 msgstr "Soprannome"
 
+msgid "No action"
+msgstr "Nessuna azione"
+
+msgid "No active rule with an action uses an OpenID Connect criterion: the claims grant nothing."
+msgstr "Nessuna regola attiva con un'azione usa un criterio OpenID Connect: i claim non assegnano nulla."
+
+msgid "None of the allowed signing algorithms can be verified by this server."
+msgstr "Il server non è in grado di verificare nessuno degli algoritmi di firma consentiti."
+
+msgid "Not announced"
+msgstr "Non dichiarato"
+
+msgid "Not supported by this server"
+msgstr "Non supportato da questo server"
+
 msgid "Not synchronized"
 msgstr "Non sincronizzato"
 
 msgid "OIDC claim"
 msgstr "Claim OIDC"
 
+msgid "OIDC claim: %s"
+msgstr "Claim OIDC: %s"
+
 msgid "OIDC identity provider"
 msgid_plural "OIDC identity providers"
 msgstr[0] "Provider di identità OIDC"
 msgstr[1] "Provider di identità OIDC"
+
+msgid "OIDC provider"
+msgstr "Provider OIDC"
+
+msgid "On GLPI logout, also ends the session on the provider (RP-Initiated Logout). Requires the provider to expose an end_session_endpoint and the post-logout redirect URI below to be registered there. Disabled by default."
+msgstr "Alla disconnessione da GLPI termina anche la sessione sul provider (RP-Initiated Logout). Il provider deve esporre un end_session_endpoint e l'URI di reindirizzamento dopo il logout qui sotto deve esservi registrato. Disattivato per impostazione predefinita."
+
+msgid "Only needed when Back-Channel Logout is enabled."
+msgstr "Necessario solo se il logout back-channel è attivato."
+
+msgid "OpenID Connect login refused (provider %1$s, reason %2$s) from IP %3$s"
+msgstr "Accesso OpenID Connect rifiutato (provider %1$s, motivo %2$s) dall'IP %3$s"
+
+msgid "OpenID Connect login refused for %1$s (provider %2$s, reason %3$s) from IP %4$s"
+msgstr "Accesso OpenID Connect rifiutato per %1$s (provider %2$s, motivo %3$s) dall'IP %4$s"
+
+msgid "OpenID Connect re-authentication refused for %1$s from IP %2$s"
+msgstr "Riautenticazione OpenID Connect rifiutata per %1$s dall'IP %2$s"
 
 msgid "Phone"
 msgstr "Telefono"
@@ -101,8 +267,26 @@ msgstr "Telefono"
 msgid "Phone 2"
 msgstr "Telefono 2"
 
+msgid "Post-logout redirect URI to register on the provider"
+msgstr "URI di reindirizzamento dopo il logout da registrare sul provider"
+
+msgid "Profiles, entities, groups, default values and login refusal are granted by the GLPI authorization rules, from the claims declared below."
+msgstr "Profili, entità, gruppi, valori predefiniti e rifiuto dell'accesso sono assegnati dalle regole di autorizzazione di GLPI, a partire dai claim dichiarati sotto."
+
+msgid "Re-applies the GLPI authorization rules at every login: profiles, entities, groups and default values. Otherwise they are only applied at creation. A login refusal rule always applies. Disabled by default."
+msgstr "Riapplica le regole di autorizzazione di GLPI a ogni accesso: profili, entità, gruppi e valori predefiniti. Altrimenti sono applicate solo alla creazione. Una regola di rifiuto dell'accesso si applica sempre. Disattivato per impostazione predefinita."
+
+msgid "Re-authentication"
+msgstr "Riautenticazione"
+
+msgid "Reads the configuration published by the provider. The saved settings are tested: save your changes first."
+msgstr "Legge la configurazione pubblicata dal provider. Vengono verificate le impostazioni salvate: salvare prima le modifiche."
+
 msgid "Redirect URI to register on the provider"
 msgstr "URI di reindirizzamento da registrare sul provider"
+
+msgid "Reference:"
+msgstr "Riferimento:"
 
 msgid "Registration number"
 msgstr "Numero di matricola"
@@ -113,15 +297,51 @@ msgstr "Registrazione sul provider"
 msgid "Required"
 msgstr "Obbligatorio"
 
+msgid "Rules using OpenID Connect criteria"
+msgstr "Regole che usano criteri OpenID Connect"
+
 msgid "Scopes"
 msgstr "Scopes"
+
+msgid "Second factor policy"
+msgstr "Criterio per il secondo fattore"
+
+msgid "Secret issued by the provider for this client. It is stored encrypted and never displayed again."
+msgstr "Segreto rilasciato dal provider per questo client. È archiviato cifrato e non viene più mostrato."
+
+msgid "Sends visitors of the login page straight to this provider. The local login form stays available at /index.php?noAUTO=1. One active provider at most."
+msgstr "Invia i visitatori della pagina di accesso direttamente a questo provider. Il modulo di accesso locale resta disponibile all'indirizzo /index.php?noAUTO=1. Al massimo un provider attivo."
+
+msgid "Session of %1$s ended after a logout notice of OpenID Connect provider %2$s"
+msgstr "Sessione di %1$s terminata dopo una notifica di logout del provider OpenID Connect %2$s"
+
+msgid "Sign in again"
+msgstr "Accedi di nuovo"
 
 #, php-format
 msgid "Sign in with %s"
 msgstr "Accedi con %s"
 
+msgid "Sign in with a GLPI account"
+msgstr "Accedi con un account GLPI"
+
 msgid "Sign in with an external provider"
 msgstr "Accedi con un provider esterno"
+
+msgid "Sign out from the provider on logout"
+msgstr "Disconnetti anche dal provider"
+
+msgid "Sign-in"
+msgstr "Accesso"
+
+msgid "Signing algorithms announced"
+msgstr "Algoritmi di firma dichiarati"
+
+msgid "Signing in…"
+msgstr "Accesso in corso…"
+
+msgid "Signing keys (JWKS)"
+msgstr "Chiavi di firma (JWKS)"
 
 msgid "Single sign-on failed."
 msgstr "Accesso Single Sign-On non riuscito."
@@ -132,30 +352,194 @@ msgstr "Il Single Sign-On non è al momento disponibile."
 msgid "Synchronize the user on each login"
 msgstr "Sincronizza l'utente a ogni accesso"
 
+msgid "Test discovery"
+msgstr "Verifica il discovery"
+
+msgid "Test in progress…"
+msgstr "Verifica in corso…"
+
+msgid "The TLS certificate of the provider could not be verified."
+msgstr "Impossibile verificare il certificato TLS del provider."
+
+msgid "The answer of the provider is too large."
+msgstr "La risposta del provider è troppo grande."
+
 msgid "The client secret is mandatory."
 msgstr "Il segreto client è obbligatorio."
+
+#, php-format
+msgid "The clock skew must be a number of seconds between 0 and %d."
+msgstr "Lo scostamento dell'orologio deve essere un numero di secondi compreso tra 0 e %d."
+
+msgid "The configuration published by the provider is incomplete or invalid."
+msgstr "La configurazione pubblicata dal provider è incompleta o non valida."
+
+msgid "The configuration returned by the provider is not valid JSON. Check the issuer URL."
+msgstr "La configurazione restituita dal provider non è un JSON valido. Controllare l'URL dell'issuer."
 
 #, php-format
 msgid "The field \"%s\" is mandatory."
 msgstr "Il campo «%s» è obbligatorio."
 
+#, php-format
+msgid "The field \"%s\" is too long (255 characters maximum)."
+msgstr "Il campo \"%s\" è troppo lungo (massimo 255 caratteri)."
+
+msgid "The issuer and every endpoint of the provider must use HTTPS."
+msgstr "L'issuer e tutti gli endpoint del provider devono usare HTTPS."
+
 msgid "The issuer must be an HTTPS URL without query or fragment."
 msgstr "L'issuer deve essere un URL HTTPS senza query né frammento."
+
+msgid "The issuer published by the provider differs from the configured one. Enter it exactly as published, including any trailing slash."
+msgstr "L'issuer pubblicato dal provider è diverso da quello configurato. Inserirlo esattamente come pubblicato, compresa l'eventuale barra finale."
+
+msgid "The provider answered with a redirection that is not allowed. Check the issuer URL."
+msgstr "Il provider ha risposto con un reindirizzamento non consentito. Controllare l'URL dell'issuer."
+
+msgid "The provider configuration was read successfully."
+msgstr "La configurazione del provider è stata letta correttamente."
+
+msgid "The provider could not be reached. Check the address, the network and the proxy settings of GLPI."
+msgstr "Impossibile raggiungere il provider. Controllare l'indirizzo, la rete e le impostazioni proxy di GLPI."
+
+msgid "The provider did not answer in time."
+msgstr "Il provider non ha risposto in tempo."
+
+msgid "The provider did not return its configuration. Check the issuer URL."
+msgstr "Il provider non ha restituito la propria configurazione. Controllare l'URL dell'issuer."
+
+msgid "The provider does not announce any of the allowed signing algorithms."
+msgstr "Il provider non dichiara nessuno degli algoritmi di firma consentiti."
+
+msgid "The provider does not support PKCE with S256, which is required."
+msgstr "Il provider non supporta PKCE con S256, che è obbligatorio."
+
+msgid "The provider is unknown or inactive."
+msgstr "Il provider è sconosciuto o inattivo."
+
+msgid "The provider offers no supported client authentication method (client_secret_basic or client_secret_post)."
+msgstr "Il provider non offre un metodo di autenticazione del client supportato (client_secret_basic o client_secret_post)."
+
+msgid "The signature library of GLPI cannot be used: no token can be verified."
+msgstr "La libreria di firma di GLPI non è utilizzabile: nessun token può essere verificato."
+
+msgid "The signing keys of the provider could not be downloaded."
+msgstr "Impossibile scaricare le chiavi di firma del provider."
+
+msgid "The signing keys published by the provider are invalid."
+msgstr "Le chiavi di firma pubblicate dal provider non sono valide."
+
+msgid "The test could not be run. Reload the page and try again."
+msgstr "Impossibile eseguire la verifica. Ricaricare la pagina e riprovare."
+
+msgid "The test failed. See the oidcsso log file for details."
+msgstr "La verifica non è riuscita. Per i dettagli consultare il file di log oidcsso."
+
+msgid "The transitional username link cannot be turned back on."
+msgstr "Il collegamento transitorio tramite nome utente non può essere riattivato."
 
 msgid "The username attribute mapping is mandatory."
 msgstr "La mappatura del nome utente è obbligatoria."
 
+msgid "The verification of the second factor has expired or has been cancelled. Sign in again."
+msgstr "La verifica del secondo fattore è scaduta o è stata annullata. Accedere di nuovo."
+
+msgid "This code is not valid."
+msgstr "Questo codice non è valido."
+
+#, php-format
+msgid "This plugin requires PHP %s or later."
+msgstr "Questo plugin richiede PHP %s o versioni successive."
+
+#, php-format
+msgid "This plugin requires the PHP library %s, normally provided by GLPI."
+msgstr "Questo plugin richiede la libreria PHP %s, normalmente fornita da GLPI."
+
 msgid "Time zone"
 msgstr "Fuso orario"
 
-msgid "URL of the OpenID Provider (iss). Must exactly match the \"iss\" claim of its tokens."
-msgstr "URL del provider OpenID (iss). Deve corrispondere esattamente al claim «iss» dei suoi token."
+msgid "To confirm this action, you will be sent to your identity provider to authenticate again."
+msgstr "Per confermare questa azione verrai indirizzato al tuo provider di identità per autenticarti di nuovo."
+
+msgid "Token endpoint"
+msgstr "Endpoint dei token"
+
+msgid "Token validation"
+msgstr "Convalida dei token"
+
+msgid "Tolerated time difference between GLPI and the provider, from 0 to 300 seconds."
+msgstr "Differenza di orario tollerata tra GLPI e il provider, da 0 a 300 secondi."
+
+msgid "Too many attempts. Wait a few minutes, then try again."
+msgstr "Troppi tentativi. Attendere qualche minuto e riprovare."
+
+msgid "Too many claims: shorten the list (255 characters maximum)."
+msgstr "Troppi claim: accorciare l'elenco (massimo 255 caratteri)."
+
+msgid "Too many scopes: shorten the list (255 characters maximum)."
+msgstr "Troppi scope: accorciare la lista (massimo 255 caratteri)."
+
+msgid "Too many second factor attempts for %1$s after an OpenID Connect login from IP %2$s"
+msgstr "Troppi tentativi del secondo fattore per %1$s dopo un accesso OpenID Connect dall'IP %2$s"
+
+msgid "Transition from an earlier version: users who are not linked yet are found by their username at their next login. Turn this link off once they have logged in. It cannot be turned back on."
+msgstr "Transizione da una versione precedente: gli utenti non ancora collegati vengono trovati tramite il nome utente al loro prossimo accesso. Disattivare questo collegamento quando avranno effettuato l'accesso. Non potrà essere riattivato."
+
+msgid "Transitional username link"
+msgstr "Collegamento transitorio tramite nome utente"
+
+msgid "Trust the provider only if it enforces multi-factor authentication itself: the GLPI second factor is then skipped."
+msgstr "Considerare attendibile il provider solo se impone esso stesso l'autenticazione a più fattori: in tal caso il secondo fattore GLPI viene saltato."
+
+msgid "Trust the provider: no GLPI second factor"
+msgstr "Considera attendibile il provider: nessun secondo fattore GLPI"
+
+msgid "Try again"
+msgstr "Riprova"
+
+msgid "Two-factor authentication"
+msgstr "Autenticazione a due fattori"
+
+msgid "Two-factor authentication is mandatory for your account but is not set up. Contact your administrator."
+msgstr "L'autenticazione a due fattori è obbligatoria per il tuo account ma non è configurata. Contatta l'amministratore."
+
+msgid "Two-factor authentication is mandatory for your account: set it up from your preferences before the end of the grace period."
+msgstr "L'autenticazione a due fattori è obbligatoria per il tuo account: configurala dalle preferenze prima della fine del periodo di tolleranza."
+
+msgid "Type a claim name"
+msgstr "Digitare il nome di un claim"
+
+msgid "Type a claim name then press Enter (letters, digits and _ . : / - only). Save the form: each claim becomes a criterion of the authorization rules."
+msgstr "Digitare il nome di un claim e premere Invio (solo lettere, cifre e _ . : / -). Salvare il modulo: ogni claim diventa un criterio delle regole di autorizzazione."
+
+msgid "Type a scope name"
+msgstr "Digita il nome di uno scope"
+
+msgid "Type a scope name then press Enter. The openid scope is always requested."
+msgstr "Digita il nome di uno scope e premi Invio. Lo scope openid viene sempre richiesto."
+
+msgid "URL of the OpenID Provider. It must be exactly the \"iss\" value of its tokens, including any trailing slash."
+msgstr "URL dell'OpenID Provider. Deve essere esattamente il valore \"iss\" dei suoi token, compresa l'eventuale barra finale."
+
+msgid "Unable to encrypt the client secret."
+msgstr "Impossibile cifrare il segreto client."
+
+#, php-format
+msgid "Unsupported signature algorithm: %s"
+msgstr "Algoritmo di firma non supportato: %s"
 
 msgid "Updates the mapped attributes of an existing GLPI user at every login (empty claims never erase a value). Disabled by default."
 msgstr "Aggiorna a ogni accesso gli attributi mappati di un utente GLPI esistente (un claim vuoto non cancella mai un valore). Disattivato per impostazione predefinita."
 
-msgid "User provisioning"
-msgstr "Provisioning degli utenti"
+msgid "Use a backup code"
+msgstr "Usa un codice di backup"
+
+msgid "User accounts"
+msgstr "Account utente"
+
+msgid "UserInfo endpoint"
+msgstr "Endpoint UserInfo"
 
 msgid "Username"
 msgstr "Nome utente"
@@ -166,47 +550,11 @@ msgstr "Valido dal"
 msgid "Valid until"
 msgstr "Valido fino al"
 
-msgid "e.g. locale: \"fr\", \"fr-FR\" or \"fr_FR\""
-msgstr "es. locale: «it», «it-IT» o «it_IT»"
-
-msgid "e.g. zoneinfo: \"Indian/Reunion\""
-msgstr "es. zoneinfo: «Europe/Rome»"
-
 msgid "Validate Signatures"
 msgstr "Convalida firme"
 
-msgid "Checks the signature of the ID token against the provider keys (JWKS). Disabled by default: the token is then trusted as received from the token endpoint over TLS, and only its claims (issuer, audience, expiry, nonce) are checked."
-msgstr "Verifica la firma dell'ID token con le chiavi del provider (JWKS). Disattivato per impostazione predefinita: il token è considerato affidabile così come ricevuto dall'endpoint token via TLS e vengono controllati solo i suoi claim (emittente, audience, scadenza, nonce)."
-
-msgid "Sign out from the provider on logout"
-msgstr "Disconnetti anche dal provider"
-
-msgid "On GLPI logout, also ends the session on the provider (RP-Initiated Logout) and returns to the login page. Requires the provider to expose an end_session_endpoint and the URI below to be registered there. Disabled by default."
-msgstr "Alla disconnessione da GLPI, chiude anche la sessione sul provider (RP-Initiated Logout) e torna alla pagina di accesso. Richiede che il provider esponga un end_session_endpoint e che l'URI sottostante sia registrato presso di esso. Disattivato per impostazione predefinita."
-
-msgid "Post-logout redirect URI to register on the provider"
-msgstr "URI di reindirizzamento dopo il logout da registrare sul provider"
-
-msgid "Authorization management"
-msgstr "Gestione delle autorizzazioni"
-
-msgid "Claims usable in rules"
-msgstr "Claim utilizzabili nelle regole"
-
-msgid "OIDC provider"
-msgstr "Provider OIDC"
-
-msgid "OIDC claim: %s"
-msgstr "Claim OIDC: %s"
-
-msgid "A GLPI user is created at first login. Attributes are only set at creation, unless synchronization is enabled."
-msgstr "Un utente GLPI viene creato al primo accesso. Gli attributi sono impostati solo alla creazione, salvo che la sincronizzazione sia attiva."
-
-msgid "Apply the authorization rules on each login"
-msgstr "Applica le regole di autorizzazione a ogni accesso"
-
-msgid "Re-applies the GLPI authorization rules at every login: profiles, entities, groups and default values. Otherwise they are only applied at creation. A login refusal rule always applies. Disabled by default."
-msgstr "Riapplica le regole di autorizzazione di GLPI a ogni accesso: profili, entità, gruppi e valori predefiniti. Altrimenti sono applicate solo alla creazione. Una regola di rifiuto dell'accesso si applica sempre. Disattivato per impostazione predefinita."
+msgid "Verify"
+msgstr "Verifica"
 
 msgid "When the authorization rules are applied at login, also removes the dynamic groups that the rules no longer grant. Groups added manually are never touched. Disabled by default."
 msgstr "Quando le regole di autorizzazione sono applicate all'accesso, rimuove anche i gruppi dinamici che le regole non assegnano più. I gruppi aggiunti manualmente non vengono mai modificati. Disattivato per impostazione predefinita."
@@ -214,114 +562,23 @@ msgstr "Quando le regole di autorizzazione sono applicate all'accesso, rimuove a
 msgid "Withdraw obsolete groups on each login"
 msgstr "Rimuovi i gruppi obsoleti a ogni accesso"
 
-msgid "Profiles, entities, groups, default values and login refusal are granted by the GLPI authorization rules, from the claims declared below."
-msgstr "Profili, entità, gruppi, valori predefiniti e rifiuto dell'accesso sono assegnati dalle regole di autorizzazione di GLPI, a partire dai claim dichiarati sotto."
+msgid "Wrong second factor code for %1$s after an OpenID Connect login from IP %2$s"
+msgstr "Codice del secondo fattore errato per %1$s dopo un accesso OpenID Connect dall'IP %2$s"
 
-msgid "No active rule with an action uses an OpenID Connect criterion: the claims grant nothing."
-msgstr "Nessuna regola attiva con un'azione usa un criterio OpenID Connect: i claim non assegnano nulla."
+msgid "You are signed out"
+msgstr "Disconnessione effettuata"
 
-msgid "As the rules are applied at each login, the dynamic profiles of existing users are withdrawn unless another rule grants them."
-msgstr "Poiché le regole sono applicate a ogni accesso, i profili dinamici degli utenti esistenti vengono rimossi, salvo che un'altra regola li assegni."
+msgid "You could not be signed in. Try again, or contact your administrator with the reference below."
+msgstr "Impossibile effettuare l'accesso. Riprova o contatta l'amministratore indicando il riferimento qui sotto."
 
-msgid "Criteria available in the rules"
-msgstr "Criteri disponibili nelle regole"
+msgid "You signed in with %s. Enter the code of your authenticator app to open your GLPI session."
+msgstr "Ti sei autenticato con %s. Inserisci il codice dell'app di autenticazione per aprire la sessione GLPI."
 
-msgid "Rules using OpenID Connect criteria"
-msgstr "Regole che usano criteri OpenID Connect"
+msgid "Your GLPI session is closed."
+msgstr "La sessione GLPI è chiusa."
 
-msgid "No action"
-msgstr "Nessuna azione"
+msgid "e.g. locale: \"fr\", \"fr-FR\" or \"fr_FR\""
+msgstr "es. locale: «it», «it-IT» o «it_IT»"
 
-msgid "Type a claim name"
-msgstr "Digitare il nome di un claim"
-
-msgid "Type a claim name then press Enter (letters, digits and _ . : / - only). Save the form: each claim becomes a criterion of the authorization rules."
-msgstr "Digitare il nome di un claim e premere Invio (solo lettere, cifre e _ . : / -). Salvare il modulo: ogni claim diventa un criterio delle regole di autorizzazione."
-
-msgid "Too many claims: shorten the list (255 characters maximum)."
-msgstr "Troppi claim: accorciare l'elenco (massimo 255 caratteri)."
-
-msgid "Type a scope name"
-msgstr "Digita il nome di uno scope"
-
-msgid "Type a scope name then press Enter. The openid scope is always requested."
-msgstr "Digita il nome di uno scope e premi Invio. Lo scope openid viene sempre richiesto."
-
-msgid "Invalid scope: %s"
-msgstr "Scope non valido: %s"
-
-msgid "Too many scopes: shorten the list (255 characters maximum)."
-msgstr "Troppi scope: accorciare la lista (massimo 255 caratteri)."
-
-#, php-format
-msgid "This plugin requires PHP %s or later."
-msgstr "Questo plugin richiede PHP %s o versioni successive."
-
-#, php-format
-msgid "This plugin requires the PHP library %s, normally provided by GLPI."
-msgstr "Questo plugin richiede la libreria PHP %s, normalmente fornita da GLPI."
-
-msgid "Another active provider already redirects automatically."
-msgstr "Un altro provider attivo esegue già il reindirizzamento automatico."
-
-msgid "At least one signature algorithm is mandatory."
-msgstr "È obbligatorio almeno un algoritmo di firma."
-
-#, php-format
-msgid "Authorization rules using OpenID Connect criteria have been deactivated: %s"
-msgstr "Le regole di autorizzazione che usano criteri OpenID Connect sono state disattivate: %s"
-
-#, php-format
-msgid "Invalid value for the field \"%s\"."
-msgstr "Valore non valido per il campo \"%s\"."
-
-#, php-format
-msgid "The clock skew must be a number of seconds between 0 and %d."
-msgstr "Lo scostamento dell'orologio deve essere un numero di secondi compreso tra 0 e %d."
-
-#, php-format
-msgid "The field \"%s\" is too long (255 characters maximum)."
-msgstr "Il campo \"%s\" è troppo lungo (massimo 255 caratteri)."
-
-msgid "Unable to encrypt the client secret."
-msgstr "Impossibile cifrare il segreto client."
-
-#, php-format
-msgid "Unsupported signature algorithm: %s"
-msgstr "Algoritmo di firma non supportato: %s"
-
-msgid "Allow linking privileged accounts"
-msgstr "Consenti il collegamento degli account privilegiati"
-
-msgid "Allowed signing algorithms"
-msgstr "Algoritmi di firma consentiti"
-
-msgid "Automatic redirection"
-msgstr "Reindirizzamento automatico"
-
-msgid "Back-Channel Logout"
-msgstr "Disconnessione back-channel"
-
-msgid "Clock skew (seconds)"
-msgstr "Scostamento dell'orologio (secondi)"
-
-msgid "Create unknown users"
-msgstr "Crea gli utenti sconosciuti"
-
-msgid "First link by username"
-msgstr "Primo collegamento tramite nome utente"
-
-msgid "First link by verified e-mail"
-msgstr "Primo collegamento tramite e-mail verificata"
-
-msgid "Re-authentication"
-msgstr "Riautenticazione"
-
-msgid "Second factor policy"
-msgstr "Criterio per il secondo fattore"
-
-msgid "The transitional username link cannot be turned back on."
-msgstr "Il collegamento transitorio tramite nome utente non può essere riattivato."
-
-msgid "Transitional username link"
-msgstr "Collegamento transitorio tramite nome utente"
+msgid "e.g. zoneinfo: \"Indian/Reunion\""
+msgstr "es. zoneinfo: «Europe/Rome»"

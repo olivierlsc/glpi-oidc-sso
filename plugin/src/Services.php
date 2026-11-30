@@ -22,6 +22,7 @@ use GlpiPlugin\Oidcsso\Identity\LogoutService;
 use GlpiPlugin\Oidcsso\Identity\Port\PolicyResolver;
 use GlpiPlugin\Oidcsso\Identity\ReAuthService;
 use GlpiPlugin\Oidcsso\Identity\SessionRegistry;
+use GlpiPlugin\Oidcsso\Oidc\Jose\FirebaseJwtVerifier;
 use GlpiPlugin\Oidcsso\Oidc\Jose\JwtVerifier;
 use GlpiPlugin\Oidcsso\Oidc\OidcClient;
 use GlpiPlugin\Oidcsso\Storage\DbReplayStore;
@@ -66,7 +67,7 @@ final class Services
         return self::$policies ??= new ProviderPolicyRepository(self::providers());
     }
 
-    /** @throws \LogicException while no JwtVerifier implementation exists */
+    /** One client per request, on the GLPI HTTP client, cache, session flow store and DB replay store. */
     public static function oidc(): OidcClient
     {
         global $GLPI_CACHE; // NOSONAR - cache imposed by GLPI
@@ -88,6 +89,7 @@ final class Services
             new AccountResolver(self::clock(), self::logger()),
             self::sessions(),
             new CoreSecondFactor(),
+            self::policies(),
             self::compat(),
             self::clock(),
             self::logger(),
@@ -148,12 +150,7 @@ final class Services
 
     private static function jwtVerifier(): JwtVerifier
     {
-        // Named as in architecture §4.3; the class comes with the protocol implementation.
-        $class = 'GlpiPlugin\\Oidcsso\\Oidc\\Jose\\FirebaseJwtVerifier';
-        if (!is_a($class, JwtVerifier::class, true)) {
-            throw new \LogicException('No JwtVerifier implementation is available yet.');
-        }
-
-        return new $class(self::logger());
+        // Its constructor does no I/O and never throws: the library is checked lazily on first use.
+        return new FirebaseJwtVerifier(self::logger());
     }
 }

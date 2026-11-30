@@ -8,23 +8,109 @@ msgstr ""
 "Language: zh_CN\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+msgid "%1$s created by OpenID Connect provider %2$s"
+msgstr "%1$s 由 OpenID Connect 提供商 %2$s 创建"
+
+msgid "%1$s linked to an identity of OpenID Connect provider %2$s (method: %3$s)"
+msgstr "%1$s 已关联到 OpenID Connect 提供商 %2$s 的身份（方式：%3$s）"
+
+msgid "%1$s logged in with OpenID Connect provider %2$s from IP %3$s"
+msgstr "%1$s 通过 OpenID Connect 提供商 %2$s 从 IP %3$s 登录"
+
+msgid "%1$s logged in with OpenID Connect provider %2$s from IP %3$s (second factor delegated to the provider)"
+msgstr "%1$s 通过 OpenID Connect 提供商 %2$s 从 IP %3$s 登录（第二因素由提供商负责）"
+
+msgid "%d user is not linked yet."
+msgid_plural "%d users are not linked yet."
+msgstr[0] "还有 %d 个用户尚未关联。"
+
 msgid "A provider with the same issuer and client ID already exists."
 msgstr "已存在具有相同颁发者（issuer）和客户端 ID 的提供商。"
+
+msgid "Algorithms accepted for the signature of the tokens. Keep only those the provider uses (RS256 in most cases)."
+msgstr "令牌签名可接受的算法。仅保留提供商实际使用的算法（大多数情况下为 RS256）。"
+
+msgid "Allow linking privileged accounts"
+msgstr "允许关联特权账户"
+
+msgid "Allowed signing algorithms"
+msgstr "允许的签名算法"
+
+msgid "Also allows these first links for accounts that can change the configuration, profiles, users or authorization rules. Disabled by default."
+msgstr "同时允许对可修改配置、权限配置文件、用户或授权规则的账户进行上述首次关联。默认禁用。"
 
 msgid "An inactive provider is not offered on the login page."
 msgstr "未启用的提供商不会显示在登录页面上。"
 
+msgid "Another active provider already redirects automatically."
+msgstr "另一个已启用的提供商已设置为自动重定向。"
+
+msgid "Apply the authorization rules on each login"
+msgstr "每次登录时应用授权规则"
+
+msgid "As the rules are applied at each login, the dynamic profiles of existing users are withdrawn unless another rule grants them."
+msgstr "由于规则在每次登录时应用，现有用户的动态配置文件将被撤销，除非其他规则授予它们。"
+
+msgid "At least one signature algorithm is mandatory."
+msgstr "至少需要一种签名算法。"
+
+msgid "At the first login, links the identity to the only existing user that owns the same e-mail address, if the provider declares it verified. Disabled by default."
+msgstr "首次登录时，如果提供商声明电子邮件地址已验证，则将身份关联到唯一拥有相同地址的现有用户。默认禁用。"
+
+msgid "Enabled by default. At the first login, links the identity to the only existing user with the same username; the username is used only this once, then the link to the identity is permanent. Privileged accounts are never linked this way unless the option below is enabled. Turn it off if users can choose their own username at the provider: anyone could then take over the GLPI account of that name."
+msgstr "默认启用。首次登录时，将身份关联到唯一具有相同用户名的现有用户；用户名仅此一次使用，此后与身份的关联固定不变。除非启用下面的选项，否则特权账户不会以此方式关联。如果用户可以在提供商处自行选择用户名，请将其关闭，否则任何人都可以接管同名的 GLPI 账户。"
+
 msgid "Attribute mapping"
 msgstr "属性映射"
 
+msgid "Authentication code"
+msgstr "验证码"
+
+msgid "Authorization endpoint"
+msgstr "授权端点"
+
+msgid "Authorization management"
+msgstr "授权管理"
+
+#, php-format
+msgid "Authorization rules using OpenID Connect criteria have been deactivated: %s"
+msgstr "使用 OpenID Connect 条件的授权规则已被停用：%s"
+
+msgid "Automatic redirection"
+msgstr "自动重定向"
+
 msgid "Back to the login page"
 msgstr "返回登录页面"
+
+msgid "Back-Channel Logout"
+msgstr "后端通道注销"
+
+msgid "Back-channel logout URI to register on the provider"
+msgstr "需要在提供商处注册的后端通道注销 URI"
+
+msgid "Back-channel logout from OpenID Connect provider %1$s: %2$d session(s) revoked"
+msgstr "来自 OpenID Connect 提供商 %1$s 的后端通道注销：已撤销 %2$d 个会话"
+
+msgid "Backup code"
+msgstr "备用代码"
+
+msgid "Cancel sign-in"
+msgstr "取消登录"
+
+msgid "Checks the signature of the ID token against the provider keys (JWKS). Disabled by default: the token is then trusted as received from the token endpoint over TLS, and only its claims (issuer, audience, expiry, nonce) are checked."
+msgstr "使用提供方的密钥 (JWKS) 验证 ID 令牌的签名。默认禁用：此时令牌被视为通过 TLS 从令牌端点接收的可信令牌，仅检查其声明（签发者、受众、过期时间、nonce）。"
+
+msgid "Claims usable in rules"
+msgstr "规则中可用的声明"
 
 msgid "Client ID"
 msgstr "客户端 ID"
 
 msgid "Client secret"
 msgstr "客户端密钥"
+
+msgid "Clock skew (seconds)"
+msgstr "时钟偏差（秒）"
 
 msgid "Continue"
 msgstr "继续"
@@ -35,11 +121,26 @@ msgstr "已复制"
 msgid "Copy"
 msgstr "复制"
 
+msgid "Create unknown users"
+msgstr "创建未知用户"
+
+msgid "Creates a GLPI user at the first login of an unknown identity. Otherwise the login is refused."
+msgstr "未知身份首次登录时创建 GLPI 用户。否则拒绝登录。"
+
+msgid "Criteria available in the rules"
+msgstr "规则中可用的条件"
+
 msgid "Email"
 msgstr "电子邮件"
 
 msgid "Enter the issuer, not the discovery URL (without /.well-known/openid-configuration)."
 msgstr "请填写颁发者（issuer），而不是发现 URL（不含 /.well-known/openid-configuration）。"
+
+msgid "First link by username"
+msgstr "通过用户名进行首次关联"
+
+msgid "First link by verified e-mail"
+msgstr "通过已验证的电子邮件进行首次关联"
 
 msgid "First name"
 msgstr "名"
@@ -47,8 +148,14 @@ msgstr "名"
 msgid "Free text"
 msgstr "自由文本"
 
+msgid "GLPI 12 only: asks the provider to authenticate the user again before sensitive actions. Otherwise GLPI only asks for a confirmation."
+msgstr "仅限 GLPI 12：在执行敏感操作前要求提供商重新认证用户。否则 GLPI 仅要求确认。"
+
 msgid "GLPI attribute"
 msgstr "GLPI 属性"
+
+msgid "GLPI second factor when enabled on the account"
+msgstr "账户启用时使用 GLPI 双因素认证"
 
 msgid "ISO 8601 date or Unix timestamp"
 msgstr "ISO 8601 日期或 Unix 时间戳"
@@ -63,8 +170,18 @@ msgstr "身份提供商"
 msgid "Invalid claim name: %s"
 msgstr "无效的 claim 名称：%s"
 
+msgid "Invalid scope: %s"
+msgstr "无效的 scope：%s"
+
+#, php-format
+msgid "Invalid value for the field \"%s\"."
+msgstr "字段“%s”的值无效。"
+
 msgid "Issuer"
 msgstr "颁发者（issuer）"
+
+msgid "Issuer parameter in the response (RFC 9207)"
+msgstr "响应中的 issuer 参数（RFC 9207）"
 
 msgid "Language"
 msgstr "语言"
@@ -75,6 +192,18 @@ msgstr "姓"
 msgid "Leave empty to keep the current secret."
 msgstr "留空以保留当前密钥。"
 
+msgid "Lets the provider end GLPI sessions by calling the back-channel logout URI. On GLPI 11 a session ends at the next request of the browser."
+msgstr "允许提供商通过调用后端通道注销 URI 结束 GLPI 会话。在 GLPI 11 上，会话在浏览器下一次请求时结束。"
+
+msgid "Linked to an identity of OpenID Connect provider %1$s (method: %2$s)"
+msgstr "已关联到 OpenID Connect 提供商 %1$s 的身份（方式：%2$s）"
+
+msgid "Logout"
+msgstr "注销"
+
+msgid "Logout endpoint"
+msgstr "注销端点"
+
 msgid "Match each GLPI user attribute with the OIDC claim that provides it (ID token, completed by UserInfo). Only the username is mandatory."
 msgstr "将每个 GLPI 用户属性与提供该属性的 OIDC claim 对应（ID 令牌，由 UserInfo 补充）。只有用户名是必填的。"
 
@@ -84,15 +213,51 @@ msgstr "手机"
 msgid "Nickname"
 msgstr "昵称"
 
+msgid "No action"
+msgstr "无动作"
+
+msgid "No active rule with an action uses an OpenID Connect criterion: the claims grant nothing."
+msgstr "没有带动作的启用规则使用 OpenID Connect 条件：声明不会授予任何内容。"
+
+msgid "None of the allowed signing algorithms can be verified by this server."
+msgstr "此服务器无法验证任何允许的签名算法。"
+
+msgid "Not announced"
+msgstr "未公布"
+
+msgid "Not supported by this server"
+msgstr "此服务器不支持"
+
 msgid "Not synchronized"
 msgstr "不同步"
 
 msgid "OIDC claim"
 msgstr "OIDC claim"
 
+msgid "OIDC claim: %s"
+msgstr "OIDC 声明：%s"
+
 msgid "OIDC identity provider"
 msgid_plural "OIDC identity providers"
 msgstr[0] "OIDC 身份提供商"
+
+msgid "OIDC provider"
+msgstr "OIDC 提供商"
+
+msgid "On GLPI logout, also ends the session on the provider (RP-Initiated Logout). Requires the provider to expose an end_session_endpoint and the post-logout redirect URI below to be registered there. Disabled by default."
+msgstr "退出 GLPI 时同时结束提供商处的会话（RP-Initiated Logout）。提供商需要公开 end_session_endpoint，且须在其中注册下方的注销后重定向 URI。默认禁用。"
+
+msgid "Only needed when Back-Channel Logout is enabled."
+msgstr "仅在启用后端通道注销时需要。"
+
+msgid "OpenID Connect login refused (provider %1$s, reason %2$s) from IP %3$s"
+msgstr "已拒绝 OpenID Connect 登录（提供商 %1$s，原因 %2$s），来自 IP %3$s"
+
+msgid "OpenID Connect login refused for %1$s (provider %2$s, reason %3$s) from IP %4$s"
+msgstr "已拒绝 %1$s 的 OpenID Connect 登录（提供商 %2$s，原因 %3$s），来自 IP %4$s"
+
+msgid "OpenID Connect re-authentication refused for %1$s from IP %2$s"
+msgstr "已拒绝 %1$s 的 OpenID Connect 重新认证，来自 IP %2$s"
 
 msgid "Phone"
 msgstr "电话"
@@ -100,8 +265,26 @@ msgstr "电话"
 msgid "Phone 2"
 msgstr "电话 2"
 
+msgid "Post-logout redirect URI to register on the provider"
+msgstr "需在提供方注册的登出后重定向 URI"
+
+msgid "Profiles, entities, groups, default values and login refusal are granted by the GLPI authorization rules, from the claims declared below."
+msgstr "配置文件、实体、组、默认值和拒绝登录由 GLPI 授权规则根据下面声明的声明项授予。"
+
+msgid "Re-applies the GLPI authorization rules at every login: profiles, entities, groups and default values. Otherwise they are only applied at creation. A login refusal rule always applies. Disabled by default."
+msgstr "每次登录时重新应用 GLPI 授权规则：配置文件、实体、组和默认值。否则仅在创建时应用。拒绝登录规则始终生效。默认禁用。"
+
+msgid "Re-authentication"
+msgstr "重新认证"
+
+msgid "Reads the configuration published by the provider. The saved settings are tested: save your changes first."
+msgstr "读取提供商公布的配置。测试使用已保存的设置：请先保存更改。"
+
 msgid "Redirect URI to register on the provider"
 msgstr "需要在提供商处注册的重定向 URI"
+
+msgid "Reference:"
+msgstr "参考代码："
 
 msgid "Registration number"
 msgstr "工号"
@@ -112,15 +295,51 @@ msgstr "在提供商处注册"
 msgid "Required"
 msgstr "必填"
 
+msgid "Rules using OpenID Connect criteria"
+msgstr "使用 OpenID Connect 条件的规则"
+
 msgid "Scopes"
 msgstr "Scopes"
+
+msgid "Second factor policy"
+msgstr "双因素认证策略"
+
+msgid "Secret issued by the provider for this client. It is stored encrypted and never displayed again."
+msgstr "提供商为此客户端签发的密钥。以加密方式存储，之后不再显示。"
+
+msgid "Sends visitors of the login page straight to this provider. The local login form stays available at /index.php?noAUTO=1. One active provider at most."
+msgstr "将登录页面的访问者直接转到此提供商。本地登录表单仍可通过 /index.php?noAUTO=1 访问。最多只能有一个启用的提供商。"
+
+msgid "Session of %1$s ended after a logout notice of OpenID Connect provider %2$s"
+msgstr "收到 OpenID Connect 提供商 %2$s 的注销通知后，%1$s 的会话已结束"
+
+msgid "Sign in again"
+msgstr "重新登录"
 
 #, php-format
 msgid "Sign in with %s"
 msgstr "使用 %s 登录"
 
+msgid "Sign in with a GLPI account"
+msgstr "使用 GLPI 账户登录"
+
 msgid "Sign in with an external provider"
 msgstr "使用外部提供商登录"
+
+msgid "Sign out from the provider on logout"
+msgstr "同时退出提供方会话"
+
+msgid "Sign-in"
+msgstr "登录"
+
+msgid "Signing algorithms announced"
+msgstr "公布的签名算法"
+
+msgid "Signing in…"
+msgstr "正在登录…"
+
+msgid "Signing keys (JWKS)"
+msgstr "签名密钥（JWKS）"
 
 msgid "Single sign-on failed."
 msgstr "单点登录失败。"
@@ -131,30 +350,194 @@ msgstr "单点登录暂时不可用。"
 msgid "Synchronize the user on each login"
 msgstr "每次登录时同步用户"
 
+msgid "Test discovery"
+msgstr "测试发现配置"
+
+msgid "Test in progress…"
+msgstr "正在测试…"
+
+msgid "The TLS certificate of the provider could not be verified."
+msgstr "无法验证提供商的 TLS 证书。"
+
+msgid "The answer of the provider is too large."
+msgstr "提供商的响应过大。"
+
 msgid "The client secret is mandatory."
 msgstr "客户端密钥为必填项。"
+
+#, php-format
+msgid "The clock skew must be a number of seconds between 0 and %d."
+msgstr "时钟偏差必须是 0 到 %d 之间的秒数。"
+
+msgid "The configuration published by the provider is incomplete or invalid."
+msgstr "提供商公布的配置不完整或无效。"
+
+msgid "The configuration returned by the provider is not valid JSON. Check the issuer URL."
+msgstr "提供商返回的配置不是有效的 JSON。请检查颁发者 URL。"
 
 #, php-format
 msgid "The field \"%s\" is mandatory."
 msgstr "字段“%s”为必填项。"
 
+#, php-format
+msgid "The field \"%s\" is too long (255 characters maximum)."
+msgstr "字段“%s”过长（最多 255 个字符）。"
+
+msgid "The issuer and every endpoint of the provider must use HTTPS."
+msgstr "颁发者和提供商的所有端点都必须使用 HTTPS。"
+
 msgid "The issuer must be an HTTPS URL without query or fragment."
 msgstr "颁发者（issuer）必须是不含查询参数和片段的 HTTPS URL。"
+
+msgid "The issuer published by the provider differs from the configured one. Enter it exactly as published, including any trailing slash."
+msgstr "提供商公布的颁发者与配置值不同。请完全按照公布值填写，包括末尾的斜杠。"
+
+msgid "The provider answered with a redirection that is not allowed. Check the issuer URL."
+msgstr "提供商返回了不允许的重定向。请检查颁发者 URL。"
+
+msgid "The provider configuration was read successfully."
+msgstr "已成功读取提供商配置。"
+
+msgid "The provider could not be reached. Check the address, the network and the proxy settings of GLPI."
+msgstr "无法访问提供商。请检查地址、网络以及 GLPI 的代理设置。"
+
+msgid "The provider did not answer in time."
+msgstr "提供商未在规定时间内响应。"
+
+msgid "The provider did not return its configuration. Check the issuer URL."
+msgstr "提供商未返回其配置。请检查颁发者 URL。"
+
+msgid "The provider does not announce any of the allowed signing algorithms."
+msgstr "提供商未公布任何允许的签名算法。"
+
+msgid "The provider does not support PKCE with S256, which is required."
+msgstr "提供商不支持必需的 PKCE S256。"
+
+msgid "The provider is unknown or inactive."
+msgstr "提供商未知或未启用。"
+
+msgid "The provider offers no supported client authentication method (client_secret_basic or client_secret_post)."
+msgstr "提供商未提供受支持的客户端认证方式（client_secret_basic 或 client_secret_post）。"
+
+msgid "The signature library of GLPI cannot be used: no token can be verified."
+msgstr "无法使用 GLPI 的签名库：任何令牌都无法验证。"
+
+msgid "The signing keys of the provider could not be downloaded."
+msgstr "无法下载提供商的签名密钥。"
+
+msgid "The signing keys published by the provider are invalid."
+msgstr "提供商公布的签名密钥无效。"
+
+msgid "The test could not be run. Reload the page and try again."
+msgstr "无法运行测试。请重新加载页面后重试。"
+
+msgid "The test failed. See the oidcsso log file for details."
+msgstr "测试失败。详情请查看 oidcsso 日志文件。"
+
+msgid "The transitional username link cannot be turned back on."
+msgstr "过渡性的用户名关联无法重新启用。"
 
 msgid "The username attribute mapping is mandatory."
 msgstr "用户名的属性映射为必填项。"
 
+msgid "The verification of the second factor has expired or has been cancelled. Sign in again."
+msgstr "第二因素验证已过期或已取消。请重新登录。"
+
+msgid "This code is not valid."
+msgstr "此代码无效。"
+
+#, php-format
+msgid "This plugin requires PHP %s or later."
+msgstr "此插件需要 PHP %s 或更高版本。"
+
+#, php-format
+msgid "This plugin requires the PHP library %s, normally provided by GLPI."
+msgstr "此插件需要 PHP 库 %s，该库通常由 GLPI 提供。"
+
 msgid "Time zone"
 msgstr "时区"
 
-msgid "URL of the OpenID Provider (iss). Must exactly match the \"iss\" claim of its tokens."
-msgstr "OpenID 提供商的 URL（iss）。必须与其令牌的 “iss” claim 完全一致。"
+msgid "To confirm this action, you will be sent to your identity provider to authenticate again."
+msgstr "要确认此操作，系统会将您转到身份提供商重新认证。"
+
+msgid "Token endpoint"
+msgstr "令牌端点"
+
+msgid "Token validation"
+msgstr "令牌验证"
+
+msgid "Tolerated time difference between GLPI and the provider, from 0 to 300 seconds."
+msgstr "GLPI 与提供商之间允许的时间差，0 到 300 秒。"
+
+msgid "Too many attempts. Wait a few minutes, then try again."
+msgstr "尝试次数过多。请等待几分钟后重试。"
+
+msgid "Too many claims: shorten the list (255 characters maximum)."
+msgstr "声明过多：请缩短列表（最多 255 个字符）。"
+
+msgid "Too many scopes: shorten the list (255 characters maximum)."
+msgstr "scope 过多：请缩短列表（最多 255 个字符）。"
+
+msgid "Too many second factor attempts for %1$s after an OpenID Connect login from IP %2$s"
+msgstr "%1$s 在 OpenID Connect 登录后第二因素尝试次数过多，来自 IP %2$s"
+
+msgid "Transition from an earlier version: users who are not linked yet are found by their username at their next login. Turn this link off once they have logged in. It cannot be turned back on."
+msgstr "从早期版本过渡：尚未关联的用户在下次登录时按用户名查找。待他们登录后请关闭此关联。关闭后无法重新开启。"
+
+msgid "Transitional username link"
+msgstr "过渡性用户名关联"
+
+msgid "Trust the provider only if it enforces multi-factor authentication itself: the GLPI second factor is then skipped."
+msgstr "仅当提供商自身强制多因素认证时才信任它：此时将跳过 GLPI 的第二因素。"
+
+msgid "Trust the provider: no GLPI second factor"
+msgstr "信任提供商：不使用 GLPI 第二因素"
+
+msgid "Try again"
+msgstr "重试"
+
+msgid "Two-factor authentication"
+msgstr "双因素认证"
+
+msgid "Two-factor authentication is mandatory for your account but is not set up. Contact your administrator."
+msgstr "您的账户必须使用双因素认证，但尚未设置。请联系管理员。"
+
+msgid "Two-factor authentication is mandatory for your account: set it up from your preferences before the end of the grace period."
+msgstr "您的账户必须使用双因素认证：请在宽限期结束前在个人设置中完成设置。"
+
+msgid "Type a claim name"
+msgstr "输入声明名称"
+
+msgid "Type a claim name then press Enter (letters, digits and _ . : / - only). Save the form: each claim becomes a criterion of the authorization rules."
+msgstr "输入声明名称后按回车（仅限字母、数字和 _ . : / -）。保存表单后，每个声明都会成为授权规则的条件。"
+
+msgid "Type a scope name"
+msgstr "输入 scope 名称"
+
+msgid "Type a scope name then press Enter. The openid scope is always requested."
+msgstr "输入 scope 名称后按回车键。openid scope 总是会被请求。"
+
+msgid "URL of the OpenID Provider. It must be exactly the \"iss\" value of its tokens, including any trailing slash."
+msgstr "OpenID 提供商的 URL。必须与其令牌中的“iss”值完全一致，包括末尾的斜杠。"
+
+msgid "Unable to encrypt the client secret."
+msgstr "无法加密客户端密钥。"
+
+#, php-format
+msgid "Unsupported signature algorithm: %s"
+msgstr "不支持的签名算法：%s"
 
 msgid "Updates the mapped attributes of an existing GLPI user at every login (empty claims never erase a value). Disabled by default."
 msgstr "每次登录时更新现有 GLPI 用户的已映射属性（空 claim 不会清除原有值）。默认停用。"
 
-msgid "User provisioning"
-msgstr "用户配置"
+msgid "Use a backup code"
+msgstr "使用备用代码"
+
+msgid "User accounts"
+msgstr "用户账户"
+
+msgid "UserInfo endpoint"
+msgstr "UserInfo 端点"
 
 msgid "Username"
 msgstr "用户名"
@@ -165,47 +548,11 @@ msgstr "有效期自"
 msgid "Valid until"
 msgstr "有效期至"
 
-msgid "e.g. locale: \"fr\", \"fr-FR\" or \"fr_FR\""
-msgstr "例如 locale：“zh”、“zh-CN” 或 “zh_CN”"
-
-msgid "e.g. zoneinfo: \"Indian/Reunion\""
-msgstr "例如 zoneinfo：“Asia/Shanghai”"
-
 msgid "Validate Signatures"
 msgstr "验证签名"
 
-msgid "Checks the signature of the ID token against the provider keys (JWKS). Disabled by default: the token is then trusted as received from the token endpoint over TLS, and only its claims (issuer, audience, expiry, nonce) are checked."
-msgstr "使用提供方的密钥 (JWKS) 验证 ID 令牌的签名。默认禁用：此时令牌被视为通过 TLS 从令牌端点接收的可信令牌，仅检查其声明（签发者、受众、过期时间、nonce）。"
-
-msgid "Sign out from the provider on logout"
-msgstr "同时退出提供方会话"
-
-msgid "On GLPI logout, also ends the session on the provider (RP-Initiated Logout) and returns to the login page. Requires the provider to expose an end_session_endpoint and the URI below to be registered there. Disabled by default."
-msgstr "退出 GLPI 时同时结束提供方的会话（RP-Initiated Logout），并返回登录页面。要求提供方公开 end_session_endpoint，并已在其上注册下方的 URI。默认禁用。"
-
-msgid "Post-logout redirect URI to register on the provider"
-msgstr "需在提供方注册的登出后重定向 URI"
-
-msgid "Authorization management"
-msgstr "授权管理"
-
-msgid "Claims usable in rules"
-msgstr "规则中可用的声明"
-
-msgid "OIDC provider"
-msgstr "OIDC 提供商"
-
-msgid "OIDC claim: %s"
-msgstr "OIDC 声明：%s"
-
-msgid "A GLPI user is created at first login. Attributes are only set at creation, unless synchronization is enabled."
-msgstr "首次登录时创建 GLPI 用户。除非启用同步，否则属性仅在创建时设置。"
-
-msgid "Apply the authorization rules on each login"
-msgstr "每次登录时应用授权规则"
-
-msgid "Re-applies the GLPI authorization rules at every login: profiles, entities, groups and default values. Otherwise they are only applied at creation. A login refusal rule always applies. Disabled by default."
-msgstr "每次登录时重新应用 GLPI 授权规则：配置文件、实体、组和默认值。否则仅在创建时应用。拒绝登录规则始终生效。默认禁用。"
+msgid "Verify"
+msgstr "验证"
 
 msgid "When the authorization rules are applied at login, also removes the dynamic groups that the rules no longer grant. Groups added manually are never touched. Disabled by default."
 msgstr "登录时应用授权规则的同时，移除规则不再授予的动态组。手动添加的组不会被修改。默认禁用。"
@@ -213,114 +560,23 @@ msgstr "登录时应用授权规则的同时，移除规则不再授予的动态
 msgid "Withdraw obsolete groups on each login"
 msgstr "每次登录时移除过期的组"
 
-msgid "Profiles, entities, groups, default values and login refusal are granted by the GLPI authorization rules, from the claims declared below."
-msgstr "配置文件、实体、组、默认值和拒绝登录由 GLPI 授权规则根据下面声明的声明项授予。"
+msgid "Wrong second factor code for %1$s after an OpenID Connect login from IP %2$s"
+msgstr "%1$s 在 OpenID Connect 登录后输入了错误的第二因素代码，来自 IP %2$s"
 
-msgid "No active rule with an action uses an OpenID Connect criterion: the claims grant nothing."
-msgstr "没有带动作的启用规则使用 OpenID Connect 条件：声明不会授予任何内容。"
+msgid "You are signed out"
+msgstr "您已退出登录"
 
-msgid "As the rules are applied at each login, the dynamic profiles of existing users are withdrawn unless another rule grants them."
-msgstr "由于规则在每次登录时应用，现有用户的动态配置文件将被撤销，除非其他规则授予它们。"
+msgid "You could not be signed in. Try again, or contact your administrator with the reference below."
+msgstr "无法登录。请重试，或将下面的参考代码提供给管理员。"
 
-msgid "Criteria available in the rules"
-msgstr "规则中可用的条件"
+msgid "You signed in with %s. Enter the code of your authenticator app to open your GLPI session."
+msgstr "您已通过 %s 登录。请输入身份验证器应用中的代码以打开 GLPI 会话。"
 
-msgid "Rules using OpenID Connect criteria"
-msgstr "使用 OpenID Connect 条件的规则"
+msgid "Your GLPI session is closed."
+msgstr "您的 GLPI 会话已关闭。"
 
-msgid "No action"
-msgstr "无动作"
+msgid "e.g. locale: \"fr\", \"fr-FR\" or \"fr_FR\""
+msgstr "例如 locale：“zh”、“zh-CN” 或 “zh_CN”"
 
-msgid "Type a claim name"
-msgstr "输入声明名称"
-
-msgid "Type a claim name then press Enter (letters, digits and _ . : / - only). Save the form: each claim becomes a criterion of the authorization rules."
-msgstr "输入声明名称后按回车（仅限字母、数字和 _ . : / -）。保存表单后，每个声明都会成为授权规则的条件。"
-
-msgid "Too many claims: shorten the list (255 characters maximum)."
-msgstr "声明过多：请缩短列表（最多 255 个字符）。"
-
-msgid "Type a scope name"
-msgstr "输入 scope 名称"
-
-msgid "Type a scope name then press Enter. The openid scope is always requested."
-msgstr "输入 scope 名称后按回车键。openid scope 总是会被请求。"
-
-msgid "Invalid scope: %s"
-msgstr "无效的 scope：%s"
-
-msgid "Too many scopes: shorten the list (255 characters maximum)."
-msgstr "scope 过多：请缩短列表（最多 255 个字符）。"
-
-#, php-format
-msgid "This plugin requires PHP %s or later."
-msgstr "此插件需要 PHP %s 或更高版本。"
-
-#, php-format
-msgid "This plugin requires the PHP library %s, normally provided by GLPI."
-msgstr "此插件需要 PHP 库 %s，该库通常由 GLPI 提供。"
-
-msgid "Another active provider already redirects automatically."
-msgstr "另一个已启用的提供商已设置为自动重定向。"
-
-msgid "At least one signature algorithm is mandatory."
-msgstr "至少需要一种签名算法。"
-
-#, php-format
-msgid "Authorization rules using OpenID Connect criteria have been deactivated: %s"
-msgstr "使用 OpenID Connect 条件的授权规则已被停用：%s"
-
-#, php-format
-msgid "Invalid value for the field \"%s\"."
-msgstr "字段“%s”的值无效。"
-
-#, php-format
-msgid "The clock skew must be a number of seconds between 0 and %d."
-msgstr "时钟偏差必须是 0 到 %d 之间的秒数。"
-
-#, php-format
-msgid "The field \"%s\" is too long (255 characters maximum)."
-msgstr "字段“%s”过长（最多 255 个字符）。"
-
-msgid "Unable to encrypt the client secret."
-msgstr "无法加密客户端密钥。"
-
-#, php-format
-msgid "Unsupported signature algorithm: %s"
-msgstr "不支持的签名算法：%s"
-
-msgid "Allow linking privileged accounts"
-msgstr "允许关联特权账户"
-
-msgid "Allowed signing algorithms"
-msgstr "允许的签名算法"
-
-msgid "Automatic redirection"
-msgstr "自动重定向"
-
-msgid "Back-Channel Logout"
-msgstr "后端通道注销"
-
-msgid "Clock skew (seconds)"
-msgstr "时钟偏差（秒）"
-
-msgid "Create unknown users"
-msgstr "创建未知用户"
-
-msgid "First link by username"
-msgstr "通过用户名进行首次关联"
-
-msgid "First link by verified e-mail"
-msgstr "通过已验证的电子邮件进行首次关联"
-
-msgid "Re-authentication"
-msgstr "重新认证"
-
-msgid "Second factor policy"
-msgstr "双因素认证策略"
-
-msgid "The transitional username link cannot be turned back on."
-msgstr "过渡性的用户名关联无法重新启用。"
-
-msgid "Transitional username link"
-msgstr "过渡性用户名关联"
+msgid "e.g. zoneinfo: \"Indian/Reunion\""
+msgstr "例如 zoneinfo：“Asia/Shanghai”"

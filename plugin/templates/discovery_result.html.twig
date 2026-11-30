@@ -1,0 +1,71 @@
+{#
+ # Result of the discovery test, an HTML fragment inserted in the provider form by
+ # public/js/provider-form.js. Every value read from the provider is hostile: auto-escaped, and
+ # URLs are shown as text, never as links.
+ #
+ # success (bool); reason (code of the exception, or null); metadata (Oidc\ProviderMetadata, or
+ # null); usable_algorithms (configured algorithms that can be verified, list of strings).
+ #}
+{% if (success ?? false) and (metadata ?? null) %}
+    <div class="alert alert-success" role="alert">
+        <i class="ti ti-circle-check me-2" aria-hidden="true"></i>
+        <div>{{ __('The provider configuration was read successfully.', 'oidcsso') }}</div>
+    </div>
+
+    {% if usable_algorithms is defined and usable_algorithms is empty %}
+        <div class="alert alert-danger" role="alert">
+            {{ __('None of the allowed signing algorithms can be verified by this server.', 'oidcsso') }}
+        </div>
+    {% elseif metadata.idTokenSigningAlgorithms and usable_algorithms is defined
+        and not (usable_algorithms|filter(a => a in metadata.idTokenSigningAlgorithms)) %}
+        <div class="alert alert-warning" role="alert">
+            {{ __('The provider does not announce any of the allowed signing algorithms.', 'oidcsso') }}
+        </div>
+    {% endif %}
+
+    {% set rows = [
+        {label: __('Issuer', 'oidcsso'), value: metadata.issuer},
+        {label: __('Authorization endpoint', 'oidcsso'), value: metadata.authorizationEndpoint},
+        {label: __('Token endpoint', 'oidcsso'), value: metadata.tokenEndpoint},
+        {label: __('Signing keys (JWKS)', 'oidcsso'), value: metadata.jwksUri},
+        {label: __('UserInfo endpoint', 'oidcsso'), value: metadata.userinfoEndpoint},
+        {label: __('Logout endpoint', 'oidcsso'), value: metadata.endSessionEndpoint},
+        {label: __('Signing algorithms announced', 'oidcsso'), value: metadata.idTokenSigningAlgorithms|join(', ')},
+        {label: __('Issuer parameter in the response (RFC 9207)', 'oidcsso'), value: metadata.issParameterSupported ? __('Yes') : __('No')},
+        {label: __('Back-Channel Logout', 'oidcsso'), value: metadata.backchannelLogoutSupported ? __('Yes') : __('No')},
+    ] %}
+    <dl class="row mb-0">
+        {% for row in rows %}
+            <dt class="col-md-4">{{ row.label }}</dt>
+            <dd class="col-md-8 text-break">{{ row.value ?: __('Not announced', 'oidcsso') }}</dd>
+        {% endfor %}
+    </dl>
+{% else %}
+    {% set code = reason ?? '' %}
+    {% set messages = {
+        'issuer_mismatch_discovery': __('The issuer published by the provider differs from the configured one. Enter it exactly as published, including any trailing slash.', 'oidcsso'),
+        'insecure_url': __('The issuer and every endpoint of the provider must use HTTPS.', 'oidcsso'),
+        'discovery_http_error': __('The provider did not return its configuration. Check the issuer URL.', 'oidcsso'),
+        'discovery_invalid_json': __('The configuration returned by the provider is not valid JSON. Check the issuer URL.', 'oidcsso'),
+        'discovery_invalid_metadata': __('The configuration published by the provider is incomplete or invalid.', 'oidcsso'),
+        'jwks_http_error': __('The signing keys of the provider could not be downloaded.', 'oidcsso'),
+        'jwks_invalid': __('The signing keys published by the provider are invalid.', 'oidcsso'),
+        'pkce_s256_unsupported': __('The provider does not support PKCE with S256, which is required.', 'oidcsso'),
+        'no_client_auth_method': __('The provider offers no supported client authentication method (client_secret_basic or client_secret_post).', 'oidcsso'),
+        'alg_unsupported': __('None of the allowed signing algorithms can be verified by this server.', 'oidcsso'),
+        'jose_unavailable': __('The signature library of GLPI cannot be used: no token can be verified.', 'oidcsso'),
+        'timeout': __('The provider did not answer in time.', 'oidcsso'),
+        'tls': __('The TLS certificate of the provider could not be verified.', 'oidcsso'),
+        'connect_failed': __('The provider could not be reached. Check the address, the network and the proxy settings of GLPI.', 'oidcsso'),
+        'too_large': __('The answer of the provider is too large.', 'oidcsso'),
+        'http_redirect': __('The provider answered with a redirection that is not allowed. Check the issuer URL.', 'oidcsso'),
+        'unknown_provider': __('The provider is unknown or inactive.', 'oidcsso'),
+    } %}
+    <div class="alert alert-danger" role="alert">
+        <i class="ti ti-alert-triangle me-2" aria-hidden="true"></i>
+        <div>
+            <div>{{ messages[code] ?? __('The test failed. See the oidcsso log file for details.', 'oidcsso') }}</div>
+            {% if code %}<div class="mt-1">{{ __('Reference:', 'oidcsso') }} <code>{{ code }}</code></div>{% endif %}
+        </div>
+    </div>
+{% endif %}

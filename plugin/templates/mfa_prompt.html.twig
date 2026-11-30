@@ -1,0 +1,54 @@
+{#
+ # GLPI second factor asked after the provider sign-in (ADR 006). Two sibling forms: verification
+ # and cancellation. Fields posted to verify_url: "totp_code" or "backup_code" (the unused one is
+ # empty). No "redirect" field (architecture §6).
+ #
+ # provider_name, verify_url, cancel_url, csrf_token, failed, rate_limited.
+ #}
+{% extends 'layout/page_card_notlogged.html.twig' %}
+
+{% block header_block %}
+    <h2 class="card-title">{{ __('Two-factor authentication', 'oidcsso') }}</h2>
+{% endblock %}
+
+{% block content_block %}
+    {% if rate_limited ?? false %}
+        <div class="alert alert-warning" role="alert" id="oidcsso-mfa-error">
+            {{ __('Too many attempts. Wait a few minutes, then try again.', 'oidcsso') }}
+        </div>
+    {% elseif failed ?? false %}
+        <div class="alert alert-danger" role="alert" id="oidcsso-mfa-error">
+            {{ __('This code is not valid.', 'oidcsso') }}
+        </div>
+    {% endif %}
+
+    <p>{{ __('You signed in with %s. Enter the code of your authenticator app to open your GLPI session.', 'oidcsso')|format(provider_name) }}</p>
+
+    <form method="post" action="{{ verify_url }}" autocomplete="off" data-submit-once>
+        {% if csrf_token ?? '' %}
+            <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token }}" />
+        {% endif %}
+        <div class="mb-3">
+            <label class="form-label" for="oidcsso_totp_code">{{ __('Authentication code', 'oidcsso') }}</label>
+            <input type="text" class="form-control" id="oidcsso_totp_code" name="totp_code" inputmode="numeric"
+                   autocomplete="one-time-code" maxlength="16" autofocus
+                   {% if (failed ?? false) or (rate_limited ?? false) %}aria-describedby="oidcsso-mfa-error"{% endif %} />
+        </div>
+        <details class="mb-3">
+            <summary>{{ __('Use a backup code', 'oidcsso') }}</summary>
+            <div class="mt-2">
+                <label class="form-label" for="oidcsso_backup_code">{{ __('Backup code', 'oidcsso') }}</label>
+                <input type="text" class="form-control" id="oidcsso_backup_code" name="backup_code" maxlength="64"
+                       autocapitalize="off" spellcheck="false" />
+            </div>
+        </details>
+        <button type="submit" class="btn btn-primary w-100">{{ __('Verify', 'oidcsso') }}</button>
+    </form>
+
+    <form method="post" action="{{ cancel_url }}" class="mt-2" data-submit-once>
+        {% if csrf_token ?? '' %}
+            <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token }}" />
+        {% endif %}
+        <button type="submit" class="btn btn-outline-secondary w-100">{{ __('Cancel sign-in', 'oidcsso') }}</button>
+    </form>
+{% endblock %}

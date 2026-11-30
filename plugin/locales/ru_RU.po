@@ -8,23 +8,111 @@ msgstr ""
 "Language: ru_RU\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
+msgid "%1$s created by OpenID Connect provider %2$s"
+msgstr "%1$s: учётная запись создана провайдером OpenID Connect %2$s"
+
+msgid "%1$s linked to an identity of OpenID Connect provider %2$s (method: %3$s)"
+msgstr "%1$s: привязка к удостоверению провайдера OpenID Connect %2$s (способ: %3$s)"
+
+msgid "%1$s logged in with OpenID Connect provider %2$s from IP %3$s"
+msgstr "%1$s: вход через провайдера OpenID Connect %2$s с IP %3$s"
+
+msgid "%1$s logged in with OpenID Connect provider %2$s from IP %3$s (second factor delegated to the provider)"
+msgstr "%1$s: вход через провайдера OpenID Connect %2$s с IP %3$s (второй фактор передан провайдеру)"
+
+msgid "%d user is not linked yet."
+msgid_plural "%d users are not linked yet."
+msgstr[0] "%d пользователь ещё не привязан."
+msgstr[1] "%d пользователя ещё не привязаны."
+msgstr[2] "%d пользователей ещё не привязаны."
+
 msgid "A provider with the same issuer and client ID already exists."
 msgstr "Провайдер с таким же издателем (issuer) и идентификатором клиента уже существует."
+
+msgid "Algorithms accepted for the signature of the tokens. Keep only those the provider uses (RS256 in most cases)."
+msgstr "Алгоритмы, допустимые для подписи токенов. Оставьте только те, что использует провайдер (в большинстве случаев RS256)."
+
+msgid "Allow linking privileged accounts"
+msgstr "Разрешить привязку привилегированных учётных записей"
+
+msgid "Allowed signing algorithms"
+msgstr "Разрешённые алгоритмы подписи"
+
+msgid "Also allows these first links for accounts that can change the configuration, profiles, users or authorization rules. Disabled by default."
+msgstr "Разрешает такую первую привязку и для учётных записей, которые могут изменять конфигурацию, профили, пользователей или правила авторизации. По умолчанию отключено."
 
 msgid "An inactive provider is not offered on the login page."
 msgstr "Неактивный провайдер не предлагается на странице входа."
 
+msgid "Another active provider already redirects automatically."
+msgstr "Другой активный провайдер уже выполняет автоматическое перенаправление."
+
+msgid "Apply the authorization rules on each login"
+msgstr "Применять правила полномочий при каждом входе"
+
+msgid "As the rules are applied at each login, the dynamic profiles of existing users are withdrawn unless another rule grants them."
+msgstr "Поскольку правила применяются при каждом входе, динамические профили существующих пользователей отзываются, если их не выдаёт другое правило."
+
+msgid "At least one signature algorithm is mandatory."
+msgstr "Необходимо указать хотя бы один алгоритм подписи."
+
+msgid "At the first login, links the identity to the only existing user that owns the same e-mail address, if the provider declares it verified. Disabled by default."
+msgstr "При первом входе привязывает удостоверение к единственному существующему пользователю с тем же адресом электронной почты, если провайдер объявляет его подтверждённым. По умолчанию отключено."
+
+msgid "Enabled by default. At the first login, links the identity to the only existing user with the same username; the username is used only this once, then the link to the identity is permanent. Privileged accounts are never linked this way unless the option below is enabled. Turn it off if users can choose their own username at the provider: anyone could then take over the GLPI account of that name."
+msgstr "Включено по умолчанию. При первом входе привязывает удостоверение к единственному существующему пользователю с тем же логином; логин используется только один раз, затем связь с удостоверением становится постоянной. Привилегированные учётные записи так никогда не привязываются, если не включена следующая опция. Отключите, если пользователи могут сами выбирать логин у провайдера: иначе любой сможет завладеть учётной записью GLPI с таким именем."
+
 msgid "Attribute mapping"
 msgstr "Сопоставление атрибутов"
 
+msgid "Authentication code"
+msgstr "Код аутентификации"
+
+msgid "Authorization endpoint"
+msgstr "Конечная точка авторизации"
+
+msgid "Authorization management"
+msgstr "Управление полномочиями"
+
+#, php-format
+msgid "Authorization rules using OpenID Connect criteria have been deactivated: %s"
+msgstr "Правила авторизации, использующие критерии OpenID Connect, отключены: %s"
+
+msgid "Automatic redirection"
+msgstr "Автоматическое перенаправление"
+
 msgid "Back to the login page"
 msgstr "Вернуться на страницу входа"
+
+msgid "Back-Channel Logout"
+msgstr "Выход по обратному каналу (Back-Channel)"
+
+msgid "Back-channel logout URI to register on the provider"
+msgstr "URI выхода по обратному каналу для регистрации у провайдера"
+
+msgid "Back-channel logout from OpenID Connect provider %1$s: %2$d session(s) revoked"
+msgstr "Выход по обратному каналу от провайдера OpenID Connect %1$s: отозвано сеансов: %2$d"
+
+msgid "Backup code"
+msgstr "Резервный код"
+
+msgid "Cancel sign-in"
+msgstr "Отменить вход"
+
+msgid "Checks the signature of the ID token against the provider keys (JWKS). Disabled by default: the token is then trusted as received from the token endpoint over TLS, and only its claims (issuer, audience, expiry, nonce) are checked."
+msgstr "Проверяет подпись ID-токена по ключам провайдера (JWKS). По умолчанию отключено: токен считается доверенным, как полученный от token-эндпоинта по TLS, и проверяются только его claims (издатель, аудитория, срок действия, nonce)."
+
+msgid "Claims usable in rules"
+msgstr "Claim, доступные в правилах"
 
 msgid "Client ID"
 msgstr "Идентификатор клиента"
 
 msgid "Client secret"
 msgstr "Секрет клиента"
+
+msgid "Clock skew (seconds)"
+msgstr "Расхождение часов (в секундах)"
 
 msgid "Continue"
 msgstr "Продолжить"
@@ -35,11 +123,26 @@ msgstr "Скопировано"
 msgid "Copy"
 msgstr "Копировать"
 
+msgid "Create unknown users"
+msgstr "Создавать неизвестных пользователей"
+
+msgid "Creates a GLPI user at the first login of an unknown identity. Otherwise the login is refused."
+msgstr "Создаёт пользователя GLPI при первом входе неизвестного удостоверения. Иначе во входе будет отказано."
+
+msgid "Criteria available in the rules"
+msgstr "Критерии, доступные в правилах"
+
 msgid "Email"
 msgstr "Эл. почта"
 
 msgid "Enter the issuer, not the discovery URL (without /.well-known/openid-configuration)."
 msgstr "Укажите издателя (issuer), а не URL обнаружения (без /.well-known/openid-configuration)."
+
+msgid "First link by username"
+msgstr "Первая привязка по имени пользователя"
+
+msgid "First link by verified e-mail"
+msgstr "Первая привязка по подтверждённому адресу электронной почты"
 
 msgid "First name"
 msgstr "Имя"
@@ -47,8 +150,14 @@ msgstr "Имя"
 msgid "Free text"
 msgstr "Произвольный текст"
 
+msgid "GLPI 12 only: asks the provider to authenticate the user again before sensitive actions. Otherwise GLPI only asks for a confirmation."
+msgstr "Только GLPI 12: перед важными действиями провайдер повторно аутентифицирует пользователя. Иначе GLPI запрашивает только подтверждение."
+
 msgid "GLPI attribute"
 msgstr "Атрибут GLPI"
+
+msgid "GLPI second factor when enabled on the account"
+msgstr "Второй фактор GLPI, если он включён для учётной записи"
 
 msgid "ISO 8601 date or Unix timestamp"
 msgstr "Дата ISO 8601 или метка времени Unix"
@@ -63,8 +172,18 @@ msgstr "Провайдер идентификации"
 msgid "Invalid claim name: %s"
 msgstr "Недопустимое имя claim: %s"
 
+msgid "Invalid scope: %s"
+msgstr "Недопустимый scope: %s"
+
+#, php-format
+msgid "Invalid value for the field \"%s\"."
+msgstr "Недопустимое значение поля «%s»."
+
 msgid "Issuer"
 msgstr "Издатель (issuer)"
+
+msgid "Issuer parameter in the response (RFC 9207)"
+msgstr "Параметр issuer в ответе (RFC 9207)"
 
 msgid "Language"
 msgstr "Язык"
@@ -75,6 +194,18 @@ msgstr "Фамилия"
 msgid "Leave empty to keep the current secret."
 msgstr "Оставьте пустым, чтобы сохранить текущий секрет."
 
+msgid "Lets the provider end GLPI sessions by calling the back-channel logout URI. On GLPI 11 a session ends at the next request of the browser."
+msgstr "Позволяет провайдеру завершать сеансы GLPI, вызывая URI выхода по обратному каналу. В GLPI 11 сеанс завершается при следующем запросе браузера."
+
+msgid "Linked to an identity of OpenID Connect provider %1$s (method: %2$s)"
+msgstr "Привязка к удостоверению провайдера OpenID Connect %1$s (способ: %2$s)"
+
+msgid "Logout"
+msgstr "Выход"
+
+msgid "Logout endpoint"
+msgstr "Конечная точка выхода"
+
 msgid "Match each GLPI user attribute with the OIDC claim that provides it (ID token, completed by UserInfo). Only the username is mandatory."
 msgstr "Сопоставьте каждый атрибут пользователя GLPI с claim OIDC, который его предоставляет (ID-токен, дополненный UserInfo). Обязателен только логин."
 
@@ -84,11 +215,29 @@ msgstr "Мобильный телефон"
 msgid "Nickname"
 msgstr "Псевдоним"
 
+msgid "No action"
+msgstr "Нет действий"
+
+msgid "No active rule with an action uses an OpenID Connect criterion: the claims grant nothing."
+msgstr "Ни одно активное правило с действием не использует критерий OpenID Connect: claim ничего не выдают."
+
+msgid "None of the allowed signing algorithms can be verified by this server."
+msgstr "Этот сервер не может проверить ни один из разрешённых алгоритмов подписи."
+
+msgid "Not announced"
+msgstr "Не объявлено"
+
+msgid "Not supported by this server"
+msgstr "Не поддерживается этим сервером"
+
 msgid "Not synchronized"
 msgstr "Не синхронизируется"
 
 msgid "OIDC claim"
 msgstr "Claim OIDC"
+
+msgid "OIDC claim: %s"
+msgstr "Claim OIDC: %s"
 
 msgid "OIDC identity provider"
 msgid_plural "OIDC identity providers"
@@ -96,14 +245,50 @@ msgstr[0] "Провайдер идентификации OIDC"
 msgstr[1] "Провайдера идентификации OIDC"
 msgstr[2] "Провайдеров идентификации OIDC"
 
+msgid "OIDC provider"
+msgstr "Провайдер OIDC"
+
+msgid "On GLPI logout, also ends the session on the provider (RP-Initiated Logout). Requires the provider to expose an end_session_endpoint and the post-logout redirect URI below to be registered there. Disabled by default."
+msgstr "При выходе из GLPI завершает и сеанс у провайдера (RP-Initiated Logout). Провайдер должен предоставлять end_session_endpoint, а указанный ниже URI перенаправления после выхода должен быть у него зарегистрирован. По умолчанию отключено."
+
+msgid "Only needed when Back-Channel Logout is enabled."
+msgstr "Требуется только если включён выход по обратному каналу."
+
+msgid "OpenID Connect login refused (provider %1$s, reason %2$s) from IP %3$s"
+msgstr "Вход через OpenID Connect отклонён (провайдер %1$s, причина %2$s) с IP %3$s"
+
+msgid "OpenID Connect login refused for %1$s (provider %2$s, reason %3$s) from IP %4$s"
+msgstr "Вход через OpenID Connect отклонён для %1$s (провайдер %2$s, причина %3$s) с IP %4$s"
+
+msgid "OpenID Connect re-authentication refused for %1$s from IP %2$s"
+msgstr "Повторная аутентификация OpenID Connect отклонена для %1$s с IP %2$s"
+
 msgid "Phone"
 msgstr "Телефон"
 
 msgid "Phone 2"
 msgstr "Телефон 2"
 
+msgid "Post-logout redirect URI to register on the provider"
+msgstr "URI перенаправления после выхода для регистрации у провайдера"
+
+msgid "Profiles, entities, groups, default values and login refusal are granted by the GLPI authorization rules, from the claims declared below."
+msgstr "Профили, сущности, группы, значения по умолчанию и запрет входа выдаются правилами полномочий GLPI на основе объявленных ниже claim."
+
+msgid "Re-applies the GLPI authorization rules at every login: profiles, entities, groups and default values. Otherwise they are only applied at creation. A login refusal rule always applies. Disabled by default."
+msgstr "Заново применяет правила полномочий GLPI при каждом входе: профили, сущности, группы и значения по умолчанию. Иначе они применяются только при создании. Правило запрета входа действует всегда. По умолчанию отключено."
+
+msgid "Re-authentication"
+msgstr "Повторная аутентификация"
+
+msgid "Reads the configuration published by the provider. The saved settings are tested: save your changes first."
+msgstr "Читает конфигурацию, опубликованную провайдером. Проверяются сохранённые параметры: сначала сохраните изменения."
+
 msgid "Redirect URI to register on the provider"
 msgstr "URI перенаправления для регистрации у провайдера"
+
+msgid "Reference:"
+msgstr "Код ошибки:"
 
 msgid "Registration number"
 msgstr "Табельный номер"
@@ -114,15 +299,51 @@ msgstr "Регистрация у провайдера"
 msgid "Required"
 msgstr "Обязательно"
 
+msgid "Rules using OpenID Connect criteria"
+msgstr "Правила с критериями OpenID Connect"
+
 msgid "Scopes"
 msgstr "Scopes"
+
+msgid "Second factor policy"
+msgstr "Политика второго фактора"
+
+msgid "Secret issued by the provider for this client. It is stored encrypted and never displayed again."
+msgstr "Секрет, выданный провайдером для этого клиента. Хранится в зашифрованном виде и больше не отображается."
+
+msgid "Sends visitors of the login page straight to this provider. The local login form stays available at /index.php?noAUTO=1. One active provider at most."
+msgstr "Сразу перенаправляет посетителей страницы входа к этому провайдеру. Форма локального входа остаётся доступной по адресу /index.php?noAUTO=1. Не более одного активного провайдера."
+
+msgid "Session of %1$s ended after a logout notice of OpenID Connect provider %2$s"
+msgstr "Сеанс %1$s завершён после уведомления о выходе от провайдера OpenID Connect %2$s"
+
+msgid "Sign in again"
+msgstr "Войти снова"
 
 #, php-format
 msgid "Sign in with %s"
 msgstr "Войти через %s"
 
+msgid "Sign in with a GLPI account"
+msgstr "Войти с учётной записью GLPI"
+
 msgid "Sign in with an external provider"
 msgstr "Войти через внешнего провайдера"
+
+msgid "Sign out from the provider on logout"
+msgstr "Также завершать сеанс у провайдера"
+
+msgid "Sign-in"
+msgstr "Вход"
+
+msgid "Signing algorithms announced"
+msgstr "Объявленные алгоритмы подписи"
+
+msgid "Signing in…"
+msgstr "Выполняется вход…"
+
+msgid "Signing keys (JWKS)"
+msgstr "Ключи подписи (JWKS)"
 
 msgid "Single sign-on failed."
 msgstr "Не удалось выполнить единый вход."
@@ -133,30 +354,194 @@ msgstr "Единый вход временно недоступен."
 msgid "Synchronize the user on each login"
 msgstr "Синхронизировать пользователя при каждом входе"
 
+msgid "Test discovery"
+msgstr "Проверить обнаружение"
+
+msgid "Test in progress…"
+msgstr "Выполняется проверка…"
+
+msgid "The TLS certificate of the provider could not be verified."
+msgstr "Не удалось проверить TLS-сертификат провайдера."
+
+msgid "The answer of the provider is too large."
+msgstr "Ответ провайдера слишком велик."
+
 msgid "The client secret is mandatory."
 msgstr "Секрет клиента обязателен."
+
+#, php-format
+msgid "The clock skew must be a number of seconds between 0 and %d."
+msgstr "Расхождение часов должно быть числом секунд от 0 до %d."
+
+msgid "The configuration published by the provider is incomplete or invalid."
+msgstr "Конфигурация, опубликованная провайдером, неполна или недопустима."
+
+msgid "The configuration returned by the provider is not valid JSON. Check the issuer URL."
+msgstr "Конфигурация, возвращённая провайдером, не является допустимым JSON. Проверьте URL издателя."
 
 #, php-format
 msgid "The field \"%s\" is mandatory."
 msgstr "Поле «%s» обязательно."
 
+#, php-format
+msgid "The field \"%s\" is too long (255 characters maximum)."
+msgstr "Поле «%s» слишком длинное (не более 255 символов)."
+
+msgid "The issuer and every endpoint of the provider must use HTTPS."
+msgstr "Издатель и все конечные точки провайдера должны использовать HTTPS."
+
 msgid "The issuer must be an HTTPS URL without query or fragment."
 msgstr "Издатель (issuer) должен быть URL HTTPS без параметров и фрагмента."
+
+msgid "The issuer published by the provider differs from the configured one. Enter it exactly as published, including any trailing slash."
+msgstr "Издатель, опубликованный провайдером, отличается от настроенного. Введите его точно в опубликованном виде, включая косую черту в конце."
+
+msgid "The provider answered with a redirection that is not allowed. Check the issuer URL."
+msgstr "Провайдер ответил недопустимым перенаправлением. Проверьте URL издателя."
+
+msgid "The provider configuration was read successfully."
+msgstr "Конфигурация провайдера успешно прочитана."
+
+msgid "The provider could not be reached. Check the address, the network and the proxy settings of GLPI."
+msgstr "Провайдер недоступен. Проверьте адрес, сеть и настройки прокси GLPI."
+
+msgid "The provider did not answer in time."
+msgstr "Провайдер не ответил вовремя."
+
+msgid "The provider did not return its configuration. Check the issuer URL."
+msgstr "Провайдер не вернул свою конфигурацию. Проверьте URL издателя."
+
+msgid "The provider does not announce any of the allowed signing algorithms."
+msgstr "Провайдер не объявляет ни одного из разрешённых алгоритмов подписи."
+
+msgid "The provider does not support PKCE with S256, which is required."
+msgstr "Провайдер не поддерживает обязательный PKCE с S256."
+
+msgid "The provider is unknown or inactive."
+msgstr "Провайдер неизвестен или неактивен."
+
+msgid "The provider offers no supported client authentication method (client_secret_basic or client_secret_post)."
+msgstr "Провайдер не предлагает поддерживаемого способа аутентификации клиента (client_secret_basic или client_secret_post)."
+
+msgid "The signature library of GLPI cannot be used: no token can be verified."
+msgstr "Библиотеку подписи GLPI использовать нельзя: ни один токен не может быть проверен."
+
+msgid "The signing keys of the provider could not be downloaded."
+msgstr "Не удалось загрузить ключи подписи провайдера."
+
+msgid "The signing keys published by the provider are invalid."
+msgstr "Ключи подписи, опубликованные провайдером, недопустимы."
+
+msgid "The test could not be run. Reload the page and try again."
+msgstr "Не удалось выполнить проверку. Перезагрузите страницу и повторите попытку."
+
+msgid "The test failed. See the oidcsso log file for details."
+msgstr "Проверка не пройдена. Подробности в файле журнала oidcsso."
+
+msgid "The transitional username link cannot be turned back on."
+msgstr "Переходную привязку по имени пользователя нельзя включить повторно."
 
 msgid "The username attribute mapping is mandatory."
 msgstr "Сопоставление логина обязательно."
 
+msgid "The verification of the second factor has expired or has been cancelled. Sign in again."
+msgstr "Проверка второго фактора истекла или отменена. Войдите снова."
+
+msgid "This code is not valid."
+msgstr "Неверный код."
+
+#, php-format
+msgid "This plugin requires PHP %s or later."
+msgstr "Для этого плагина требуется PHP %s или новее."
+
+#, php-format
+msgid "This plugin requires the PHP library %s, normally provided by GLPI."
+msgstr "Для этого плагина требуется библиотека PHP %s, которая обычно поставляется вместе с GLPI."
+
 msgid "Time zone"
 msgstr "Часовой пояс"
 
-msgid "URL of the OpenID Provider (iss). Must exactly match the \"iss\" claim of its tokens."
-msgstr "URL провайдера OpenID (iss). Должен точно совпадать с claim «iss» его токенов."
+msgid "To confirm this action, you will be sent to your identity provider to authenticate again."
+msgstr "Чтобы подтвердить это действие, вы будете перенаправлены к поставщику удостоверений для повторной аутентификации."
+
+msgid "Token endpoint"
+msgstr "Конечная точка токенов"
+
+msgid "Token validation"
+msgstr "Проверка токенов"
+
+msgid "Tolerated time difference between GLPI and the provider, from 0 to 300 seconds."
+msgstr "Допустимая разница во времени между GLPI и провайдером, от 0 до 300 секунд."
+
+msgid "Too many attempts. Wait a few minutes, then try again."
+msgstr "Слишком много попыток. Подождите несколько минут и повторите."
+
+msgid "Too many claims: shorten the list (255 characters maximum)."
+msgstr "Слишком много claim: сократите список (не более 255 символов)."
+
+msgid "Too many scopes: shorten the list (255 characters maximum)."
+msgstr "Слишком много scope: сократите список (не более 255 символов)."
+
+msgid "Too many second factor attempts for %1$s after an OpenID Connect login from IP %2$s"
+msgstr "Слишком много попыток ввода второго фактора для %1$s после входа через OpenID Connect с IP %2$s"
+
+msgid "Transition from an earlier version: users who are not linked yet are found by their username at their next login. Turn this link off once they have logged in. It cannot be turned back on."
+msgstr "Переход с предыдущей версии: ещё не привязанные пользователи при следующем входе находятся по логину. Отключите эту привязку после того, как они войдут. Включить её снова будет нельзя."
+
+msgid "Transitional username link"
+msgstr "Переходная привязка по имени пользователя"
+
+msgid "Trust the provider only if it enforces multi-factor authentication itself: the GLPI second factor is then skipped."
+msgstr "Доверяйте провайдеру, только если он сам требует многофакторную аутентификацию: тогда второй фактор GLPI пропускается."
+
+msgid "Trust the provider: no GLPI second factor"
+msgstr "Доверять провайдеру: без второго фактора GLPI"
+
+msgid "Try again"
+msgstr "Повторить"
+
+msgid "Two-factor authentication"
+msgstr "Двухфакторная аутентификация"
+
+msgid "Two-factor authentication is mandatory for your account but is not set up. Contact your administrator."
+msgstr "Для вашей учётной записи обязательна двухфакторная аутентификация, но она не настроена. Обратитесь к администратору."
+
+msgid "Two-factor authentication is mandatory for your account: set it up from your preferences before the end of the grace period."
+msgstr "Для вашей учётной записи обязательна двухфакторная аутентификация: настройте её в личных настройках до окончания льготного периода."
+
+msgid "Type a claim name"
+msgstr "Введите имя claim"
+
+msgid "Type a claim name then press Enter (letters, digits and _ . : / - only). Save the form: each claim becomes a criterion of the authorization rules."
+msgstr "Введите имя claim и нажмите Enter (только буквы, цифры и _ . : / -). Сохраните форму: каждый claim станет критерием правил полномочий."
+
+msgid "Type a scope name"
+msgstr "Введите имя scope"
+
+msgid "Type a scope name then press Enter. The openid scope is always requested."
+msgstr "Введите имя scope и нажмите Enter. Scope openid запрашивается всегда."
+
+msgid "URL of the OpenID Provider. It must be exactly the \"iss\" value of its tokens, including any trailing slash."
+msgstr "URL провайдера OpenID. Он должен в точности совпадать со значением «iss» в его токенах, включая косую черту в конце."
+
+msgid "Unable to encrypt the client secret."
+msgstr "Не удалось зашифровать секрет клиента."
+
+#, php-format
+msgid "Unsupported signature algorithm: %s"
+msgstr "Неподдерживаемый алгоритм подписи: %s"
 
 msgid "Updates the mapped attributes of an existing GLPI user at every login (empty claims never erase a value). Disabled by default."
 msgstr "При каждом входе обновляет сопоставленные атрибуты существующего пользователя GLPI (пустой claim никогда не стирает значение). По умолчанию отключено."
 
-msgid "User provisioning"
-msgstr "Подготовка пользователей"
+msgid "Use a backup code"
+msgstr "Использовать резервный код"
+
+msgid "User accounts"
+msgstr "Учётные записи пользователей"
+
+msgid "UserInfo endpoint"
+msgstr "Конечная точка UserInfo"
 
 msgid "Username"
 msgstr "Логин"
@@ -167,47 +552,11 @@ msgstr "Действителен с"
 msgid "Valid until"
 msgstr "Действителен до"
 
-msgid "e.g. locale: \"fr\", \"fr-FR\" or \"fr_FR\""
-msgstr "напр. locale: «ru», «ru-RU» или «ru_RU»"
-
-msgid "e.g. zoneinfo: \"Indian/Reunion\""
-msgstr "напр. zoneinfo: «Europe/Moscow»"
-
 msgid "Validate Signatures"
 msgstr "Проверять подписи"
 
-msgid "Checks the signature of the ID token against the provider keys (JWKS). Disabled by default: the token is then trusted as received from the token endpoint over TLS, and only its claims (issuer, audience, expiry, nonce) are checked."
-msgstr "Проверяет подпись ID-токена по ключам провайдера (JWKS). По умолчанию отключено: токен считается доверенным, как полученный от token-эндпоинта по TLS, и проверяются только его claims (издатель, аудитория, срок действия, nonce)."
-
-msgid "Sign out from the provider on logout"
-msgstr "Также завершать сеанс у провайдера"
-
-msgid "On GLPI logout, also ends the session on the provider (RP-Initiated Logout) and returns to the login page. Requires the provider to expose an end_session_endpoint and the URI below to be registered there. Disabled by default."
-msgstr "При выходе из GLPI также завершает сеанс у провайдера (RP-Initiated Logout) и возвращает на страницу входа. Требуется, чтобы провайдер предоставлял end_session_endpoint, а указанный ниже URI был у него зарегистрирован. По умолчанию отключено."
-
-msgid "Post-logout redirect URI to register on the provider"
-msgstr "URI перенаправления после выхода для регистрации у провайдера"
-
-msgid "Authorization management"
-msgstr "Управление полномочиями"
-
-msgid "Claims usable in rules"
-msgstr "Claim, доступные в правилах"
-
-msgid "OIDC provider"
-msgstr "Провайдер OIDC"
-
-msgid "OIDC claim: %s"
-msgstr "Claim OIDC: %s"
-
-msgid "A GLPI user is created at first login. Attributes are only set at creation, unless synchronization is enabled."
-msgstr "Пользователь GLPI создаётся при первом входе. Атрибуты задаются только при создании, если не включена синхронизация."
-
-msgid "Apply the authorization rules on each login"
-msgstr "Применять правила полномочий при каждом входе"
-
-msgid "Re-applies the GLPI authorization rules at every login: profiles, entities, groups and default values. Otherwise they are only applied at creation. A login refusal rule always applies. Disabled by default."
-msgstr "Заново применяет правила полномочий GLPI при каждом входе: профили, сущности, группы и значения по умолчанию. Иначе они применяются только при создании. Правило запрета входа действует всегда. По умолчанию отключено."
+msgid "Verify"
+msgstr "Проверить"
 
 msgid "When the authorization rules are applied at login, also removes the dynamic groups that the rules no longer grant. Groups added manually are never touched. Disabled by default."
 msgstr "Когда правила полномочий применяются при входе, также удаляет динамические группы, которые правила больше не выдают. Группы, добавленные вручную, не изменяются. По умолчанию отключено."
@@ -215,114 +564,23 @@ msgstr "Когда правила полномочий применяются п
 msgid "Withdraw obsolete groups on each login"
 msgstr "Удалять устаревшие группы при каждом входе"
 
-msgid "Profiles, entities, groups, default values and login refusal are granted by the GLPI authorization rules, from the claims declared below."
-msgstr "Профили, сущности, группы, значения по умолчанию и запрет входа выдаются правилами полномочий GLPI на основе объявленных ниже claim."
+msgid "Wrong second factor code for %1$s after an OpenID Connect login from IP %2$s"
+msgstr "Неверный код второго фактора для %1$s после входа через OpenID Connect с IP %2$s"
 
-msgid "No active rule with an action uses an OpenID Connect criterion: the claims grant nothing."
-msgstr "Ни одно активное правило с действием не использует критерий OpenID Connect: claim ничего не выдают."
+msgid "You are signed out"
+msgstr "Вы вышли из системы"
 
-msgid "As the rules are applied at each login, the dynamic profiles of existing users are withdrawn unless another rule grants them."
-msgstr "Поскольку правила применяются при каждом входе, динамические профили существующих пользователей отзываются, если их не выдаёт другое правило."
+msgid "You could not be signed in. Try again, or contact your administrator with the reference below."
+msgstr "Не удалось выполнить вход. Повторите попытку или сообщите администратору код ошибки, указанный ниже."
 
-msgid "Criteria available in the rules"
-msgstr "Критерии, доступные в правилах"
+msgid "You signed in with %s. Enter the code of your authenticator app to open your GLPI session."
+msgstr "Вы вошли через %s. Введите код из приложения-аутентификатора, чтобы открыть сеанс GLPI."
 
-msgid "Rules using OpenID Connect criteria"
-msgstr "Правила с критериями OpenID Connect"
+msgid "Your GLPI session is closed."
+msgstr "Ваш сеанс GLPI завершён."
 
-msgid "No action"
-msgstr "Нет действий"
+msgid "e.g. locale: \"fr\", \"fr-FR\" or \"fr_FR\""
+msgstr "напр. locale: «ru», «ru-RU» или «ru_RU»"
 
-msgid "Type a claim name"
-msgstr "Введите имя claim"
-
-msgid "Type a claim name then press Enter (letters, digits and _ . : / - only). Save the form: each claim becomes a criterion of the authorization rules."
-msgstr "Введите имя claim и нажмите Enter (только буквы, цифры и _ . : / -). Сохраните форму: каждый claim станет критерием правил полномочий."
-
-msgid "Too many claims: shorten the list (255 characters maximum)."
-msgstr "Слишком много claim: сократите список (не более 255 символов)."
-
-msgid "Type a scope name"
-msgstr "Введите имя scope"
-
-msgid "Type a scope name then press Enter. The openid scope is always requested."
-msgstr "Введите имя scope и нажмите Enter. Scope openid запрашивается всегда."
-
-msgid "Invalid scope: %s"
-msgstr "Недопустимый scope: %s"
-
-msgid "Too many scopes: shorten the list (255 characters maximum)."
-msgstr "Слишком много scope: сократите список (не более 255 символов)."
-
-#, php-format
-msgid "This plugin requires PHP %s or later."
-msgstr "Для этого плагина требуется PHP %s или новее."
-
-#, php-format
-msgid "This plugin requires the PHP library %s, normally provided by GLPI."
-msgstr "Для этого плагина требуется библиотека PHP %s, которая обычно поставляется вместе с GLPI."
-
-msgid "Another active provider already redirects automatically."
-msgstr "Другой активный провайдер уже выполняет автоматическое перенаправление."
-
-msgid "At least one signature algorithm is mandatory."
-msgstr "Необходимо указать хотя бы один алгоритм подписи."
-
-#, php-format
-msgid "Authorization rules using OpenID Connect criteria have been deactivated: %s"
-msgstr "Правила авторизации, использующие критерии OpenID Connect, отключены: %s"
-
-#, php-format
-msgid "Invalid value for the field \"%s\"."
-msgstr "Недопустимое значение поля «%s»."
-
-#, php-format
-msgid "The clock skew must be a number of seconds between 0 and %d."
-msgstr "Расхождение часов должно быть числом секунд от 0 до %d."
-
-#, php-format
-msgid "The field \"%s\" is too long (255 characters maximum)."
-msgstr "Поле «%s» слишком длинное (не более 255 символов)."
-
-msgid "Unable to encrypt the client secret."
-msgstr "Не удалось зашифровать секрет клиента."
-
-#, php-format
-msgid "Unsupported signature algorithm: %s"
-msgstr "Неподдерживаемый алгоритм подписи: %s"
-
-msgid "Allow linking privileged accounts"
-msgstr "Разрешить привязку привилегированных учётных записей"
-
-msgid "Allowed signing algorithms"
-msgstr "Разрешённые алгоритмы подписи"
-
-msgid "Automatic redirection"
-msgstr "Автоматическое перенаправление"
-
-msgid "Back-Channel Logout"
-msgstr "Выход по обратному каналу (Back-Channel)"
-
-msgid "Clock skew (seconds)"
-msgstr "Расхождение часов (в секундах)"
-
-msgid "Create unknown users"
-msgstr "Создавать неизвестных пользователей"
-
-msgid "First link by username"
-msgstr "Первая привязка по имени пользователя"
-
-msgid "First link by verified e-mail"
-msgstr "Первая привязка по подтверждённому адресу электронной почты"
-
-msgid "Re-authentication"
-msgstr "Повторная аутентификация"
-
-msgid "Second factor policy"
-msgstr "Политика второго фактора"
-
-msgid "The transitional username link cannot be turned back on."
-msgstr "Переходную привязку по имени пользователя нельзя включить повторно."
-
-msgid "Transitional username link"
-msgstr "Переходная привязка по имени пользователя"
+msgid "e.g. zoneinfo: \"Indian/Reunion\""
+msgstr "напр. zoneinfo: «Europe/Moscow»"

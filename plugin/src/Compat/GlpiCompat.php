@@ -78,4 +78,15 @@ interface GlpiCompat
     public function completeReAuth(): Response;
 
     public function reAuthFailedUrl(): string;
+
+    /**
+     * GLPI 12: asks the core to re-authenticate the user when $itemtype requires it, instead of
+     * letting the right check answer "access denied". No-op on GLPI 11. Call it before any output
+     * and before the right check.
+     *
+     * @param class-string<\CommonGLPI> $itemtype
+     *
+     * @throws \Glpi\Exception\RedirectException when a re-authentication is needed (GLPI 12)
+     */
+    public function checkReAuthentication(string $itemtype): void;
 }

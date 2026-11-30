@@ -24,7 +24,7 @@ final class ProviderValidationTest extends ProviderTestBase
         $fields = $this->add()->fields;
 
         $expected = [
-            'provision_users' => 1, 'legacy_username_link' => 0, 'link_by_email' => 0, 'link_by_username' => 0,
+            'provision_users' => 1, 'legacy_username_link' => 0, 'link_by_email' => 0, 'link_by_username' => 1,
             'link_privileged' => 0, 'is_auto_redirect' => 0, 'backchannel_logout_enabled' => 0, 'reauth_enabled' => 1,
             'clock_skew' => 60, 'signing_algs' => 'RS256', 'mfa_policy' => 'glpi_totp',
         ];

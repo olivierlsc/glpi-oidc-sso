@@ -1,0 +1,20 @@
+{#
+ # Sign-in links, rendered by the "display_login" hook INSIDE the core login form: links only,
+ # never a <form> nor a submit button.
+ #
+ # providers: list of {name, url, auto}. "url" keeps the "redirect" parameter; "auto" marks the
+ # provider that public/js/auto-redirect.js follows.
+ #}
+{% if providers|default([]) %}
+    <div class="oidcsso-login-providers mx-auto mt-4" role="group" aria-labelledby="oidcsso-login-title">
+        <div class="card-header mb-4">
+            <h2 class="mx-auto" id="oidcsso-login-title">{{ __('Sign in with an external provider', 'oidcsso') }}</h2>
+        </div>
+        {% for provider in providers %}
+            <a class="btn btn-primary w-100 mb-2" href="{{ provider.url }}"{% if provider.auto ?? false %} data-oidcsso-auto{% endif %}>
+                <i class="ti ti-shield-lock me-1" aria-hidden="true"></i>
+                {{ __('Sign in with %s', 'oidcsso')|format(provider.name) }}
+            </a>
+        {% endfor %}
+    </div>
+{% endif %}

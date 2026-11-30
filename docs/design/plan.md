@@ -11,6 +11,8 @@ Done on 2026-11-27 (see spec §9).
 - Accepted by the user: ADR 001 (JOSE library), 004 (account linking and migration),
   005 (just-in-time provisioning, on by default), 006 (second factor). Copyright holder:
   Olivier LIN-SI-CHENG, licence `GPL-3.0-or-later`.
+- Accepted by the user on 2026-11-30: ADR 004 addendum (first link by username on by default
+  for new providers), ADR 015 U1 (option A) and U2 (see lot 5c).
 - Accepted by default (presented as applied unless objected to, not contested): ADR 003, 007,
   008, 009, 011, 012 (symmetric algorithms), 013 (minimum version 11.0.0).
 
@@ -73,6 +75,37 @@ Gate: install, activate, existing tests green on 11.0.12; `php -l` of the whole 
 | oidc-test-engineer | Unit tests for 5a with generated keys, mocked HTTP and clock; integration tests for 5b (`DbTestCase`-style, transactions). Mandatory negative cases: `state` missing, wrong or replayed; `iss` mismatch and missing when advertised; `nonce` wrong; `iss`, `aud`, `azp` wrong; expired or future token; `iat` before flow start; `alg=none`; HS256 signed with the public key; altered signature; unknown `kid` (one refresh only); UserInfo `sub` different; `email_verified` absent or false; ambiguous e-mail or username; privileged account; already linked account; username taken; deleted, inactive, out-of-validity user; rule denial; TOTP wrong and rate limited; logout token without `events`, with `nonce`, replayed `jti`; OP down, invalid JSON, oversized body. |
 
 The new code is not wired yet: the old flow keeps the existing tests green.
+
+## Lot 5b. Amendments after the lot 5 reports (ADR 015)
+
+Before the lot 5 tests (contracts the tests depend on):
+
+| Owner | Change |
+|---|---|
+| oidc-protocol-dev | `TokenEndpointException::NO_ACCESS_TOKEN` and its use instead of `token_invalid_json` for a missing `access_token`. Logout token `typ`: accept `JWT` besides `logout+jwt` (absent still accepted). Docblocks: `buildEndSessionUrl()` `@throws ConfigurationException|TransportException`; `startAuthorization()` `@throws \InvalidArgumentException` (already there). |
+| glpi-identity-dev | `SessionRegistry::revokeMatching()` key `session_ref_hash` (and its use in `LogoutService`); `updateSessionId()` kept as is. `LoginService` constructor gains `Port\PolicyResolver $policies` after `$secondFactor`; `completeMfa()` uses it instead of the direct providers query. `ReAuthService::start()` docblock (`\LogicException`) kept. U1 (option A): done in `AccountResolver::ruleEmail()`. |
+| glpi-plugin-core | `Services`: pass `ProviderPolicyRepository` to `LoginService`. |
+| oidc-test-engineer | Cases: no `access_token` -> `no_access_token`; logout token `typ` `JWT` accepted, `at+jwt` refused; `crit` -> `malformed`; ambiguous keys -> `kid` after one refresh; several audiences with `azp === client_id` accepted, without `azp` refused; replica -> `session_failed`; unknown session reference -> revoked; orphan link; invalid rule claim -> `invalid_claim`; only `ruleClaims` reach the rules. |
+
+Lot 6 (with the switch):
+
+| Owner | Change |
+|---|---|
+| glpi-plugin-core | `GlpiCompat::checkReAuthentication(string $itemtype)` (12: `checkReAuthenticationOrRedirect()`, 11: no-op), called first in `front/provider.php`, `front/provider.form.php` and `ProviderTestController` (may be done earlier: the GLPI 12 job is not blocking yet). `ProviderTestController`: 200 + `discovery_result.html.twig` fragment with the §12 variables. `Provider::showForm()`: add `backchannel_logout_uri`, `supported_algorithms`, `selected_algorithms`, `unlinked_users_count`, `discovery_test_url`, `csrf_token`; `post_logout_redirect_uri` switches to `getSignedOutUri()`. Recommended: `item_purge` hook on `User` removing its identities and sessions rows (the lazy orphan removal stays as a fallback). Controllers: `\InvalidArgumentException` and `\LogicException` are not caught (500). |
+| glpi-ui-dev | Nothing new beyond §12; the provider form reads `selected_algorithms`. |
+| plugin-release-engineer (lot 9) | CHANGELOG: rule claims per provider (ADR 015, 12), SSO refused on a read-only replica, impersonation limitation (U2), e-mail given to the rules only when verified from the standard `email` claim (U1), first link by username on by default for new providers (ADR 004 addendum). |
+
+## Lot 5c. User decisions of 2026-11-30 (ADR 004 addendum, ADR 015 U1 and U2)
+
+Done in the code: `link_by_username` default 1 for new providers, 0 kept for existing rows
+(`Install\Schema`), form default and warning (`provider.html.twig`), `ruleEmail()` (U1).
+
+| Owner | Remaining work |
+|---|---|
+| oidc-test-engineer | `SchemaLifecycleTest` fresh install: expected default of `link_by_username` becomes `1` (currently asserts `'0'`, `plugin/tests/Lifecycle/SchemaLifecycleTest.php:192`); upgrade test keeps 0 for existing rows (already asserted, `:268`) and checks the column default is 1 afterwards, including after an interrupted upgrade (column present with default 0). Provider added through `add()` without the field gets 1. Resolver: first login with an existing non-privileged user of the same name and default settings links it (`LinkMethod::Username`), privileged one refused (`privileged_link_refused`), second login with a changed username claim keeps the same user. U1: rules get the e-mail with `email` + `email_verified: true`; nothing with `email_verified` absent, `false` or `"true"`; nothing when the e-mail is mapped to another claim even with `email_verified: true`; the stored contact e-mail is kept when `email_verified` is absent and dropped when `false`. U2: one integration test documenting that `$_SESSION['plugin_oidcsso']` is absent after `Session::startImpersonating()` and that `ReAuthService::isAvailable()` is then false (GLPI 12). |
+| plugin-release-engineer (lot 9) | README: (1) "First link by username" is on by default for new providers; the username is used once, then the (`iss`, `sub`) link is fixed; privileged accounts are not linked unless "Allow linking privileged accounts"; turn it off when users can choose or change their username at the OP (account takeover); existing providers keep it off. (2) Authorization rules: the e-mail criterion receives only a verified address from the standard `email` claim; use a rule claim (`oidc_claim_email`) otherwise. (3) Known limitation: after impersonation (start or end) the session has no OIDC data: no RP-Initiated Logout, no back-channel logout, no OIDC re-authentication on GLPI 12; local logout works. |
+
+No pending user decision for ADR 015.
 
 ## Lot 6. Switch to the new flow
 

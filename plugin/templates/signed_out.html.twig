@@ -1,0 +1,17 @@
+{#
+ # Post-logout page (ADR 009). Never redirects automatically.
+ #
+ # login_url: GLPI login page.
+ #}
+{% extends 'layout/page_card_notlogged.html.twig' %}
+
+{% block header_block %}
+    <h2 class="card-title">{{ __('You are signed out', 'oidcsso') }}</h2>
+{% endblock %}
+
+{% block content_block %}
+    <p>{{ __('Your GLPI session is closed.', 'oidcsso') }}</p>
+    <a class="btn btn-primary w-100" href="{{ login_url }}">
+        <i class="ti ti-login me-1" aria-hidden="true"></i>{{ __('Sign in again', 'oidcsso') }}
+    </a>
+{% endblock %}

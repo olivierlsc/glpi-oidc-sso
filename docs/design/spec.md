@@ -29,9 +29,9 @@ one code base. Plugin key `oidcsso`, namespace `GlpiPlugin\Oidcsso\`, tables `gl
 - ID token signature always verified; asymmetric algorithms from a per-provider allowlist.
 - RFC 9207 `iss` authorization response parameter.
 - Client authentication `client_secret_basic` or `client_secret_post`, chosen from the OP metadata.
-- Account link on (`iss`, `sub`); optional first link by verified e-mail or by username
-  (off by default, never ambiguous, privileged accounts protected); transitional username
-  link for providers migrated from earlier versions.
+- Account link on (`iss`, `sub`); first link of an existing account by username (on by
+  default for new providers) or by verified e-mail (off by default), never ambiguous, privileged
+  accounts protected; transitional username link for providers migrated from earlier versions.
 - Just-in-time provisioning (can be disabled per provider); attribute mapping; profiles,
   entities and groups through the native GLPI authorization rules (`RuleRight`), as today.
 - GLPI second factor (TOTP) policy for SSO logins (see ADR 006).
@@ -75,10 +75,14 @@ page never auto-redirects.
 
 1. Linked identity: the linked user is used.
 2. Otherwise, if enabled: first link by verified e-mail (`email_verified === true`), or by
-   username. Exactly one candidate, not linked to another identity of the same issuer, not
-   privileged unless explicitly allowed. Ambiguity or conflict refuses the login.
+   username (enabled by default for new providers, ADR 004 addendum). Exactly one candidate, not
+   linked to another identity of the same issuer, not privileged unless explicitly allowed.
+   Ambiguity or conflict refuses the login. The username serves only for this first link; the
+   link (`iss`, `sub`) is fixed afterwards.
 3. Otherwise, if provisioning is enabled and no GLPI user has that username: create the user,
-   then apply the authorization rules (or the GLPI default profile, as today).
+   then apply the authorization rules (or the GLPI default profile, as today). The rules
+   receive the e-mail only when it comes from the standard `email` claim with
+   `email_verified === true` (ADR 015, U1).
 4. Otherwise: refusal with a generic message.
 5. Refused in all cases: deleted, inactive, outside validity dates, denied by a rule, no profile.
 
@@ -105,6 +109,11 @@ mismatch, OP unreachable, account refused (J3/J4).
 3. If the provider has RP-Initiated Logout enabled and the OP exposes `end_session_endpoint`:
    redirect to it with `id_token_hint`, `client_id` and `post_logout_redirect_uri`; the OP
    sends the user back to the plugin "signed out" page (ADR 009). Otherwise: core login page.
+
+Known limitation (version 1, ADR 015 U2): impersonation, its start and its end recreate the GLPI
+session without the plugin data. In that browser the RP-Initiated Logout (J6 step 3), the
+back-channel logout (J7) and the OIDC re-authentication (J8) no longer apply; the local logout
+does. Documented in the README.
 
 ### J7. Back-channel logout
 
@@ -153,7 +162,7 @@ username link (ADR 004). The signature-verification switch disappears: signature
 | Sync attributes / profiles / groups at login | off | kept | |
 | Provisioning | on | on | ADR 005. |
 | First link by verified e-mail | off | off | ADR 004. |
-| First link by username | off | off | ADR 004. |
+| First link by username | **on** | off | ADR 004 addendum (2026-11-30). Unsafe if users can choose their username at the OP: the form warns. |
 | Transitional username link | off | on | ADR 004. |
 | Allow linking privileged accounts | off | off | ADR 004. |
 | Second factor policy | `glpi_totp` | `glpi_totp` | ADR 006. |
@@ -185,7 +194,7 @@ Normative details are in [ADR 012](decisions/012-token-validation-policy.md) and
 
 ## 9. Decisions
 
-Status of each item on 2026-11-27. "User" means explicitly accepted by the user. "Default"
+Status of each item on 2026-11-30. "User" means explicitly accepted by the user. "Default"
 means the recommendation was presented to the user as applied unless objected to, and was not
 contested.
 
@@ -203,4 +212,7 @@ contested.
 | Redirect URI | keep `/plugins/oidcsso/front/callback.php` | default | 011 |
 | Symmetric algorithms | not supported in version 1 (signature mandatory, no `HS*`) | default | 012 |
 | Minimum GLPI version | keep 11.0.0 with feature detection | default | 013 |
+| First link by username for new providers | on; `link_privileged` and `link_by_email` off; migrated providers unchanged | user (2026-11-30) | 004 |
+| E-mail given to the authorization rules | only standard `email` claim with `email_verified === true` | user (2026-11-30) | 015 (U1) |
+| OIDC data lost on impersonation | accepted limitation in version 1, documented in the README | user (2026-11-30) | 015 (U2) |
 | Copyright holder and licence | Olivier LIN-SI-CHENG, `GPL-3.0-or-later` | user | |

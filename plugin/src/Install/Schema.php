@@ -75,7 +75,7 @@ final class Schema
         'clock_skew'                 => 'smallint NOT NULL DEFAULT 60',
         'provision_users'            => 'tinyint NOT NULL DEFAULT 1',
         'link_by_email'              => 'tinyint NOT NULL DEFAULT 0',
-        'link_by_username'           => 'tinyint NOT NULL DEFAULT 0',
+        'link_by_username'           => 'tinyint NOT NULL DEFAULT 1',
         'link_privileged'            => 'tinyint NOT NULL DEFAULT 0',
         'legacy_username_link'       => 'tinyint NOT NULL DEFAULT 0',
         'mfa_policy'                 => "varchar(32) NOT NULL DEFAULT 'glpi_totp'",
@@ -85,6 +85,15 @@ final class Schema
         'is_active'                  => 'tinyint NOT NULL DEFAULT 1',
         'date_creation'              => 'timestamp NULL DEFAULT NULL',
         'date_mod'                   => 'timestamp NULL DEFAULT NULL',
+    ];
+
+    /**
+     * Definition used when a column is ADDED to an existing table, when it differs from the final
+     * one: existing providers must keep the behaviour they had, the final default only applies to
+     * the providers created afterwards.
+     */
+    private const UPGRADE_DEFINITIONS = [
+        'link_by_username' => 'tinyint NOT NULL DEFAULT 0',
     ];
 
     /** Installs the schema, or upgrades the one of an earlier version. */
@@ -156,9 +165,19 @@ final class Schema
                 // Profile synchronisation used to be tied to attribute synchronisation: kept as is.
                 $options['update'] = '`sync_on_login`';
             }
-            $migration->addField($table, $name, $definition, $options);
+            $migration->addField($table, $name, self::UPGRADE_DEFINITIONS[$name] ?? $definition, $options);
         }
         $migration->migrationOneTable($table);
+
+        // New default of the providers created from now on (also repairs an interrupted upgrade).
+        foreach (self::UPGRADE_DEFINITIONS as $name => $initial) {
+            $default = $DB->listFields($table, false)[$name]['Default'] ?? null;
+            if (!str_ends_with(self::PROVIDER_COLUMNS[$name], "DEFAULT '$default'")
+                && !str_ends_with(self::PROVIDER_COLUMNS[$name], "DEFAULT $default")) {
+                $migration->changeField($table, $name, $name, self::PROVIDER_COLUMNS[$name]);
+                $migration->migrationOneTable($table);
+            }
+        }
 
         // Providers that exist before the upgrade keep finding their users by username until each
         // of them is linked (ADR 004). The column is added with a default of 1, which sets the

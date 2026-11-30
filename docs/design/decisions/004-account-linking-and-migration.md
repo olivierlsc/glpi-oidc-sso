@@ -1,6 +1,7 @@
 # 004. Account linking on (iss, sub) and migration of username-matched accounts
 
-Status: accepted (user decision, 2026-11-27).
+Status: accepted (user decision, 2026-11-27); default of the first link by username for new
+providers changed by the user on 2026-11-30 (see the last addendum).
 
 ## Context
 
@@ -53,9 +54,43 @@ client with `config` UPDATE, could reopen username takeover on any provider. Con
 administrator who turns it off too early cannot turn it back on from GLPI (open point for the
 user, see the lot 3 report).
 
+## Addendum (user decision, 2026-11-30): first link by username on by default
+
+The user wants GLPI users identified by their username. After the risks were explained, the user
+chose option "A":
+
+| Setting | New provider | Provider existing at upgrade |
+|---|---|---|
+| `link_by_username` | **1** (was 0) | 0, unchanged |
+| `link_privileged` | 0 | 0 |
+| `link_by_email` | 0 | 0 |
+| `legacy_username_link` | 0 (forced by `prepareInputForAdd()`) | 1 (transitional) |
+
+- The username is used once, at the first login of an identity that has no link; the rules of
+  the decision above apply (one non-deleted candidate, not linked to another identity of the
+  issuer, not privileged). From then on the link (`iss`, `sub`) is fixed: a later change of the
+  username claim does not move the identity to another account.
+- Privileged accounts are never linked automatically (`privileged_link_refused`): their owners
+  link through another way (out of scope v1) or the administrator enables `link_privileged`.
+- Existing providers keep their behaviour: the upgrade adds `link_by_username` with default 0
+  for the existing rows, then sets the column default to 1 for providers created afterwards.
+- Accepted risk, shown on the provider form and to be written in the README: if users can choose
+  or change their username at the OP (self-registration, editable `preferred_username`), anyone
+  can claim the name of an existing unlinked GLPI account and take it over at the first login.
+  The administrator must turn the option off for such an OP, or map the username to a claim the
+  OP controls. This is the reason OIDC Core §5.7 forbids `preferred_username` as an identifier;
+  the option keeps it as a one-time matching key only.
+
+Implemented (verified 2026-11-30): `plugin/src/Install/Schema.php` (`PROVIDER_COLUMNS`
+`link_by_username` default 1, `UPGRADE_DEFINITIONS` default 0 for added columns, then default
+repaired to 1), `plugin/templates/provider.html.twig` (new item value 1, warning hint).
+
 ## Consequences
 
-- Account takeover through a chosen username is closed for new providers; for migrated ones it
-  stays possible only for SSO-created accounts until the transition is switched off, which keeps
+- Account takeover through a chosen username is closed for privileged accounts and for every
+  account already linked; for new providers it stays possible for unlinked non-privileged
+  accounts while `link_by_username` is on (addendum 2026-11-30); for migrated ones it stays possible only for SSO-created accounts until the transition is switched off, which keeps
   SSO-only administrators (no local password) from being locked out.
 - Admin-side manual linking and unlinking is a candidate for version 2.
+- New providers link existing non-privileged accounts by username at the first login; the
+  account takeover risk above is accepted for OPs where users cannot choose their username.

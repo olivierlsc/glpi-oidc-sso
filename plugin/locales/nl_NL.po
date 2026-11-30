@@ -8,23 +8,110 @@ msgstr ""
 "Language: nl_NL\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "%1$s created by OpenID Connect provider %2$s"
+msgstr "%1$s aangemaakt door OpenID Connect-provider %2$s"
+
+msgid "%1$s linked to an identity of OpenID Connect provider %2$s (method: %3$s)"
+msgstr "%1$s gekoppeld aan een identiteit van OpenID Connect-provider %2$s (methode: %3$s)"
+
+msgid "%1$s logged in with OpenID Connect provider %2$s from IP %3$s"
+msgstr "%1$s heeft zich aangemeld met OpenID Connect-provider %2$s vanaf IP %3$s"
+
+msgid "%1$s logged in with OpenID Connect provider %2$s from IP %3$s (second factor delegated to the provider)"
+msgstr "%1$s heeft zich aangemeld met OpenID Connect-provider %2$s vanaf IP %3$s (tweede factor gedelegeerd aan de provider)"
+
+msgid "%d user is not linked yet."
+msgid_plural "%d users are not linked yet."
+msgstr[0] "%d gebruiker is nog niet gekoppeld."
+msgstr[1] "%d gebruikers zijn nog niet gekoppeld."
+
 msgid "A provider with the same issuer and client ID already exists."
 msgstr "Er bestaat al een provider met dezelfde issuer en dezelfde client-ID."
+
+msgid "Algorithms accepted for the signature of the tokens. Keep only those the provider uses (RS256 in most cases)."
+msgstr "Algoritmen die worden geaccepteerd voor de ondertekening van de tokens. Behoud alleen die welke de provider gebruikt (meestal RS256)."
+
+msgid "Allow linking privileged accounts"
+msgstr "Koppelen van geprivilegieerde accounts toestaan"
+
+msgid "Allowed signing algorithms"
+msgstr "Toegestane ondertekeningsalgoritmen"
+
+msgid "Also allows these first links for accounts that can change the configuration, profiles, users or authorization rules. Disabled by default."
+msgstr "Staat deze eerste koppelingen ook toe voor accounts die de configuratie, profielen, gebruikers of autorisatieregels kunnen wijzigen. Standaard uitgeschakeld."
 
 msgid "An inactive provider is not offered on the login page."
 msgstr "Een inactieve provider wordt niet aangeboden op de aanmeldpagina."
 
+msgid "Another active provider already redirects automatically."
+msgstr "Een andere actieve provider leidt al automatisch door."
+
+msgid "Apply the authorization rules on each login"
+msgstr "Machtigingsregels bij elke aanmelding toepassen"
+
+msgid "As the rules are applied at each login, the dynamic profiles of existing users are withdrawn unless another rule grants them."
+msgstr "Omdat de regels bij elke aanmelding worden toegepast, worden de dynamische profielen van bestaande gebruikers ingetrokken, tenzij een andere regel ze toekent."
+
+msgid "At least one signature algorithm is mandatory."
+msgstr "Minstens één ondertekeningsalgoritme is verplicht."
+
+msgid "At the first login, links the identity to the only existing user that owns the same e-mail address, if the provider declares it verified. Disabled by default."
+msgstr "Koppelt bij de eerste aanmelding de identiteit aan de enige bestaande gebruiker met hetzelfde e-mailadres, als de provider dit als geverifieerd opgeeft. Standaard uitgeschakeld."
+
+msgid "Enabled by default. At the first login, links the identity to the only existing user with the same username; the username is used only this once, then the link to the identity is permanent. Privileged accounts are never linked this way unless the option below is enabled. Turn it off if users can choose their own username at the provider: anyone could then take over the GLPI account of that name."
+msgstr "Standaard ingeschakeld. Koppelt bij de eerste aanmelding de identiteit aan de enige bestaande gebruiker met dezelfde gebruikersnaam; de gebruikersnaam wordt slechts één keer gebruikt, daarna is de koppeling met de identiteit definitief. Geprivilegieerde accounts worden nooit zo gekoppeld, tenzij de onderstaande optie is ingeschakeld. Schakel het uit als gebruikers bij de provider zelf hun gebruikersnaam kunnen kiezen: iedereen zou dan het GLPI-account met die naam kunnen overnemen."
+
 msgid "Attribute mapping"
 msgstr "Attribuutkoppeling"
 
+msgid "Authentication code"
+msgstr "Authenticatiecode"
+
+msgid "Authorization endpoint"
+msgstr "Autorisatie-eindpunt"
+
+msgid "Authorization management"
+msgstr "Beheer van machtigingen"
+
+#, php-format
+msgid "Authorization rules using OpenID Connect criteria have been deactivated: %s"
+msgstr "Autorisatieregels met OpenID Connect-criteria zijn uitgeschakeld: %s"
+
+msgid "Automatic redirection"
+msgstr "Automatische doorverwijzing"
+
 msgid "Back to the login page"
 msgstr "Terug naar de aanmeldpagina"
+
+msgid "Back-Channel Logout"
+msgstr "Back-channel-afmelding"
+
+msgid "Back-channel logout URI to register on the provider"
+msgstr "Bij de provider te registreren URI voor back-channel-afmelding"
+
+msgid "Back-channel logout from OpenID Connect provider %1$s: %2$d session(s) revoked"
+msgstr "Back-channel-afmelding van OpenID Connect-provider %1$s: %2$d sessie(s) ingetrokken"
+
+msgid "Backup code"
+msgstr "Back-upcode"
+
+msgid "Cancel sign-in"
+msgstr "Aanmelding annuleren"
+
+msgid "Checks the signature of the ID token against the provider keys (JWKS). Disabled by default: the token is then trusted as received from the token endpoint over TLS, and only its claims (issuer, audience, expiry, nonce) are checked."
+msgstr "Controleert de handtekening van het ID-token met de sleutels van de provider (JWKS). Standaard uitgeschakeld: het token wordt dan vertrouwd zoals ontvangen van het tokeneindpunt via TLS en alleen de claims (uitgever, doelgroep, verloop, nonce) worden gecontroleerd."
+
+msgid "Claims usable in rules"
+msgstr "Claims die in regels bruikbaar zijn"
 
 msgid "Client ID"
 msgstr "Client-ID"
 
 msgid "Client secret"
 msgstr "Client-secret"
+
+msgid "Clock skew (seconds)"
+msgstr "Klokafwijking (seconden)"
 
 msgid "Continue"
 msgstr "Doorgaan"
@@ -35,11 +122,26 @@ msgstr "Gekopieerd"
 msgid "Copy"
 msgstr "Kopiëren"
 
+msgid "Create unknown users"
+msgstr "Onbekende gebruikers aanmaken"
+
+msgid "Creates a GLPI user at the first login of an unknown identity. Otherwise the login is refused."
+msgstr "Maakt een GLPI-gebruiker aan bij de eerste aanmelding van een onbekende identiteit. Anders wordt de aanmelding geweigerd."
+
+msgid "Criteria available in the rules"
+msgstr "Beschikbare criteria in de regels"
+
 msgid "Email"
 msgstr "E-mail"
 
 msgid "Enter the issuer, not the discovery URL (without /.well-known/openid-configuration)."
 msgstr "Geef de issuer op, niet de discovery-URL (zonder /.well-known/openid-configuration)."
+
+msgid "First link by username"
+msgstr "Eerste koppeling via gebruikersnaam"
+
+msgid "First link by verified e-mail"
+msgstr "Eerste koppeling via geverifieerd e-mailadres"
 
 msgid "First name"
 msgstr "Voornaam"
@@ -47,8 +149,14 @@ msgstr "Voornaam"
 msgid "Free text"
 msgstr "Vrije tekst"
 
+msgid "GLPI 12 only: asks the provider to authenticate the user again before sensitive actions. Otherwise GLPI only asks for a confirmation."
+msgstr "Alleen GLPI 12: vraagt de provider de gebruiker opnieuw te authenticeren vóór gevoelige acties. Anders vraagt GLPI alleen om een bevestiging."
+
 msgid "GLPI attribute"
 msgstr "GLPI-attribuut"
+
+msgid "GLPI second factor when enabled on the account"
+msgstr "Tweede factor van GLPI wanneer ingeschakeld voor het account"
 
 msgid "ISO 8601 date or Unix timestamp"
 msgstr "ISO 8601-datum of Unix-tijdstempel"
@@ -63,8 +171,18 @@ msgstr "Identiteitsprovider"
 msgid "Invalid claim name: %s"
 msgstr "Ongeldige claimnaam: %s"
 
+msgid "Invalid scope: %s"
+msgstr "Ongeldige scope: %s"
+
+#, php-format
+msgid "Invalid value for the field \"%s\"."
+msgstr "Ongeldige waarde voor het veld \"%s\"."
+
 msgid "Issuer"
 msgstr "Issuer"
+
+msgid "Issuer parameter in the response (RFC 9207)"
+msgstr "Issuer-parameter in het antwoord (RFC 9207)"
 
 msgid "Language"
 msgstr "Taal"
@@ -75,6 +193,18 @@ msgstr "Achternaam"
 msgid "Leave empty to keep the current secret."
 msgstr "Leeg laten om het huidige secret te behouden."
 
+msgid "Lets the provider end GLPI sessions by calling the back-channel logout URI. On GLPI 11 a session ends at the next request of the browser."
+msgstr "Laat de provider GLPI-sessies beëindigen door de URI voor back-channel-afmelding aan te roepen. Bij GLPI 11 eindigt de sessie bij het volgende verzoek van de browser."
+
+msgid "Linked to an identity of OpenID Connect provider %1$s (method: %2$s)"
+msgstr "Gekoppeld aan een identiteit van OpenID Connect-provider %1$s (methode: %2$s)"
+
+msgid "Logout"
+msgstr "Afmelden"
+
+msgid "Logout endpoint"
+msgstr "Afmeldeindpunt"
+
 msgid "Match each GLPI user attribute with the OIDC claim that provides it (ID token, completed by UserInfo). Only the username is mandatory."
 msgstr "Koppel elk GLPI-gebruikersattribuut aan de OIDC-claim die het levert (ID-token, aangevuld met UserInfo). Alleen de gebruikersnaam is verplicht."
 
@@ -84,16 +214,52 @@ msgstr "Mobiele telefoon"
 msgid "Nickname"
 msgstr "Bijnaam"
 
+msgid "No action"
+msgstr "Geen actie"
+
+msgid "No active rule with an action uses an OpenID Connect criterion: the claims grant nothing."
+msgstr "Geen actieve regel met een actie gebruikt een OpenID Connect-criterium: de claims kennen niets toe."
+
+msgid "None of the allowed signing algorithms can be verified by this server."
+msgstr "Deze server kan geen van de toegestane ondertekeningsalgoritmen controleren."
+
+msgid "Not announced"
+msgstr "Niet opgegeven"
+
+msgid "Not supported by this server"
+msgstr "Niet ondersteund door deze server"
+
 msgid "Not synchronized"
 msgstr "Niet gesynchroniseerd"
 
 msgid "OIDC claim"
 msgstr "OIDC-claim"
 
+msgid "OIDC claim: %s"
+msgstr "OIDC-claim: %s"
+
 msgid "OIDC identity provider"
 msgid_plural "OIDC identity providers"
 msgstr[0] "OIDC-identiteitsprovider"
 msgstr[1] "OIDC-identiteitsproviders"
+
+msgid "OIDC provider"
+msgstr "OIDC-provider"
+
+msgid "On GLPI logout, also ends the session on the provider (RP-Initiated Logout). Requires the provider to expose an end_session_endpoint and the post-logout redirect URI below to be registered there. Disabled by default."
+msgstr "Beëindigt bij het afmelden van GLPI ook de sessie bij de provider (RP-Initiated Logout). De provider moet een end_session_endpoint aanbieden en de onderstaande redirect-URI na afmelden moet daar geregistreerd zijn. Standaard uitgeschakeld."
+
+msgid "Only needed when Back-Channel Logout is enabled."
+msgstr "Alleen nodig wanneer back-channel-afmelding is ingeschakeld."
+
+msgid "OpenID Connect login refused (provider %1$s, reason %2$s) from IP %3$s"
+msgstr "OpenID Connect-aanmelding geweigerd (provider %1$s, reden %2$s) vanaf IP %3$s"
+
+msgid "OpenID Connect login refused for %1$s (provider %2$s, reason %3$s) from IP %4$s"
+msgstr "OpenID Connect-aanmelding geweigerd voor %1$s (provider %2$s, reden %3$s) vanaf IP %4$s"
+
+msgid "OpenID Connect re-authentication refused for %1$s from IP %2$s"
+msgstr "OpenID Connect-herauthenticatie geweigerd voor %1$s vanaf IP %2$s"
 
 msgid "Phone"
 msgstr "Telefoon"
@@ -101,8 +267,26 @@ msgstr "Telefoon"
 msgid "Phone 2"
 msgstr "Telefoon 2"
 
+msgid "Post-logout redirect URI to register on the provider"
+msgstr "Na afmelden te registreren omleidings-URI bij de provider"
+
+msgid "Profiles, entities, groups, default values and login refusal are granted by the GLPI authorization rules, from the claims declared below."
+msgstr "Profielen, entiteiten, groepen, standaardwaarden en weigering van aanmelding worden toegekend door de GLPI-machtigingsregels, op basis van de hieronder opgegeven claims."
+
+msgid "Re-applies the GLPI authorization rules at every login: profiles, entities, groups and default values. Otherwise they are only applied at creation. A login refusal rule always applies. Disabled by default."
+msgstr "Past de GLPI-machtigingsregels bij elke aanmelding opnieuw toe: profielen, entiteiten, groepen en standaardwaarden. Anders alleen bij het aanmaken. Een regel die aanmelding weigert, geldt altijd. Standaard uitgeschakeld."
+
+msgid "Re-authentication"
+msgstr "Herauthenticatie"
+
+msgid "Reads the configuration published by the provider. The saved settings are tested: save your changes first."
+msgstr "Leest de door de provider gepubliceerde configuratie. De opgeslagen instellingen worden getest: sla eerst uw wijzigingen op."
+
 msgid "Redirect URI to register on the provider"
 msgstr "Bij de provider te registreren redirect-URI"
+
+msgid "Reference:"
+msgstr "Referentie:"
 
 msgid "Registration number"
 msgstr "Registratienummer"
@@ -113,15 +297,51 @@ msgstr "Registratie bij de provider"
 msgid "Required"
 msgstr "Verplicht"
 
+msgid "Rules using OpenID Connect criteria"
+msgstr "Regels met OpenID Connect-criteria"
+
 msgid "Scopes"
 msgstr "Scopes"
+
+msgid "Second factor policy"
+msgstr "Beleid voor tweede factor"
+
+msgid "Secret issued by the provider for this client. It is stored encrypted and never displayed again."
+msgstr "Door de provider voor deze client uitgegeven secret. Het wordt versleuteld opgeslagen en nooit meer getoond."
+
+msgid "Sends visitors of the login page straight to this provider. The local login form stays available at /index.php?noAUTO=1. One active provider at most."
+msgstr "Stuurt bezoekers van de aanmeldpagina direct door naar deze provider. Het lokale aanmeldformulier blijft bereikbaar via /index.php?noAUTO=1. Hoogstens één actieve provider."
+
+msgid "Session of %1$s ended after a logout notice of OpenID Connect provider %2$s"
+msgstr "Sessie van %1$s beëindigd na een afmeldmelding van OpenID Connect-provider %2$s"
+
+msgid "Sign in again"
+msgstr "Opnieuw aanmelden"
 
 #, php-format
 msgid "Sign in with %s"
 msgstr "Aanmelden met %s"
 
+msgid "Sign in with a GLPI account"
+msgstr "Aanmelden met een GLPI-account"
+
 msgid "Sign in with an external provider"
 msgstr "Aanmelden met een externe provider"
+
+msgid "Sign out from the provider on logout"
+msgstr "Ook afmelden bij de provider"
+
+msgid "Sign-in"
+msgstr "Aanmelding"
+
+msgid "Signing algorithms announced"
+msgstr "Opgegeven ondertekeningsalgoritmen"
+
+msgid "Signing in…"
+msgstr "Bezig met aanmelden…"
+
+msgid "Signing keys (JWKS)"
+msgstr "Ondertekeningssleutels (JWKS)"
 
 msgid "Single sign-on failed."
 msgstr "Single sign-on is mislukt."
@@ -132,30 +352,194 @@ msgstr "Single sign-on is momenteel niet beschikbaar."
 msgid "Synchronize the user on each login"
 msgstr "Gebruiker bij elke aanmelding synchroniseren"
 
+msgid "Test discovery"
+msgstr "Discovery testen"
+
+msgid "Test in progress…"
+msgstr "Test bezig…"
+
+msgid "The TLS certificate of the provider could not be verified."
+msgstr "Het TLS-certificaat van de provider kon niet worden geverifieerd."
+
+msgid "The answer of the provider is too large."
+msgstr "Het antwoord van de provider is te groot."
+
 msgid "The client secret is mandatory."
 msgstr "Het client-secret is verplicht."
+
+#, php-format
+msgid "The clock skew must be a number of seconds between 0 and %d."
+msgstr "De klokafwijking moet een aantal seconden tussen 0 en %d zijn."
+
+msgid "The configuration published by the provider is incomplete or invalid."
+msgstr "De door de provider gepubliceerde configuratie is onvolledig of ongeldig."
+
+msgid "The configuration returned by the provider is not valid JSON. Check the issuer URL."
+msgstr "De door de provider teruggegeven configuratie is geen geldige JSON. Controleer de issuer-URL."
 
 #, php-format
 msgid "The field \"%s\" is mandatory."
 msgstr "Het veld ‘%s’ is verplicht."
 
+#, php-format
+msgid "The field \"%s\" is too long (255 characters maximum)."
+msgstr "Het veld \"%s\" is te lang (maximaal 255 tekens)."
+
+msgid "The issuer and every endpoint of the provider must use HTTPS."
+msgstr "De issuer en alle eindpunten van de provider moeten HTTPS gebruiken."
+
 msgid "The issuer must be an HTTPS URL without query or fragment."
 msgstr "De issuer moet een HTTPS-URL zijn zonder query of fragment."
+
+msgid "The issuer published by the provider differs from the configured one. Enter it exactly as published, including any trailing slash."
+msgstr "De door de provider gepubliceerde issuer wijkt af van de geconfigureerde. Voer hem precies zo in als gepubliceerd, inclusief een eventuele schuine streep aan het einde."
+
+msgid "The provider answered with a redirection that is not allowed. Check the issuer URL."
+msgstr "De provider antwoordde met een niet-toegestane doorverwijzing. Controleer de issuer-URL."
+
+msgid "The provider configuration was read successfully."
+msgstr "De configuratie van de provider is met succes gelezen."
+
+msgid "The provider could not be reached. Check the address, the network and the proxy settings of GLPI."
+msgstr "De provider kon niet worden bereikt. Controleer het adres, het netwerk en de proxy-instellingen van GLPI."
+
+msgid "The provider did not answer in time."
+msgstr "De provider antwoordde niet op tijd."
+
+msgid "The provider did not return its configuration. Check the issuer URL."
+msgstr "De provider heeft zijn configuratie niet teruggegeven. Controleer de issuer-URL."
+
+msgid "The provider does not announce any of the allowed signing algorithms."
+msgstr "De provider geeft geen van de toegestane ondertekeningsalgoritmen op."
+
+msgid "The provider does not support PKCE with S256, which is required."
+msgstr "De provider ondersteunt het vereiste PKCE met S256 niet."
+
+msgid "The provider is unknown or inactive."
+msgstr "De provider is onbekend of niet actief."
+
+msgid "The provider offers no supported client authentication method (client_secret_basic or client_secret_post)."
+msgstr "De provider biedt geen ondersteunde methode voor clientauthenticatie (client_secret_basic of client_secret_post)."
+
+msgid "The signature library of GLPI cannot be used: no token can be verified."
+msgstr "De ondertekeningsbibliotheek van GLPI kan niet worden gebruikt: geen enkel token kan worden gecontroleerd."
+
+msgid "The signing keys of the provider could not be downloaded."
+msgstr "De ondertekeningssleutels van de provider konden niet worden gedownload."
+
+msgid "The signing keys published by the provider are invalid."
+msgstr "De door de provider gepubliceerde ondertekeningssleutels zijn ongeldig."
+
+msgid "The test could not be run. Reload the page and try again."
+msgstr "De test kon niet worden uitgevoerd. Laad de pagina opnieuw en probeer het nogmaals."
+
+msgid "The test failed. See the oidcsso log file for details."
+msgstr "De test is mislukt. Zie het logbestand oidcsso voor details."
+
+msgid "The transitional username link cannot be turned back on."
+msgstr "De tijdelijke koppeling via gebruikersnaam kan niet opnieuw worden ingeschakeld."
 
 msgid "The username attribute mapping is mandatory."
 msgstr "De koppeling van de gebruikersnaam is verplicht."
 
+msgid "The verification of the second factor has expired or has been cancelled. Sign in again."
+msgstr "De controle van de tweede factor is verlopen of geannuleerd. Meld u opnieuw aan."
+
+msgid "This code is not valid."
+msgstr "Deze code is ongeldig."
+
+#, php-format
+msgid "This plugin requires PHP %s or later."
+msgstr "Deze plugin vereist PHP %s of later."
+
+#, php-format
+msgid "This plugin requires the PHP library %s, normally provided by GLPI."
+msgstr "Deze plugin vereist de PHP-bibliotheek %s, die normaal door GLPI wordt meegeleverd."
+
 msgid "Time zone"
 msgstr "Tijdzone"
 
-msgid "URL of the OpenID Provider (iss). Must exactly match the \"iss\" claim of its tokens."
-msgstr "URL van de OpenID-provider (iss). Moet exact overeenkomen met de claim ‘iss’ van zijn tokens."
+msgid "To confirm this action, you will be sent to your identity provider to authenticate again."
+msgstr "Om deze actie te bevestigen wordt u naar uw identiteitsprovider gestuurd om opnieuw te authenticeren."
+
+msgid "Token endpoint"
+msgstr "Token-eindpunt"
+
+msgid "Token validation"
+msgstr "Tokenvalidatie"
+
+msgid "Tolerated time difference between GLPI and the provider, from 0 to 300 seconds."
+msgstr "Toegestaan tijdsverschil tussen GLPI en de provider, van 0 tot 300 seconden."
+
+msgid "Too many attempts. Wait a few minutes, then try again."
+msgstr "Te veel pogingen. Wacht enkele minuten en probeer het opnieuw."
+
+msgid "Too many claims: shorten the list (255 characters maximum)."
+msgstr "Te veel claims: kort de lijst in (maximaal 255 tekens)."
+
+msgid "Too many scopes: shorten the list (255 characters maximum)."
+msgstr "Te veel scopes: kort de lijst in (maximaal 255 tekens)."
+
+msgid "Too many second factor attempts for %1$s after an OpenID Connect login from IP %2$s"
+msgstr "Te veel pogingen met de tweede factor voor %1$s na een OpenID Connect-aanmelding vanaf IP %2$s"
+
+msgid "Transition from an earlier version: users who are not linked yet are found by their username at their next login. Turn this link off once they have logged in. It cannot be turned back on."
+msgstr "Overgang vanaf een eerdere versie: nog niet gekoppelde gebruikers worden bij hun volgende aanmelding via hun gebruikersnaam gevonden. Schakel deze koppeling uit zodra zij zich hebben aangemeld. Ze kan niet opnieuw worden ingeschakeld."
+
+msgid "Transitional username link"
+msgstr "Tijdelijke koppeling via gebruikersnaam"
+
+msgid "Trust the provider only if it enforces multi-factor authentication itself: the GLPI second factor is then skipped."
+msgstr "Vertrouw de provider alleen als die zelf meervoudige authenticatie afdwingt: de tweede factor van GLPI wordt dan overgeslagen."
+
+msgid "Trust the provider: no GLPI second factor"
+msgstr "De provider vertrouwen: geen tweede factor van GLPI"
+
+msgid "Try again"
+msgstr "Opnieuw proberen"
+
+msgid "Two-factor authentication"
+msgstr "Tweefactorauthenticatie"
+
+msgid "Two-factor authentication is mandatory for your account but is not set up. Contact your administrator."
+msgstr "Tweefactorauthenticatie is verplicht voor uw account, maar niet ingesteld. Neem contact op met uw beheerder."
+
+msgid "Two-factor authentication is mandatory for your account: set it up from your preferences before the end of the grace period."
+msgstr "Tweefactorauthenticatie is verplicht voor uw account: stel deze vóór het einde van de overgangsperiode in via uw voorkeuren."
+
+msgid "Type a claim name"
+msgstr "Typ een claimnaam"
+
+msgid "Type a claim name then press Enter (letters, digits and _ . : / - only). Save the form: each claim becomes a criterion of the authorization rules."
+msgstr "Typ een claimnaam en druk op Enter (alleen letters, cijfers en _ . : / -). Sla het formulier op: elke claim wordt een criterium van de machtigingsregels."
+
+msgid "Type a scope name"
+msgstr "Typ een scopenaam"
+
+msgid "Type a scope name then press Enter. The openid scope is always requested."
+msgstr "Typ een scopenaam en druk op Enter. De scope openid wordt altijd opgevraagd."
+
+msgid "URL of the OpenID Provider. It must be exactly the \"iss\" value of its tokens, including any trailing slash."
+msgstr "URL van de OpenID-provider. Deze moet precies de waarde \"iss\" van zijn tokens zijn, inclusief een eventuele schuine streep aan het einde."
+
+msgid "Unable to encrypt the client secret."
+msgstr "Het clientgeheim kan niet worden versleuteld."
+
+#, php-format
+msgid "Unsupported signature algorithm: %s"
+msgstr "Niet-ondersteund ondertekeningsalgoritme: %s"
 
 msgid "Updates the mapped attributes of an existing GLPI user at every login (empty claims never erase a value). Disabled by default."
 msgstr "Werkt bij elke aanmelding de gekoppelde attributen van een bestaande GLPI-gebruiker bij (lege claims wissen nooit een waarde). Standaard uitgeschakeld."
 
-msgid "User provisioning"
-msgstr "Gebruikersprovisioning"
+msgid "Use a backup code"
+msgstr "Een back-upcode gebruiken"
+
+msgid "User accounts"
+msgstr "Gebruikersaccounts"
+
+msgid "UserInfo endpoint"
+msgstr "UserInfo-eindpunt"
 
 msgid "Username"
 msgstr "Gebruikersnaam"
@@ -166,47 +550,11 @@ msgstr "Geldig vanaf"
 msgid "Valid until"
 msgstr "Geldig tot"
 
-msgid "e.g. locale: \"fr\", \"fr-FR\" or \"fr_FR\""
-msgstr "bijv. locale: ‘nl’, ‘nl-NL’ of ‘nl_NL’"
-
-msgid "e.g. zoneinfo: \"Indian/Reunion\""
-msgstr "bijv. zoneinfo: ‘Europe/Amsterdam’"
-
 msgid "Validate Signatures"
 msgstr "Handtekeningen valideren"
 
-msgid "Checks the signature of the ID token against the provider keys (JWKS). Disabled by default: the token is then trusted as received from the token endpoint over TLS, and only its claims (issuer, audience, expiry, nonce) are checked."
-msgstr "Controleert de handtekening van het ID-token met de sleutels van de provider (JWKS). Standaard uitgeschakeld: het token wordt dan vertrouwd zoals ontvangen van het tokeneindpunt via TLS en alleen de claims (uitgever, doelgroep, verloop, nonce) worden gecontroleerd."
-
-msgid "Sign out from the provider on logout"
-msgstr "Ook afmelden bij de provider"
-
-msgid "On GLPI logout, also ends the session on the provider (RP-Initiated Logout) and returns to the login page. Requires the provider to expose an end_session_endpoint and the URI below to be registered there. Disabled by default."
-msgstr "Bij het afmelden bij GLPI wordt ook de sessie bij de provider beëindigd (RP-Initiated Logout) en keert u terug naar de aanmeldpagina. Vereist dat de provider een end_session_endpoint aanbiedt en dat de onderstaande URI daar is geregistreerd. Standaard uitgeschakeld."
-
-msgid "Post-logout redirect URI to register on the provider"
-msgstr "Na afmelden te registreren omleidings-URI bij de provider"
-
-msgid "Authorization management"
-msgstr "Beheer van machtigingen"
-
-msgid "Claims usable in rules"
-msgstr "Claims die in regels bruikbaar zijn"
-
-msgid "OIDC provider"
-msgstr "OIDC-provider"
-
-msgid "OIDC claim: %s"
-msgstr "OIDC-claim: %s"
-
-msgid "A GLPI user is created at first login. Attributes are only set at creation, unless synchronization is enabled."
-msgstr "Een GLPI-gebruiker wordt bij de eerste aanmelding aangemaakt. Attributen worden alleen bij het aanmaken ingesteld, tenzij synchronisatie is ingeschakeld."
-
-msgid "Apply the authorization rules on each login"
-msgstr "Machtigingsregels bij elke aanmelding toepassen"
-
-msgid "Re-applies the GLPI authorization rules at every login: profiles, entities, groups and default values. Otherwise they are only applied at creation. A login refusal rule always applies. Disabled by default."
-msgstr "Past de GLPI-machtigingsregels bij elke aanmelding opnieuw toe: profielen, entiteiten, groepen en standaardwaarden. Anders alleen bij het aanmaken. Een regel die aanmelding weigert, geldt altijd. Standaard uitgeschakeld."
+msgid "Verify"
+msgstr "Controleren"
 
 msgid "When the authorization rules are applied at login, also removes the dynamic groups that the rules no longer grant. Groups added manually are never touched. Disabled by default."
 msgstr "Wanneer de machtigingsregels bij aanmelding worden toegepast, worden ook de dynamische groepen verwijderd die de regels niet meer toekennen. Handmatig toegevoegde groepen worden nooit gewijzigd. Standaard uitgeschakeld."
@@ -214,114 +562,23 @@ msgstr "Wanneer de machtigingsregels bij aanmelding worden toegepast, worden ook
 msgid "Withdraw obsolete groups on each login"
 msgstr "Verouderde groepen bij elke aanmelding verwijderen"
 
-msgid "Profiles, entities, groups, default values and login refusal are granted by the GLPI authorization rules, from the claims declared below."
-msgstr "Profielen, entiteiten, groepen, standaardwaarden en weigering van aanmelding worden toegekend door de GLPI-machtigingsregels, op basis van de hieronder opgegeven claims."
+msgid "Wrong second factor code for %1$s after an OpenID Connect login from IP %2$s"
+msgstr "Verkeerde code voor de tweede factor voor %1$s na een OpenID Connect-aanmelding vanaf IP %2$s"
 
-msgid "No active rule with an action uses an OpenID Connect criterion: the claims grant nothing."
-msgstr "Geen actieve regel met een actie gebruikt een OpenID Connect-criterium: de claims kennen niets toe."
+msgid "You are signed out"
+msgstr "U bent afgemeld"
 
-msgid "As the rules are applied at each login, the dynamic profiles of existing users are withdrawn unless another rule grants them."
-msgstr "Omdat de regels bij elke aanmelding worden toegepast, worden de dynamische profielen van bestaande gebruikers ingetrokken, tenzij een andere regel ze toekent."
+msgid "You could not be signed in. Try again, or contact your administrator with the reference below."
+msgstr "Aanmelden is niet gelukt. Probeer het opnieuw of neem contact op met uw beheerder met de onderstaande referentie."
 
-msgid "Criteria available in the rules"
-msgstr "Beschikbare criteria in de regels"
+msgid "You signed in with %s. Enter the code of your authenticator app to open your GLPI session."
+msgstr "U hebt zich aangemeld met %s. Voer de code van uw authenticator-app in om uw GLPI-sessie te openen."
 
-msgid "Rules using OpenID Connect criteria"
-msgstr "Regels met OpenID Connect-criteria"
+msgid "Your GLPI session is closed."
+msgstr "Uw GLPI-sessie is gesloten."
 
-msgid "No action"
-msgstr "Geen actie"
+msgid "e.g. locale: \"fr\", \"fr-FR\" or \"fr_FR\""
+msgstr "bijv. locale: ‘nl’, ‘nl-NL’ of ‘nl_NL’"
 
-msgid "Type a claim name"
-msgstr "Typ een claimnaam"
-
-msgid "Type a claim name then press Enter (letters, digits and _ . : / - only). Save the form: each claim becomes a criterion of the authorization rules."
-msgstr "Typ een claimnaam en druk op Enter (alleen letters, cijfers en _ . : / -). Sla het formulier op: elke claim wordt een criterium van de machtigingsregels."
-
-msgid "Too many claims: shorten the list (255 characters maximum)."
-msgstr "Te veel claims: kort de lijst in (maximaal 255 tekens)."
-
-msgid "Type a scope name"
-msgstr "Typ een scopenaam"
-
-msgid "Type a scope name then press Enter. The openid scope is always requested."
-msgstr "Typ een scopenaam en druk op Enter. De scope openid wordt altijd opgevraagd."
-
-msgid "Invalid scope: %s"
-msgstr "Ongeldige scope: %s"
-
-msgid "Too many scopes: shorten the list (255 characters maximum)."
-msgstr "Te veel scopes: kort de lijst in (maximaal 255 tekens)."
-
-#, php-format
-msgid "This plugin requires PHP %s or later."
-msgstr "Deze plugin vereist PHP %s of later."
-
-#, php-format
-msgid "This plugin requires the PHP library %s, normally provided by GLPI."
-msgstr "Deze plugin vereist de PHP-bibliotheek %s, die normaal door GLPI wordt meegeleverd."
-
-msgid "Another active provider already redirects automatically."
-msgstr "Een andere actieve provider leidt al automatisch door."
-
-msgid "At least one signature algorithm is mandatory."
-msgstr "Minstens één ondertekeningsalgoritme is verplicht."
-
-#, php-format
-msgid "Authorization rules using OpenID Connect criteria have been deactivated: %s"
-msgstr "Autorisatieregels met OpenID Connect-criteria zijn uitgeschakeld: %s"
-
-#, php-format
-msgid "Invalid value for the field \"%s\"."
-msgstr "Ongeldige waarde voor het veld \"%s\"."
-
-#, php-format
-msgid "The clock skew must be a number of seconds between 0 and %d."
-msgstr "De klokafwijking moet een aantal seconden tussen 0 en %d zijn."
-
-#, php-format
-msgid "The field \"%s\" is too long (255 characters maximum)."
-msgstr "Het veld \"%s\" is te lang (maximaal 255 tekens)."
-
-msgid "Unable to encrypt the client secret."
-msgstr "Het clientgeheim kan niet worden versleuteld."
-
-#, php-format
-msgid "Unsupported signature algorithm: %s"
-msgstr "Niet-ondersteund ondertekeningsalgoritme: %s"
-
-msgid "Allow linking privileged accounts"
-msgstr "Koppelen van geprivilegieerde accounts toestaan"
-
-msgid "Allowed signing algorithms"
-msgstr "Toegestane ondertekeningsalgoritmen"
-
-msgid "Automatic redirection"
-msgstr "Automatische doorverwijzing"
-
-msgid "Back-Channel Logout"
-msgstr "Back-channel-afmelding"
-
-msgid "Clock skew (seconds)"
-msgstr "Klokafwijking (seconden)"
-
-msgid "Create unknown users"
-msgstr "Onbekende gebruikers aanmaken"
-
-msgid "First link by username"
-msgstr "Eerste koppeling via gebruikersnaam"
-
-msgid "First link by verified e-mail"
-msgstr "Eerste koppeling via geverifieerd e-mailadres"
-
-msgid "Re-authentication"
-msgstr "Herauthenticatie"
-
-msgid "Second factor policy"
-msgstr "Beleid voor tweede factor"
-
-msgid "The transitional username link cannot be turned back on."
-msgstr "De tijdelijke koppeling via gebruikersnaam kan niet opnieuw worden ingeschakeld."
-
-msgid "Transitional username link"
-msgstr "Tijdelijke koppeling via gebruikersnaam"
+msgid "e.g. zoneinfo: \"Indian/Reunion\""
+msgstr "bijv. zoneinfo: ‘Europe/Amsterdam’"

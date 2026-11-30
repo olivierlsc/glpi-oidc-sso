@@ -9,7 +9,11 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+use GlpiPlugin\Oidcsso\Compat\CompatFactory;
 use GlpiPlugin\Oidcsso\Provider;
+
+// GLPI 12: ask for a re-authentication before the right check (no-op on GLPI 11).
+CompatFactory::get()->checkReAuthentication(Provider::class);
 
 Session::checkRight(Provider::$rightname, UPDATE);
 

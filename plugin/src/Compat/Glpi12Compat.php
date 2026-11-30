@@ -88,6 +88,11 @@ final class Glpi12Compat extends AbstractGlpiCompat
         throw new \LogicException('not implemented: the OpenID Connect re-authentication strategy comes with lot 6.');
     }
 
+    public function checkReAuthentication(string $itemtype): void
+    {
+        $itemtype::checkReAuthenticationOrRedirect();
+    }
+
     public function completeReAuth(): Response
     {
         $manager = ReAuthManager::getInstance();

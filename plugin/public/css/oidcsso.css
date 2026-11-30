@@ -1,0 +1,29 @@
+/*
+ * OIDC SSO plugin for GLPI: styles of the sign-in links on the login page.
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * SPDX-FileCopyrightText: 2026 Olivier LIN-SI-CHENG
+ */
+
+/* GLPI puts the "display_login" content in a "col-auto" column next to the form. This block takes
+   the whole row instead, so that it always sits under the login / password form. */
+.col-auto:has(> .oidcsso-login-providers) {
+    flex: 0 0 100%;
+    width: 100%;
+}
+
+/* Same width as the form column (col-md-5): full width on small screens, 21.4rem from 768 px. */
+.oidcsso-login-providers {
+    width: 100%;
+}
+
+@media (min-width: 768px) {
+    .oidcsso-login-providers {
+        width: 21.4rem;
+    }
+}
+
+/* Long provider names wrap instead of overflowing. */
+.oidcsso-login-providers .btn {
+    white-space: normal;
+}

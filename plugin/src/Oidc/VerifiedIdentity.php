@@ -22,7 +22,9 @@ use GlpiPlugin\Oidcsso\Oidc\Internal\ArrayReader;
 final readonly class VerifiedIdentity
 {
     /**
-     * @param array<string,mixed> $claims        ID token claims, then UserInfo claims not already present
+     * @param array<string,mixed> $claims        ID token claims without "nonce" (removed by OidcClient
+     *                                           after its check, ADR 014), then UserInfo claims not
+     *                                           already present (a UserInfo "nonce" is dropped too)
      * @param bool                $emailVerified true only if the "email_verified" claim is boolean true
      * @param string|null         $sessionId     "sid" claim
      * @param list<string>        $amr

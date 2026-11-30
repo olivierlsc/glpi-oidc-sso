@@ -6,23 +6,54 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: plugin/templates/provider.html.twig:190
-msgid "A GLPI user is created at first login. Attributes are only set at creation, unless synchronization is enabled."
+#: plugin/src/Identity/AccountResolver.php:279
+#, php-format
+msgid "%1$s created by OpenID Connect provider %2$s"
 msgstr ""
+
+#: plugin/src/Identity/AccountResolver.php:754
+#, php-format
+msgid "%1$s linked to an identity of OpenID Connect provider %2$s (method: %3$s)"
+msgstr ""
+
+#: plugin/src/Identity/LoginService.php:361
+#, php-format
+msgid "%1$s logged in with OpenID Connect provider %2$s from IP %3$s"
+msgstr ""
+
+#: plugin/src/Identity/LoginService.php:360
+#, php-format
+msgid "%1$s logged in with OpenID Connect provider %2$s from IP %3$s (second factor delegated to the provider)"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:343
+#, php-format
+msgid "%d user is not linked yet."
+msgid_plural "%d users are not linked yet."
+msgstr[0] ""
+msgstr[1] ""
 
 #: plugin/src/Provider.php:838
 msgid "A provider with the same issuer and client ID already exists."
 msgstr ""
 
-#: plugin/src/Provider.php:644
+#: plugin/templates/provider.html.twig:142
+msgid "Algorithms accepted for the signature of the tokens. Keep only those the provider uses (RS256 in most cases)."
+msgstr ""
+
+#: plugin/src/Provider.php:644 plugin/templates/provider.html.twig:330
 msgid "Allow linking privileged accounts"
 msgstr ""
 
-#: plugin/src/Provider.php:638
+#: plugin/src/Provider.php:638 plugin/templates/provider.html.twig:121
 msgid "Allowed signing algorithms"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:14
+#: plugin/templates/provider.html.twig:333
+msgid "Also allows these first links for accounts that can change the configuration, profiles, users or authorization rules. Disabled by default."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:57
 msgid "An inactive provider is not offered on the login page."
 msgstr ""
 
@@ -30,11 +61,11 @@ msgstr ""
 msgid "Another active provider already redirects automatically."
 msgstr ""
 
-#: plugin/src/Provider.php:636 plugin/templates/provider.html.twig:177
+#: plugin/src/Provider.php:636 plugin/templates/provider.html.twig:291
 msgid "Apply the authorization rules on each login"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:123
+#: plugin/templates/provider.html.twig:236
 msgid "As the rules are applied at each login, the dynamic profiles of existing users are withdrawn unless another rule grants them."
 msgstr ""
 
@@ -42,20 +73,32 @@ msgstr ""
 msgid "At least one signature algorithm is mandatory."
 msgstr ""
 
-#: plugin/templates/provider.html.twig:51
+#: plugin/templates/provider.html.twig:321
+msgid "At the first login, links the identity to the only existing user that owns the same e-mail address, if the provider declares it verified. Disabled by default."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:163
 msgid "Attribute mapping"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:108
+#: plugin/templates/mfa_prompt.html.twig:32
+msgid "Authentication code"
+msgstr ""
+
+#: plugin/templates/discovery_result.html.twig:28
+msgid "Authorization endpoint"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:221
 msgid "Authorization management"
 msgstr ""
 
-#: plugin/src/Install/Schema.php:293
+#: plugin/src/Install/Schema.php:312
 #, php-format
 msgid "Authorization rules using OpenID Connect criteria have been deactivated: %s"
 msgstr ""
 
-#: plugin/src/Provider.php:646
+#: plugin/src/Provider.php:646 plugin/templates/provider.html.twig:363
 msgid "Automatic redirection"
 msgstr ""
 
@@ -63,87 +106,120 @@ msgstr ""
 msgid "Back to the login page"
 msgstr ""
 
-#: plugin/src/Provider.php:647
+#: plugin/src/Provider.php:647 plugin/templates/discovery_result.html.twig:35 plugin/templates/provider.html.twig:384
 msgid "Back-Channel Logout"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:47
+#: plugin/templates/provider.html.twig:396
+msgid "Back-channel logout URI to register on the provider"
+msgstr ""
+
+#: plugin/src/Identity/LogoutService.php:144
+#, php-format
+msgid "Back-channel logout from OpenID Connect provider %1$s: %2$d session(s) revoked"
+msgstr ""
+
+#: plugin/templates/mfa_prompt.html.twig:40
+msgid "Backup code"
+msgstr ""
+
+#: plugin/templates/mfa_prompt.html.twig:52
+msgid "Cancel sign-in"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:159
 msgid "Checks the signature of the ID token against the provider keys (JWKS). Disabled by default: the token is then trusted as received from the token endpoint over TLS, and only its claims (issuer, audience, expiry, nonce) are checked."
 msgstr ""
 
-#: plugin/src/Provider.php:632 plugin/templates/provider.html.twig:133
+#: plugin/src/Provider.php:632 plugin/templates/provider.html.twig:246
 msgid "Claims usable in rules"
 msgstr ""
 
-#: plugin/src/Provider.php:147 plugin/src/Provider.php:629 plugin/templates/provider.html.twig:23
+#: plugin/src/Provider.php:147 plugin/src/Provider.php:629 plugin/templates/provider.html.twig:70
 msgid "Client ID"
 msgstr ""
 
-#: plugin/src/Provider.php:630 plugin/templates/provider.html.twig:24
+#: plugin/src/Provider.php:630 plugin/templates/provider.html.twig:73
 msgid "Client secret"
 msgstr ""
 
-#: plugin/src/Provider.php:639
+#: plugin/src/Provider.php:639 plugin/templates/provider.html.twig:146
 msgid "Clock skew (seconds)"
 msgstr ""
 
-#: plugin/front/callback.php:55
+#: plugin/front/callback.php:55 plugin/templates/callback_bounce.html.twig:18
 msgid "Continue"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:267
+#: plugin/templates/provider.html.twig:17
 msgid "Copied"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:209 plugin/templates/provider.html.twig:210 plugin/templates/provider.html.twig:220 plugin/templates/provider.html.twig:221
+#: plugin/templates/provider.html.twig:17 plugin/templates/provider.html.twig:18
 msgid "Copy"
 msgstr ""
 
-#: plugin/src/Provider.php:640
+#: plugin/src/Provider.php:640 plugin/templates/provider.html.twig:306
 msgid "Create unknown users"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:147
+#: plugin/templates/provider.html.twig:309
+msgid "Creates a GLPI user at the first login of an unknown identity. Otherwise the login is refused."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:261
 msgid "Criteria available in the rules"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:71
+#: plugin/templates/provider.html.twig:182
 msgid "Email"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:327
+msgid "Enabled by default. At the first login, links the identity to the only existing user with the same username; the username is used only this once, then the link to the identity is permanent. Privileged accounts are never linked this way unless the option below is enabled. Turn it off if users can choose their own username at the provider: anyone could then take over the GLPI account of that name."
 msgstr ""
 
 #: plugin/src/Provider.php:739
 msgid "Enter the issuer, not the discovery URL (without /.well-known/openid-configuration)."
 msgstr ""
 
-#: plugin/src/Provider.php:642
+#: plugin/src/Provider.php:642 plugin/templates/provider.html.twig:324
 msgid "First link by username"
 msgstr ""
 
-#: plugin/src/Provider.php:641
+#: plugin/src/Provider.php:641 plugin/templates/provider.html.twig:318
 msgid "First link by verified e-mail"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:70
+#: plugin/templates/provider.html.twig:181
 msgid "First name"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:76
+#: plugin/templates/provider.html.twig:187
 msgid "Free text"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:61
+#: plugin/templates/provider.html.twig:372
+msgid "GLPI 12 only: asks the provider to authenticate the user again before sensitive actions. Otherwise GLPI only asks for a confirmation."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:173
 msgid "GLPI attribute"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:79
+#: plugin/templates/provider.html.twig:357
+msgid "GLPI second factor when enabled on the account"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:190
 msgid "ISO 8601 date or Unix timestamp"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:80
+#: plugin/templates/provider.html.twig:191
 msgid "ISO 8601 date or Unix timestamp. After this date the user can no longer log in."
 msgstr ""
 
-#: plugin/templates/provider.html.twig:10
+#: plugin/templates/provider.html.twig:51
 msgid "Identity provider"
 msgstr ""
 
@@ -162,51 +238,84 @@ msgstr ""
 msgid "Invalid value for the field \"%s\"."
 msgstr ""
 
-#: plugin/src/Provider.php:145 plugin/src/Provider.php:628 plugin/templates/provider.html.twig:17
+#: plugin/src/Provider.php:145 plugin/src/Provider.php:628 plugin/templates/discovery_result.html.twig:27 plugin/templates/provider.html.twig:60
 msgid "Issuer"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:77
+#: plugin/templates/discovery_result.html.twig:34
+msgid "Issuer parameter in the response (RFC 9207)"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:188
 msgid "Language"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:69
+#: plugin/templates/provider.html.twig:180
 msgid "Last name"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:28
+#: plugin/templates/provider.html.twig:83
 msgid "Leave empty to keep the current secret."
 msgstr ""
 
-#: plugin/templates/provider.html.twig:55
+#: plugin/templates/provider.html.twig:387
+msgid "Lets the provider end GLPI sessions by calling the back-channel logout URI. On GLPI 11 a session ends at the next request of the browser."
+msgstr ""
+
+#: plugin/src/Identity/AccountResolver.php:760
+#, php-format
+msgid "Linked to an identity of OpenID Connect provider %1$s (method: %2$s)"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:376
+msgid "Logout"
+msgstr ""
+
+#: plugin/templates/discovery_result.html.twig:32
+msgid "Logout endpoint"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:167
 msgid "Match each GLPI user attribute with the OIDC claim that provides it (ID token, completed by UserInfo). Only the username is mandatory."
 msgstr ""
 
-#: plugin/templates/provider.html.twig:73
+#: plugin/templates/provider.html.twig:184
 msgid "Mobile phone"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:76
+#: plugin/templates/provider.html.twig:187
 msgid "Nickname"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:168
+#: plugin/templates/provider.html.twig:282
 msgid "No action"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:121
+#: plugin/templates/provider.html.twig:234
 msgid "No active rule with an action uses an OpenID Connect criterion: the claims grant nothing."
 msgstr ""
 
-#: plugin/templates/provider.html.twig:97
+#: plugin/templates/discovery_result.html.twig:17 plugin/templates/discovery_result.html.twig:55
+msgid "None of the allowed signing algorithms can be verified by this server."
+msgstr ""
+
+#: plugin/templates/discovery_result.html.twig:40
+msgid "Not announced"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:135
+msgid "Not supported by this server"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:209
 msgid "Not synchronized"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:63
+#: plugin/templates/provider.html.twig:174
 msgid "OIDC claim"
 msgstr ""
 
-#: plugin/src/Provider.php:168 plugin/src/Rights.php:63
+#: plugin/src/Identity/OidcRuleCriteria.php:94 plugin/src/Provider.php:168 plugin/src/Rights.php:63
 #, php-format
 msgid "OIDC claim: %s"
 msgstr ""
@@ -217,80 +326,144 @@ msgid_plural "OIDC identity providers"
 msgstr[0] ""
 msgstr[1] ""
 
-#: plugin/src/Provider.php:166 plugin/src/Rights.php:52
+#: plugin/src/Identity/OidcRuleCriteria.php:83 plugin/src/Provider.php:166 plugin/src/Rights.php:52
 msgid "OIDC provider"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:201
-msgid "On GLPI logout, also ends the session on the provider (RP-Initiated Logout) and returns to the login page. Requires the provider to expose an end_session_endpoint and the URI below to be registered there. Disabled by default."
+#: plugin/templates/provider.html.twig:381
+msgid "On GLPI logout, also ends the session on the provider (RP-Initiated Logout). Requires the provider to expose an end_session_endpoint and the post-logout redirect URI below to be registered there. Disabled by default."
 msgstr ""
 
-#: plugin/templates/provider.html.twig:72
+#: plugin/templates/provider.html.twig:397
+msgid "Only needed when Back-Channel Logout is enabled."
+msgstr ""
+
+#: plugin/src/Identity/LoginService.php:447
+#, php-format
+msgid "OpenID Connect login refused (provider %1$s, reason %2$s) from IP %3$s"
+msgstr ""
+
+#: plugin/src/Identity/LoginService.php:440
+#, php-format
+msgid "OpenID Connect login refused for %1$s (provider %2$s, reason %3$s) from IP %4$s"
+msgstr ""
+
+#: plugin/src/Identity/ReAuthService.php:198
+#, php-format
+msgid "OpenID Connect re-authentication refused for %1$s from IP %2$s"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:183
 msgid "Phone"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:75
+#: plugin/templates/provider.html.twig:186
 msgid "Phone 2"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:216
+#: plugin/templates/provider.html.twig:394
 msgid "Post-logout redirect URI to register on the provider"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:112
+#: plugin/templates/provider.html.twig:225
 msgid "Profiles, entities, groups, default values and login refusal are granted by the GLPI authorization rules, from the claims declared below."
 msgstr ""
 
-#: plugin/templates/provider.html.twig:178
+#: plugin/templates/provider.html.twig:294
 msgid "Re-applies the GLPI authorization rules at every login: profiles, entities, groups and default values. Otherwise they are only applied at creation. A login refusal rule always applies. Disabled by default."
 msgstr ""
 
-#: plugin/src/Provider.php:648
+#: plugin/src/Provider.php:648 plugin/templates/provider.html.twig:369
 msgid "Re-authentication"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:205
+#: plugin/templates/provider.html.twig:407
+msgid "Reads the configuration published by the provider. The saved settings are tested: save your changes first."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:393
 msgid "Redirect URI to register on the provider"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:74
+#: plugin/templates/discovery_result.html.twig:68 plugin/templates/error.html.twig:26
+msgid "Reference:"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:185
 msgid "Registration number"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:198
+#: plugin/templates/provider.html.twig:391
 msgid "Registration on the provider"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:90
+#: plugin/templates/provider.html.twig:202
 msgid "Required"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:157
+#: plugin/templates/provider.html.twig:271
 msgid "Rules using OpenID Connect criteria"
 msgstr ""
 
-#: plugin/src/Provider.php:631 plugin/templates/provider.html.twig:33
+#: plugin/src/Provider.php:631 plugin/templates/provider.html.twig:89
 msgid "Scopes"
 msgstr ""
 
-#: plugin/src/Provider.php:645
+#: plugin/src/Provider.php:645 plugin/templates/provider.html.twig:359
 msgid "Second factor policy"
 msgstr ""
 
-#: plugin/src/Provider.php:590
+#: plugin/templates/provider.html.twig:84
+msgid "Secret issued by the provider for this client. It is stored encrypted and never displayed again."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:366
+msgid "Sends visitors of the login page straight to this provider. The local login form stays available at /index.php?noAUTO=1. One active provider at most."
+msgstr ""
+
+#: plugin/src/Identity/LogoutService.php:101
+#, php-format
+msgid "Session of %1$s ended after a logout notice of OpenID Connect provider %2$s"
+msgstr ""
+
+#: plugin/templates/signed_out.html.twig:15
+msgid "Sign in again"
+msgstr ""
+
+#: plugin/src/Provider.php:590 plugin/templates/login_buttons.html.twig:16
 #, php-format
 msgid "Sign in with %s"
 msgstr ""
 
-#: plugin/src/Provider.php:606
+#: plugin/templates/error.html.twig:35
+msgid "Sign in with a GLPI account"
+msgstr ""
+
+#: plugin/src/Provider.php:606 plugin/templates/login_buttons.html.twig:11
 msgid "Sign in with an external provider"
 msgstr ""
 
-#: plugin/src/Provider.php:634 plugin/templates/provider.html.twig:200
+#: plugin/src/Provider.php:634 plugin/templates/provider.html.twig:378
 msgid "Sign out from the provider on logout"
 msgstr ""
 
-#: plugin/front/callback.php:62
+#: plugin/templates/provider.html.twig:354
+msgid "Sign-in"
+msgstr ""
+
+#: plugin/templates/discovery_result.html.twig:33
+msgid "Signing algorithms announced"
+msgstr ""
+
+#: plugin/templates/callback_bounce.html.twig:15
+msgid "Signing in…"
+msgstr ""
+
+#: plugin/templates/discovery_result.html.twig:30
+msgid "Signing keys (JWKS)"
+msgstr ""
+
+#: plugin/front/callback.php:62 plugin/templates/error.html.twig:9
 msgid "Single sign-on failed."
 msgstr ""
 
@@ -298,8 +471,24 @@ msgstr ""
 msgid "Single sign-on is currently unavailable."
 msgstr ""
 
-#: plugin/src/Provider.php:635 plugin/templates/provider.html.twig:193
+#: plugin/src/Provider.php:635 plugin/templates/provider.html.twig:312
 msgid "Synchronize the user on each login"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:404
+msgid "Test discovery"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:410
+msgid "Test in progress…"
+msgstr ""
+
+#: plugin/templates/discovery_result.html.twig:58
+msgid "The TLS certificate of the provider could not be verified."
+msgstr ""
+
+#: plugin/templates/discovery_result.html.twig:60
+msgid "The answer of the provider is too large."
 msgstr ""
 
 #: plugin/src/Provider.php:339
@@ -309,6 +498,14 @@ msgstr ""
 #: plugin/src/Provider.php:785
 #, php-format
 msgid "The clock skew must be a number of seconds between 0 and %d."
+msgstr ""
+
+#: plugin/templates/discovery_result.html.twig:50
+msgid "The configuration published by the provider is incomplete or invalid."
+msgstr ""
+
+#: plugin/templates/discovery_result.html.twig:49
+msgid "The configuration returned by the provider is not valid JSON. Check the issuer URL."
 msgstr ""
 
 #: plugin/src/Provider.php:727 plugin/src/Provider.php:732
@@ -321,8 +518,72 @@ msgstr ""
 msgid "The field \"%s\" is too long (255 characters maximum)."
 msgstr ""
 
+#: plugin/templates/discovery_result.html.twig:47
+msgid "The issuer and every endpoint of the provider must use HTTPS."
+msgstr ""
+
 #: plugin/src/Provider.php:742
 msgid "The issuer must be an HTTPS URL without query or fragment."
+msgstr ""
+
+#: plugin/templates/discovery_result.html.twig:46
+msgid "The issuer published by the provider differs from the configured one. Enter it exactly as published, including any trailing slash."
+msgstr ""
+
+#: plugin/templates/discovery_result.html.twig:61
+msgid "The provider answered with a redirection that is not allowed. Check the issuer URL."
+msgstr ""
+
+#: plugin/templates/discovery_result.html.twig:12
+msgid "The provider configuration was read successfully."
+msgstr ""
+
+#: plugin/templates/discovery_result.html.twig:59
+msgid "The provider could not be reached. Check the address, the network and the proxy settings of GLPI."
+msgstr ""
+
+#: plugin/templates/discovery_result.html.twig:57
+msgid "The provider did not answer in time."
+msgstr ""
+
+#: plugin/templates/discovery_result.html.twig:48
+msgid "The provider did not return its configuration. Check the issuer URL."
+msgstr ""
+
+#: plugin/templates/discovery_result.html.twig:22
+msgid "The provider does not announce any of the allowed signing algorithms."
+msgstr ""
+
+#: plugin/templates/discovery_result.html.twig:53
+msgid "The provider does not support PKCE with S256, which is required."
+msgstr ""
+
+#: plugin/templates/discovery_result.html.twig:62
+msgid "The provider is unknown or inactive."
+msgstr ""
+
+#: plugin/templates/discovery_result.html.twig:54
+msgid "The provider offers no supported client authentication method (client_secret_basic or client_secret_post)."
+msgstr ""
+
+#: plugin/templates/discovery_result.html.twig:56 plugin/templates/provider.html.twig:124
+msgid "The signature library of GLPI cannot be used: no token can be verified."
+msgstr ""
+
+#: plugin/templates/discovery_result.html.twig:51
+msgid "The signing keys of the provider could not be downloaded."
+msgstr ""
+
+#: plugin/templates/discovery_result.html.twig:52
+msgid "The signing keys published by the provider are invalid."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:411
+msgid "The test could not be run. Reload the page and try again."
+msgstr ""
+
+#: plugin/templates/discovery_result.html.twig:67
+msgid "The test failed. See the oidcsso log file for details."
 msgstr ""
 
 #: plugin/src/Provider.php:355
@@ -331,6 +592,14 @@ msgstr ""
 
 #: plugin/src/Provider.php:693 plugin/src/Provider.php:699
 msgid "The username attribute mapping is mandatory."
+msgstr ""
+
+#: plugin/templates/error.html.twig:19
+msgid "The verification of the second factor has expired or has been cancelled. Sign in again."
+msgstr ""
+
+#: plugin/templates/mfa_prompt.html.twig:21
+msgid "This code is not valid."
 msgstr ""
 
 #: plugin/setup.php:100
@@ -343,8 +612,28 @@ msgstr ""
 msgid "This plugin requires the PHP library %s, normally provided by GLPI."
 msgstr ""
 
-#: plugin/templates/provider.html.twig:78
+#: plugin/templates/provider.html.twig:189
 msgid "Time zone"
+msgstr ""
+
+#: plugin/templates/reauth_prompt.html.twig:3
+msgid "To confirm this action, you will be sent to your identity provider to authenticate again."
+msgstr ""
+
+#: plugin/templates/discovery_result.html.twig:29
+msgid "Token endpoint"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:104
+msgid "Token validation"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:152
+msgid "Tolerated time difference between GLPI and the provider, from 0 to 300 seconds."
+msgstr ""
+
+#: plugin/templates/mfa_prompt.html.twig:17
+msgid "Too many attempts. Wait a few minutes, then try again."
 msgstr ""
 
 #: plugin/src/Provider.php:719
@@ -355,28 +644,61 @@ msgstr ""
 msgid "Too many scopes: shorten the list (255 characters maximum)."
 msgstr ""
 
-#: plugin/src/Provider.php:643
+#: plugin/src/Identity/LoginService.php:196
+#, php-format
+msgid "Too many second factor attempts for %1$s after an OpenID Connect login from IP %2$s"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:341
+msgid "Transition from an earlier version: users who are not linked yet are found by their username at their next login. Turn this link off once they have logged in. It cannot be turned back on."
+msgstr ""
+
+#: plugin/src/Provider.php:643 plugin/templates/provider.html.twig:348
 msgid "Transitional username link"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:136
+#: plugin/templates/provider.html.twig:360
+msgid "Trust the provider only if it enforces multi-factor authentication itself: the GLPI second factor is then skipped."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:358
+msgid "Trust the provider: no GLPI second factor"
+msgstr ""
+
+#: plugin/templates/error.html.twig:31
+msgid "Try again"
+msgstr ""
+
+#: plugin/templates/mfa_prompt.html.twig:11
+msgid "Two-factor authentication"
+msgstr ""
+
+#: plugin/templates/error.html.twig:17
+msgid "Two-factor authentication is mandatory for your account but is not set up. Contact your administrator."
+msgstr ""
+
+#: plugin/src/Identity/LoginService.php:353
+msgid "Two-factor authentication is mandatory for your account: set it up from your preferences before the end of the grace period."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:250
 msgid "Type a claim name"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:142
+#: plugin/templates/provider.html.twig:256
 msgid "Type a claim name then press Enter (letters, digits and _ . : / - only). Save the form: each claim becomes a criterion of the authorization rules."
 msgstr ""
 
-#: plugin/templates/provider.html.twig:36
+#: plugin/templates/provider.html.twig:93
 msgid "Type a scope name"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:42
+#: plugin/templates/provider.html.twig:99
 msgid "Type a scope name then press Enter. The openid scope is always requested."
 msgstr ""
 
-#: plugin/templates/provider.html.twig:20
-msgid "URL of the OpenID Provider (iss). Must exactly match the \"iss\" claim of its tokens."
+#: plugin/templates/provider.html.twig:67
+msgid "URL of the OpenID Provider. It must be exactly the \"iss\" value of its tokens, including any trailing slash."
 msgstr ""
 
 #: plugin/src/Provider.php:373
@@ -388,42 +710,76 @@ msgstr ""
 msgid "Unsupported signature algorithm: %s"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:194
+#: plugin/templates/provider.html.twig:315
 msgid "Updates the mapped attributes of an existing GLPI user at every login (empty claims never erase a value). Disabled by default."
 msgstr ""
 
-#: plugin/templates/provider.html.twig:186
-msgid "User provisioning"
+#: plugin/templates/mfa_prompt.html.twig:38
+msgid "Use a backup code"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:68
+#: plugin/templates/provider.html.twig:304
+msgid "User accounts"
+msgstr ""
+
+#: plugin/templates/discovery_result.html.twig:31
+msgid "UserInfo endpoint"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:179
 msgid "Username"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:79
+#: plugin/templates/provider.html.twig:190
 msgid "Valid from"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:80
+#: plugin/templates/provider.html.twig:191
 msgid "Valid until"
 msgstr ""
 
-#: plugin/src/Provider.php:633 plugin/templates/provider.html.twig:46
+#: plugin/src/Provider.php:633 plugin/templates/provider.html.twig:156
 msgid "Validate Signatures"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:182
+#: plugin/templates/mfa_prompt.html.twig:45
+msgid "Verify"
+msgstr ""
+
+#: plugin/templates/provider.html.twig:300
 msgid "When the authorization rules are applied at login, also removes the dynamic groups that the rules no longer grant. Groups added manually are never touched. Disabled by default."
 msgstr ""
 
-#: plugin/src/Provider.php:637 plugin/templates/provider.html.twig:181
+#: plugin/src/Provider.php:637 plugin/templates/provider.html.twig:297
 msgid "Withdraw obsolete groups on each login"
 msgstr ""
 
-#: plugin/templates/provider.html.twig:77
+#: plugin/src/Identity/LoginService.php:211
+#, php-format
+msgid "Wrong second factor code for %1$s after an OpenID Connect login from IP %2$s"
+msgstr ""
+
+#: plugin/templates/signed_out.html.twig:9
+msgid "You are signed out"
+msgstr ""
+
+#: plugin/templates/error.html.twig:21
+msgid "You could not be signed in. Try again, or contact your administrator with the reference below."
+msgstr ""
+
+#: plugin/templates/mfa_prompt.html.twig:25
+#, php-format
+msgid "You signed in with %s. Enter the code of your authenticator app to open your GLPI session."
+msgstr ""
+
+#: plugin/templates/signed_out.html.twig:13
+msgid "Your GLPI session is closed."
+msgstr ""
+
+#: plugin/templates/provider.html.twig:188
 msgid "e.g. locale: \"fr\", \"fr-FR\" or \"fr_FR\""
 msgstr ""
 
-#: plugin/templates/provider.html.twig:78
+#: plugin/templates/provider.html.twig:189
 msgid "e.g. zoneinfo: \"Indian/Reunion\""
 msgstr ""

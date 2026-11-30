@@ -26,10 +26,18 @@ default profile (dynamic, not recursive). This is covered by 16 integration test
   lists at most 100 items; dates, language and time zone converted as today or ignored.
 - Synchronisation (`sync_on_login`, `sync_profiles`, `sync_groups`) unchanged: only dynamic
   assignments are removed; manual ones never.
+- Account resolution comes before provisioning: with `link_by_username` on (default for new
+  providers since 2026-11-30, ADR 004 addendum), an existing non-privileged user with the same
+  name is linked instead of being refused with `username_taken`; a privileged one is refused
+  (`privileged_link_refused`), never duplicated.
+- E-mail given to the rules (core e-mail criterion): only an address from the standard `email`
+  claim with `email_verified === true`, otherwise empty (ADR 015, U1, user decision 2026-11-30).
 - Concurrent first logins: the unique identity index decides; the losing request re-reads the link.
 
 ## Consequences
 
 - Behaviour of existing installations is unchanged apart from linking (ADR 004).
+- Known limitation (profiles too, ADR 015): with `sync_profiles` the core removes every dynamic
+  profile the rules no longer grant, LDAP-granted ones included.
 - Known limitation: GLPI marks LDAP and OIDC rule assignments with the same `is_dynamic` flag;
   `sync_groups` may remove a dynamic group added by another source. Documented in the README.

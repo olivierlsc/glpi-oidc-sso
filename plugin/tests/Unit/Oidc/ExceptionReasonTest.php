@@ -83,6 +83,7 @@ final class ExceptionReasonTest extends TestCase
                 'INVALID_JSON'       => 'token_invalid_json',
                 'TOKEN_TYPE_INVALID' => 'token_type_invalid',
                 'NO_ID_TOKEN'        => 'no_id_token',
+                'NO_ACCESS_TOKEN'    => 'no_access_token',
             ],
             InvalidTokenException::class => [
                 'MALFORMED'       => 'malformed',

@@ -1,0 +1,20 @@
+{#
+ # Redirect URI page, served by a stateless route (ADR 010): standalone document, no GLPI layout
+ # (it needs the session), no script, no inline style, no external resource.
+ #
+ # continue_url: internal URL of "/callback/continue" with the allowed parameters only.
+ #}
+<!DOCTYPE html>
+<html{% if lang is defined %} lang="{{ lang }}"{% endif %}>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="refresh" content="0;url={{ continue_url }}">
+    <title>{{ __('Signing in…', 'oidcsso') }}</title>
+</head>
+<body>
+    <p><a href="{{ continue_url }}" rel="noreferrer">{{ __('Continue', 'oidcsso') }}</a></p>
+</body>
+</html>

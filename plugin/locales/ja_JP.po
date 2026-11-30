@@ -8,23 +8,109 @@ msgstr ""
 "Language: ja_JP\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+msgid "%1$s created by OpenID Connect provider %2$s"
+msgstr "%1$s が OpenID Connect プロバイダー %2$s により作成されました"
+
+msgid "%1$s linked to an identity of OpenID Connect provider %2$s (method: %3$s)"
+msgstr "%1$s を OpenID Connect プロバイダー %2$s の ID に関連付けました（方法: %3$s）"
+
+msgid "%1$s logged in with OpenID Connect provider %2$s from IP %3$s"
+msgstr "%1$s が OpenID Connect プロバイダー %2$s でログインしました（IP: %3$s）"
+
+msgid "%1$s logged in with OpenID Connect provider %2$s from IP %3$s (second factor delegated to the provider)"
+msgstr "%1$s が OpenID Connect プロバイダー %2$s でログインしました（IP: %3$s、二要素認証はプロバイダーに委任）"
+
+msgid "%d user is not linked yet."
+msgid_plural "%d users are not linked yet."
+msgstr[0] "%d 人のユーザーがまだ関連付けられていません。"
+
 msgid "A provider with the same issuer and client ID already exists."
 msgstr "同じ発行者（issuer）とクライアント ID を持つプロバイダーが既に存在します。"
+
+msgid "Algorithms accepted for the signature of the tokens. Keep only those the provider uses (RS256 in most cases)."
+msgstr "トークンの署名に使用を許可するアルゴリズムです。プロバイダーが使用するものだけを残してください（多くの場合は RS256）。"
+
+msgid "Allow linking privileged accounts"
+msgstr "特権アカウントの関連付けを許可"
+
+msgid "Allowed signing algorithms"
+msgstr "許可する署名アルゴリズム"
+
+msgid "Also allows these first links for accounts that can change the configuration, profiles, users or authorization rules. Disabled by default."
+msgstr "設定、プロファイル、ユーザー、権限ルールを変更できるアカウントにも、これらの初回の関連付けを許可します。既定では無効です。"
 
 msgid "An inactive provider is not offered on the login page."
 msgstr "無効なプロバイダーはログインページに表示されません。"
 
+msgid "Another active provider already redirects automatically."
+msgstr "別の有効なプロバイダーがすでに自動リダイレクトを行っています。"
+
+msgid "Apply the authorization rules on each login"
+msgstr "ログインのたびに権限ルールを適用する"
+
+msgid "As the rules are applied at each login, the dynamic profiles of existing users are withdrawn unless another rule grants them."
+msgstr "ルールはログインのたびに適用されるため、他のルールが付与しない限り、既存ユーザーの動的プロファイルは取り消されます。"
+
+msgid "At least one signature algorithm is mandatory."
+msgstr "署名アルゴリズムを少なくとも 1 つ指定する必要があります。"
+
+msgid "At the first login, links the identity to the only existing user that owns the same e-mail address, if the provider declares it verified. Disabled by default."
+msgstr "初回ログイン時に、プロバイダーが確認済みと宣言した場合、同じメールアドレスを持つ唯一の既存ユーザーに ID を関連付けます。既定では無効です。"
+
+msgid "Enabled by default. At the first login, links the identity to the only existing user with the same username; the username is used only this once, then the link to the identity is permanent. Privileged accounts are never linked this way unless the option below is enabled. Turn it off if users can choose their own username at the provider: anyone could then take over the GLPI account of that name."
+msgstr "既定で有効です。初回ログイン時に、同じユーザー名を持つ唯一の既存ユーザーに ID を関連付けます。ユーザー名が使われるのはこの 1 回だけで、以後は ID との関連付けが固定されます。特権アカウントは、下のオプションを有効にしない限りこの方法では関連付けられません。プロバイダー側でユーザー名を自由に選べる場合は無効にしてください。そうでないと、同名の GLPI アカウントを誰でも乗っ取れてしまいます。"
+
 msgid "Attribute mapping"
 msgstr "属性マッピング"
 
+msgid "Authentication code"
+msgstr "認証コード"
+
+msgid "Authorization endpoint"
+msgstr "認可エンドポイント"
+
+msgid "Authorization management"
+msgstr "権限管理"
+
+#, php-format
+msgid "Authorization rules using OpenID Connect criteria have been deactivated: %s"
+msgstr "OpenID Connect の条件を使用する権限ルールを無効にしました: %s"
+
+msgid "Automatic redirection"
+msgstr "自動リダイレクト"
+
 msgid "Back to the login page"
 msgstr "ログインページに戻る"
+
+msgid "Back-Channel Logout"
+msgstr "バックチャネルログアウト"
+
+msgid "Back-channel logout URI to register on the provider"
+msgstr "プロバイダーに登録するバックチャネルログアウト URI"
+
+msgid "Back-channel logout from OpenID Connect provider %1$s: %2$d session(s) revoked"
+msgstr "OpenID Connect プロバイダー %1$s からのバックチャネルログアウト: %2$d 件のセッションを失効"
+
+msgid "Backup code"
+msgstr "バックアップコード"
+
+msgid "Cancel sign-in"
+msgstr "ログインをキャンセル"
+
+msgid "Checks the signature of the ID token against the provider keys (JWKS). Disabled by default: the token is then trusted as received from the token endpoint over TLS, and only its claims (issuer, audience, expiry, nonce) are checked."
+msgstr "プロバイダーの鍵 (JWKS) で ID トークンの署名を検証します。既定では無効です。無効時は、TLS 経由でトークンエンドポイントから受信したトークンを信頼し、クレーム（発行者、オーディエンス、有効期限、nonce）のみを検査します。"
+
+msgid "Claims usable in rules"
+msgstr "ルールで使用できるクレーム"
 
 msgid "Client ID"
 msgstr "クライアント ID"
 
 msgid "Client secret"
 msgstr "クライアントシークレット"
+
+msgid "Clock skew (seconds)"
+msgstr "時刻のずれの許容値（秒）"
 
 msgid "Continue"
 msgstr "続行"
@@ -35,11 +121,26 @@ msgstr "コピーしました"
 msgid "Copy"
 msgstr "コピー"
 
+msgid "Create unknown users"
+msgstr "未登録のユーザーを作成"
+
+msgid "Creates a GLPI user at the first login of an unknown identity. Otherwise the login is refused."
+msgstr "未登録の ID が初めてログインしたときに GLPI ユーザーを作成します。無効の場合、ログインは拒否されます。"
+
+msgid "Criteria available in the rules"
+msgstr "ルールで使用できる条件"
+
 msgid "Email"
 msgstr "メールアドレス"
 
 msgid "Enter the issuer, not the discovery URL (without /.well-known/openid-configuration)."
 msgstr "検出 URL ではなく、発行者（issuer）を入力してください（/.well-known/openid-configuration は不要）。"
+
+msgid "First link by username"
+msgstr "ユーザー名による初回の関連付け"
+
+msgid "First link by verified e-mail"
+msgstr "確認済みメールアドレスによる初回の関連付け"
 
 msgid "First name"
 msgstr "名"
@@ -47,8 +148,14 @@ msgstr "名"
 msgid "Free text"
 msgstr "自由入力テキスト"
 
+msgid "GLPI 12 only: asks the provider to authenticate the user again before sensitive actions. Otherwise GLPI only asks for a confirmation."
+msgstr "GLPI 12 のみ: 重要な操作の前に、プロバイダーにユーザーの再認証を要求します。無効の場合、GLPI は確認のみを求めます。"
+
 msgid "GLPI attribute"
 msgstr "GLPI の属性"
+
+msgid "GLPI second factor when enabled on the account"
+msgstr "アカウントで有効な場合は GLPI の二要素認証を使用"
 
 msgid "ISO 8601 date or Unix timestamp"
 msgstr "ISO 8601 形式の日付または Unix タイムスタンプ"
@@ -63,8 +170,18 @@ msgstr "ID プロバイダー"
 msgid "Invalid claim name: %s"
 msgstr "claim 名が無効です: %s"
 
+msgid "Invalid scope: %s"
+msgstr "無効なスコープ: %s"
+
+#, php-format
+msgid "Invalid value for the field \"%s\"."
+msgstr "フィールド「%s」の値が無効です。"
+
 msgid "Issuer"
 msgstr "発行者（issuer）"
+
+msgid "Issuer parameter in the response (RFC 9207)"
+msgstr "応答の issuer パラメーター（RFC 9207）"
 
 msgid "Language"
 msgstr "言語"
@@ -75,6 +192,18 @@ msgstr "姓"
 msgid "Leave empty to keep the current secret."
 msgstr "現在のシークレットを維持する場合は空のままにしてください。"
 
+msgid "Lets the provider end GLPI sessions by calling the back-channel logout URI. On GLPI 11 a session ends at the next request of the browser."
+msgstr "プロバイダーがバックチャネルログアウト URI を呼び出して GLPI セッションを終了できるようにします。GLPI 11 では、ブラウザーの次のリクエスト時にセッションが終了します。"
+
+msgid "Linked to an identity of OpenID Connect provider %1$s (method: %2$s)"
+msgstr "OpenID Connect プロバイダー %1$s の ID に関連付けました（方法: %2$s）"
+
+msgid "Logout"
+msgstr "ログアウト"
+
+msgid "Logout endpoint"
+msgstr "ログアウトエンドポイント"
+
 msgid "Match each GLPI user attribute with the OIDC claim that provides it (ID token, completed by UserInfo). Only the username is mandatory."
 msgstr "GLPI ユーザーの各属性を、それを提供する OIDC claim に対応付けます（ID トークン、UserInfo で補完）。必須なのはユーザー名のみです。"
 
@@ -84,15 +213,51 @@ msgstr "携帯電話"
 msgid "Nickname"
 msgstr "ニックネーム"
 
+msgid "No action"
+msgstr "アクションなし"
+
+msgid "No active rule with an action uses an OpenID Connect criterion: the claims grant nothing."
+msgstr "アクションを持つ有効なルールで OpenID Connect の条件を使うものがありません。クレームは何も付与しません。"
+
+msgid "None of the allowed signing algorithms can be verified by this server."
+msgstr "許可されている署名アルゴリズムは、このサーバーではいずれも検証できません。"
+
+msgid "Not announced"
+msgstr "公開されていません"
+
+msgid "Not supported by this server"
+msgstr "このサーバーでは未対応"
+
 msgid "Not synchronized"
 msgstr "同期しない"
 
 msgid "OIDC claim"
 msgstr "OIDC claim"
 
+msgid "OIDC claim: %s"
+msgstr "OIDC クレーム：%s"
+
 msgid "OIDC identity provider"
 msgid_plural "OIDC identity providers"
 msgstr[0] "OIDC ID プロバイダー"
+
+msgid "OIDC provider"
+msgstr "OIDC プロバイダー"
+
+msgid "On GLPI logout, also ends the session on the provider (RP-Initiated Logout). Requires the provider to expose an end_session_endpoint and the post-logout redirect URI below to be registered there. Disabled by default."
+msgstr "GLPI からログアウトすると、プロバイダー側のセッションも終了します（RP-Initiated Logout）。プロバイダーが end_session_endpoint を公開し、下記のログアウト後リダイレクト URI が登録されている必要があります。既定では無効です。"
+
+msgid "Only needed when Back-Channel Logout is enabled."
+msgstr "バックチャネルログアウトを有効にする場合のみ必要です。"
+
+msgid "OpenID Connect login refused (provider %1$s, reason %2$s) from IP %3$s"
+msgstr "OpenID Connect ログインを拒否しました（プロバイダー %1$s、理由 %2$s、IP %3$s）"
+
+msgid "OpenID Connect login refused for %1$s (provider %2$s, reason %3$s) from IP %4$s"
+msgstr "%1$s の OpenID Connect ログインを拒否しました（プロバイダー %2$s、理由 %3$s、IP %4$s）"
+
+msgid "OpenID Connect re-authentication refused for %1$s from IP %2$s"
+msgstr "%1$s の OpenID Connect 再認証を拒否しました（IP: %2$s）"
 
 msgid "Phone"
 msgstr "電話"
@@ -100,8 +265,26 @@ msgstr "電話"
 msgid "Phone 2"
 msgstr "電話 2"
 
+msgid "Post-logout redirect URI to register on the provider"
+msgstr "プロバイダーに登録するログアウト後のリダイレクト URI"
+
+msgid "Profiles, entities, groups, default values and login refusal are granted by the GLPI authorization rules, from the claims declared below."
+msgstr "プロファイル、エンティティ、グループ、既定値、ログイン拒否は、下で宣言するクレームに基づき GLPI の権限ルールによって付与されます。"
+
+msgid "Re-applies the GLPI authorization rules at every login: profiles, entities, groups and default values. Otherwise they are only applied at creation. A login refusal rule always applies. Disabled by default."
+msgstr "ログインのたびに GLPI の権限ルール（プロファイル、エンティティ、グループ、既定値）を再適用します。無効の場合は作成時にのみ適用されます。ログイン拒否ルールは常に適用されます。既定では無効です。"
+
+msgid "Re-authentication"
+msgstr "再認証"
+
+msgid "Reads the configuration published by the provider. The saved settings are tested: save your changes first."
+msgstr "プロバイダーが公開している設定を読み取ります。テストには保存済みの設定が使われるため、先に変更を保存してください。"
+
 msgid "Redirect URI to register on the provider"
 msgstr "プロバイダーに登録するリダイレクト URI"
+
+msgid "Reference:"
+msgstr "参照コード:"
 
 msgid "Registration number"
 msgstr "社員番号"
@@ -112,15 +295,51 @@ msgstr "プロバイダーへの登録"
 msgid "Required"
 msgstr "必須"
 
+msgid "Rules using OpenID Connect criteria"
+msgstr "OpenID Connect の条件を使うルール"
+
 msgid "Scopes"
 msgstr "Scopes"
+
+msgid "Second factor policy"
+msgstr "二要素認証ポリシー"
+
+msgid "Secret issued by the provider for this client. It is stored encrypted and never displayed again."
+msgstr "プロバイダーがこのクライアントに発行したシークレットです。暗号化して保存され、再表示されることはありません。"
+
+msgid "Sends visitors of the login page straight to this provider. The local login form stays available at /index.php?noAUTO=1. One active provider at most."
+msgstr "ログインページの訪問者をこのプロバイダーへ直接転送します。ローカルのログインフォームは /index.php?noAUTO=1 で引き続き利用できます。有効にできるのは 1 つのプロバイダーのみです。"
+
+msgid "Session of %1$s ended after a logout notice of OpenID Connect provider %2$s"
+msgstr "OpenID Connect プロバイダー %2$s のログアウト通知により、%1$s のセッションを終了しました"
+
+msgid "Sign in again"
+msgstr "もう一度ログイン"
 
 #, php-format
 msgid "Sign in with %s"
 msgstr "%s でログイン"
 
+msgid "Sign in with a GLPI account"
+msgstr "GLPI アカウントでログイン"
+
 msgid "Sign in with an external provider"
 msgstr "外部プロバイダーでログイン"
+
+msgid "Sign out from the provider on logout"
+msgstr "ログアウト時にプロバイダーからもサインアウトする"
+
+msgid "Sign-in"
+msgstr "ログイン"
+
+msgid "Signing algorithms announced"
+msgstr "公開されている署名アルゴリズム"
+
+msgid "Signing in…"
+msgstr "ログインしています…"
+
+msgid "Signing keys (JWKS)"
+msgstr "署名鍵（JWKS）"
 
 msgid "Single sign-on failed."
 msgstr "シングルサインオンに失敗しました。"
@@ -131,30 +350,194 @@ msgstr "シングルサインオンは現在ご利用いただけません。"
 msgid "Synchronize the user on each login"
 msgstr "ログインのたびにユーザーを同期する"
 
+msgid "Test discovery"
+msgstr "ディスカバリーをテスト"
+
+msgid "Test in progress…"
+msgstr "テスト中…"
+
+msgid "The TLS certificate of the provider could not be verified."
+msgstr "プロバイダーの TLS 証明書を検証できませんでした。"
+
+msgid "The answer of the provider is too large."
+msgstr "プロバイダーの応答が大きすぎます。"
+
 msgid "The client secret is mandatory."
 msgstr "クライアントシークレットは必須です。"
+
+#, php-format
+msgid "The clock skew must be a number of seconds between 0 and %d."
+msgstr "時刻のずれの許容値は 0 から %d までの秒数で指定してください。"
+
+msgid "The configuration published by the provider is incomplete or invalid."
+msgstr "プロバイダーが公開している設定が不完全か無効です。"
+
+msgid "The configuration returned by the provider is not valid JSON. Check the issuer URL."
+msgstr "プロバイダーが返した設定は有効な JSON ではありません。発行者の URL を確認してください。"
 
 #, php-format
 msgid "The field \"%s\" is mandatory."
 msgstr "フィールド「%s」は必須です。"
 
+#, php-format
+msgid "The field \"%s\" is too long (255 characters maximum)."
+msgstr "フィールド「%s」が長すぎます（最大 255 文字）。"
+
+msgid "The issuer and every endpoint of the provider must use HTTPS."
+msgstr "発行者とプロバイダーのすべてのエンドポイントは HTTPS を使用する必要があります。"
+
 msgid "The issuer must be an HTTPS URL without query or fragment."
 msgstr "発行者（issuer）は、クエリやフラグメントを含まない HTTPS URL である必要があります。"
+
+msgid "The issuer published by the provider differs from the configured one. Enter it exactly as published, including any trailing slash."
+msgstr "プロバイダーが公開している発行者が設定値と異なります。末尾のスラッシュも含め、公開されているとおりに入力してください。"
+
+msgid "The provider answered with a redirection that is not allowed. Check the issuer URL."
+msgstr "プロバイダーが許可されていないリダイレクトを返しました。発行者の URL を確認してください。"
+
+msgid "The provider configuration was read successfully."
+msgstr "プロバイダーの設定を正常に読み取りました。"
+
+msgid "The provider could not be reached. Check the address, the network and the proxy settings of GLPI."
+msgstr "プロバイダーに接続できません。アドレス、ネットワーク、GLPI のプロキシ設定を確認してください。"
+
+msgid "The provider did not answer in time."
+msgstr "プロバイダーが時間内に応答しませんでした。"
+
+msgid "The provider did not return its configuration. Check the issuer URL."
+msgstr "プロバイダーが設定を返しませんでした。発行者の URL を確認してください。"
+
+msgid "The provider does not announce any of the allowed signing algorithms."
+msgstr "プロバイダーは、許可されている署名アルゴリズムをいずれも公開していません。"
+
+msgid "The provider does not support PKCE with S256, which is required."
+msgstr "プロバイダーは必須の PKCE（S256）に対応していません。"
+
+msgid "The provider is unknown or inactive."
+msgstr "プロバイダーが不明か無効です。"
+
+msgid "The provider offers no supported client authentication method (client_secret_basic or client_secret_post)."
+msgstr "プロバイダーは対応可能なクライアント認証方式（client_secret_basic または client_secret_post）を提供していません。"
+
+msgid "The signature library of GLPI cannot be used: no token can be verified."
+msgstr "GLPI の署名ライブラリを利用できないため、トークンを検証できません。"
+
+msgid "The signing keys of the provider could not be downloaded."
+msgstr "プロバイダーの署名鍵をダウンロードできませんでした。"
+
+msgid "The signing keys published by the provider are invalid."
+msgstr "プロバイダーが公開している署名鍵が無効です。"
+
+msgid "The test could not be run. Reload the page and try again."
+msgstr "テストを実行できませんでした。ページを再読み込みして、もう一度お試しください。"
+
+msgid "The test failed. See the oidcsso log file for details."
+msgstr "テストに失敗しました。詳細は oidcsso のログファイルを確認してください。"
+
+msgid "The transitional username link cannot be turned back on."
+msgstr "ユーザー名による移行用の関連付けは再度有効にできません。"
 
 msgid "The username attribute mapping is mandatory."
 msgstr "ユーザー名の属性マッピングは必須です。"
 
+msgid "The verification of the second factor has expired or has been cancelled. Sign in again."
+msgstr "二要素認証の確認は期限切れになったか、キャンセルされました。もう一度ログインしてください。"
+
+msgid "This code is not valid."
+msgstr "このコードは無効です。"
+
+#, php-format
+msgid "This plugin requires PHP %s or later."
+msgstr "このプラグインには PHP %s 以降が必要です。"
+
+#, php-format
+msgid "This plugin requires the PHP library %s, normally provided by GLPI."
+msgstr "このプラグインには PHP ライブラリ %s が必要です。通常は GLPI に同梱されています。"
+
 msgid "Time zone"
 msgstr "タイムゾーン"
 
-msgid "URL of the OpenID Provider (iss). Must exactly match the \"iss\" claim of its tokens."
-msgstr "OpenID プロバイダーの URL（iss）。トークンの「iss」claim と完全に一致する必要があります。"
+msgid "To confirm this action, you will be sent to your identity provider to authenticate again."
+msgstr "この操作を確認するため、ID プロバイダーに移動して再認証します。"
+
+msgid "Token endpoint"
+msgstr "トークンエンドポイント"
+
+msgid "Token validation"
+msgstr "トークンの検証"
+
+msgid "Tolerated time difference between GLPI and the provider, from 0 to 300 seconds."
+msgstr "GLPI とプロバイダーの間で許容する時刻差（0～300 秒）。"
+
+msgid "Too many attempts. Wait a few minutes, then try again."
+msgstr "試行回数が多すぎます。数分待ってからもう一度お試しください。"
+
+msgid "Too many claims: shorten the list (255 characters maximum)."
+msgstr "クレームが多すぎます。一覧を短くしてください（最大 255 文字）。"
+
+msgid "Too many scopes: shorten the list (255 characters maximum)."
+msgstr "スコープが多すぎます。リストを短くしてください（最大 255 文字）。"
+
+msgid "Too many second factor attempts for %1$s after an OpenID Connect login from IP %2$s"
+msgstr "OpenID Connect ログイン後、%1$s の二要素認証の試行回数が多すぎます（IP: %2$s）"
+
+msgid "Transition from an earlier version: users who are not linked yet are found by their username at their next login. Turn this link off once they have logged in. It cannot be turned back on."
+msgstr "以前のバージョンからの移行: 未関連付けのユーザーは、次回ログイン時にユーザー名で検索されます。ユーザーがログインし終えたら、この関連付けを無効にしてください。再び有効にすることはできません。"
+
+msgid "Transitional username link"
+msgstr "ユーザー名による移行用の関連付け"
+
+msgid "Trust the provider only if it enforces multi-factor authentication itself: the GLPI second factor is then skipped."
+msgstr "プロバイダー自身が多要素認証を必須にしている場合にのみ信頼してください。この場合、GLPI の二要素認証は省略されます。"
+
+msgid "Trust the provider: no GLPI second factor"
+msgstr "プロバイダーを信頼: GLPI の二要素認証なし"
+
+msgid "Try again"
+msgstr "再試行"
+
+msgid "Two-factor authentication"
+msgstr "二要素認証"
+
+msgid "Two-factor authentication is mandatory for your account but is not set up. Contact your administrator."
+msgstr "このアカウントでは二要素認証が必須ですが、設定されていません。管理者に連絡してください。"
+
+msgid "Two-factor authentication is mandatory for your account: set it up from your preferences before the end of the grace period."
+msgstr "このアカウントでは二要素認証が必須です。猶予期間が終了する前に、個人設定で設定してください。"
+
+msgid "Type a claim name"
+msgstr "クレーム名を入力"
+
+msgid "Type a claim name then press Enter (letters, digits and _ . : / - only). Save the form: each claim becomes a criterion of the authorization rules."
+msgstr "クレーム名を入力して Enter を押します（英数字と _ . : / - のみ）。フォームを保存すると、各クレームが権限ルールの条件になります。"
+
+msgid "Type a scope name"
+msgstr "スコープ名を入力"
+
+msgid "Type a scope name then press Enter. The openid scope is always requested."
+msgstr "スコープ名を入力して Enter キーを押します。openid スコープは常に要求されます。"
+
+msgid "URL of the OpenID Provider. It must be exactly the \"iss\" value of its tokens, including any trailing slash."
+msgstr "OpenID プロバイダーの URL。トークンの「iss」の値と、末尾のスラッシュも含めて完全に一致する必要があります。"
+
+msgid "Unable to encrypt the client secret."
+msgstr "クライアントシークレットを暗号化できません。"
+
+#, php-format
+msgid "Unsupported signature algorithm: %s"
+msgstr "サポートされていない署名アルゴリズムです: %s"
 
 msgid "Updates the mapped attributes of an existing GLPI user at every login (empty claims never erase a value). Disabled by default."
 msgstr "ログインのたびに、既存の GLPI ユーザーのマッピング済み属性を更新します（空の claim が既存の値を消すことはありません）。既定では無効です。"
 
-msgid "User provisioning"
-msgstr "ユーザーのプロビジョニング"
+msgid "Use a backup code"
+msgstr "バックアップコードを使用"
+
+msgid "User accounts"
+msgstr "ユーザーアカウント"
+
+msgid "UserInfo endpoint"
+msgstr "UserInfo エンドポイント"
 
 msgid "Username"
 msgstr "ユーザー名"
@@ -165,47 +548,11 @@ msgstr "有効開始日"
 msgid "Valid until"
 msgstr "有効終了日"
 
-msgid "e.g. locale: \"fr\", \"fr-FR\" or \"fr_FR\""
-msgstr "例: locale: 「ja」「ja-JP」または「ja_JP」"
-
-msgid "e.g. zoneinfo: \"Indian/Reunion\""
-msgstr "例: zoneinfo: 「Asia/Tokyo」"
-
 msgid "Validate Signatures"
 msgstr "署名を検証する"
 
-msgid "Checks the signature of the ID token against the provider keys (JWKS). Disabled by default: the token is then trusted as received from the token endpoint over TLS, and only its claims (issuer, audience, expiry, nonce) are checked."
-msgstr "プロバイダーの鍵 (JWKS) で ID トークンの署名を検証します。既定では無効です。無効時は、TLS 経由でトークンエンドポイントから受信したトークンを信頼し、クレーム（発行者、オーディエンス、有効期限、nonce）のみを検査します。"
-
-msgid "Sign out from the provider on logout"
-msgstr "ログアウト時にプロバイダーからもサインアウトする"
-
-msgid "On GLPI logout, also ends the session on the provider (RP-Initiated Logout) and returns to the login page. Requires the provider to expose an end_session_endpoint and the URI below to be registered there. Disabled by default."
-msgstr "GLPI からのログアウト時にプロバイダー側のセッションも終了し（RP-Initiated Logout）、ログインページに戻ります。プロバイダーが end_session_endpoint を公開し、下記の URI が登録されている必要があります。既定では無効です。"
-
-msgid "Post-logout redirect URI to register on the provider"
-msgstr "プロバイダーに登録するログアウト後のリダイレクト URI"
-
-msgid "Authorization management"
-msgstr "権限管理"
-
-msgid "Claims usable in rules"
-msgstr "ルールで使用できるクレーム"
-
-msgid "OIDC provider"
-msgstr "OIDC プロバイダー"
-
-msgid "OIDC claim: %s"
-msgstr "OIDC クレーム：%s"
-
-msgid "A GLPI user is created at first login. Attributes are only set at creation, unless synchronization is enabled."
-msgstr "GLPI ユーザーは初回ログイン時に作成されます。同期が有効でない限り、属性は作成時にのみ設定されます。"
-
-msgid "Apply the authorization rules on each login"
-msgstr "ログインのたびに権限ルールを適用する"
-
-msgid "Re-applies the GLPI authorization rules at every login: profiles, entities, groups and default values. Otherwise they are only applied at creation. A login refusal rule always applies. Disabled by default."
-msgstr "ログインのたびに GLPI の権限ルール（プロファイル、エンティティ、グループ、既定値）を再適用します。無効の場合は作成時にのみ適用されます。ログイン拒否ルールは常に適用されます。既定では無効です。"
+msgid "Verify"
+msgstr "確認"
 
 msgid "When the authorization rules are applied at login, also removes the dynamic groups that the rules no longer grant. Groups added manually are never touched. Disabled by default."
 msgstr "ログイン時に権限ルールを適用する際、ルールが付与しなくなった動的グループも削除します。手動で追加したグループは変更されません。既定では無効です。"
@@ -213,114 +560,23 @@ msgstr "ログイン時に権限ルールを適用する際、ルールが付与
 msgid "Withdraw obsolete groups on each login"
 msgstr "ログインのたびに不要になったグループを削除する"
 
-msgid "Profiles, entities, groups, default values and login refusal are granted by the GLPI authorization rules, from the claims declared below."
-msgstr "プロファイル、エンティティ、グループ、既定値、ログイン拒否は、下で宣言するクレームに基づき GLPI の権限ルールによって付与されます。"
+msgid "Wrong second factor code for %1$s after an OpenID Connect login from IP %2$s"
+msgstr "OpenID Connect ログイン後、%1$s の二要素認証コードが誤っています（IP: %2$s）"
 
-msgid "No active rule with an action uses an OpenID Connect criterion: the claims grant nothing."
-msgstr "アクションを持つ有効なルールで OpenID Connect の条件を使うものがありません。クレームは何も付与しません。"
+msgid "You are signed out"
+msgstr "ログアウトしました"
 
-msgid "As the rules are applied at each login, the dynamic profiles of existing users are withdrawn unless another rule grants them."
-msgstr "ルールはログインのたびに適用されるため、他のルールが付与しない限り、既存ユーザーの動的プロファイルは取り消されます。"
+msgid "You could not be signed in. Try again, or contact your administrator with the reference below."
+msgstr "ログインできませんでした。もう一度試すか、下の参照コードを添えて管理者に連絡してください。"
 
-msgid "Criteria available in the rules"
-msgstr "ルールで使用できる条件"
+msgid "You signed in with %s. Enter the code of your authenticator app to open your GLPI session."
+msgstr "%s で認証しました。GLPI セッションを開くには、認証アプリのコードを入力してください。"
 
-msgid "Rules using OpenID Connect criteria"
-msgstr "OpenID Connect の条件を使うルール"
+msgid "Your GLPI session is closed."
+msgstr "GLPI セッションは終了しました。"
 
-msgid "No action"
-msgstr "アクションなし"
+msgid "e.g. locale: \"fr\", \"fr-FR\" or \"fr_FR\""
+msgstr "例: locale: 「ja」「ja-JP」または「ja_JP」"
 
-msgid "Type a claim name"
-msgstr "クレーム名を入力"
-
-msgid "Type a claim name then press Enter (letters, digits and _ . : / - only). Save the form: each claim becomes a criterion of the authorization rules."
-msgstr "クレーム名を入力して Enter を押します（英数字と _ . : / - のみ）。フォームを保存すると、各クレームが権限ルールの条件になります。"
-
-msgid "Too many claims: shorten the list (255 characters maximum)."
-msgstr "クレームが多すぎます。一覧を短くしてください（最大 255 文字）。"
-
-msgid "Type a scope name"
-msgstr "スコープ名を入力"
-
-msgid "Type a scope name then press Enter. The openid scope is always requested."
-msgstr "スコープ名を入力して Enter キーを押します。openid スコープは常に要求されます。"
-
-msgid "Invalid scope: %s"
-msgstr "無効なスコープ: %s"
-
-msgid "Too many scopes: shorten the list (255 characters maximum)."
-msgstr "スコープが多すぎます。リストを短くしてください（最大 255 文字）。"
-
-#, php-format
-msgid "This plugin requires PHP %s or later."
-msgstr "このプラグインには PHP %s 以降が必要です。"
-
-#, php-format
-msgid "This plugin requires the PHP library %s, normally provided by GLPI."
-msgstr "このプラグインには PHP ライブラリ %s が必要です。通常は GLPI に同梱されています。"
-
-msgid "Another active provider already redirects automatically."
-msgstr "別の有効なプロバイダーがすでに自動リダイレクトを行っています。"
-
-msgid "At least one signature algorithm is mandatory."
-msgstr "署名アルゴリズムを少なくとも 1 つ指定する必要があります。"
-
-#, php-format
-msgid "Authorization rules using OpenID Connect criteria have been deactivated: %s"
-msgstr "OpenID Connect の条件を使用する権限ルールを無効にしました: %s"
-
-#, php-format
-msgid "Invalid value for the field \"%s\"."
-msgstr "フィールド「%s」の値が無効です。"
-
-#, php-format
-msgid "The clock skew must be a number of seconds between 0 and %d."
-msgstr "時刻のずれの許容値は 0 から %d までの秒数で指定してください。"
-
-#, php-format
-msgid "The field \"%s\" is too long (255 characters maximum)."
-msgstr "フィールド「%s」が長すぎます（最大 255 文字）。"
-
-msgid "Unable to encrypt the client secret."
-msgstr "クライアントシークレットを暗号化できません。"
-
-#, php-format
-msgid "Unsupported signature algorithm: %s"
-msgstr "サポートされていない署名アルゴリズムです: %s"
-
-msgid "Allow linking privileged accounts"
-msgstr "特権アカウントの関連付けを許可"
-
-msgid "Allowed signing algorithms"
-msgstr "許可する署名アルゴリズム"
-
-msgid "Automatic redirection"
-msgstr "自動リダイレクト"
-
-msgid "Back-Channel Logout"
-msgstr "バックチャネルログアウト"
-
-msgid "Clock skew (seconds)"
-msgstr "時刻のずれの許容値（秒）"
-
-msgid "Create unknown users"
-msgstr "未登録のユーザーを作成"
-
-msgid "First link by username"
-msgstr "ユーザー名による初回の関連付け"
-
-msgid "First link by verified e-mail"
-msgstr "確認済みメールアドレスによる初回の関連付け"
-
-msgid "Re-authentication"
-msgstr "再認証"
-
-msgid "Second factor policy"
-msgstr "二要素認証ポリシー"
-
-msgid "The transitional username link cannot be turned back on."
-msgstr "ユーザー名による移行用の関連付けは再度有効にできません。"
-
-msgid "Transitional username link"
-msgstr "ユーザー名による移行用の関連付け"
+msgid "e.g. zoneinfo: \"Indian/Reunion\""
+msgstr "例: zoneinfo: 「Asia/Tokyo」"

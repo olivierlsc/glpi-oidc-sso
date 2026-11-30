@@ -1,0 +1,38 @@
+{#
+ # Sign-in error page. Nothing received from the provider is displayed: only the plugin reason code.
+ #
+ # reason: stable reason code; retry_url: nullable; local_login_url: GLPI login form (noAUTO=1).
+ #}
+{% extends 'layout/page_card_notlogged.html.twig' %}
+
+{% block header_block %}
+    <h2 class="card-title">{{ __('Single sign-on failed.', 'oidcsso') }}</h2>
+{% endblock %}
+
+{% block content_block %}
+    <div class="alert alert-danger" role="alert">
+        <i class="ti ti-alert-triangle me-2" aria-hidden="true"></i>
+        <div>
+            {% if reason == 'mfa_setup_required' %}
+                {{ __('Two-factor authentication is mandatory for your account but is not set up. Contact your administrator.', 'oidcsso') }}
+            {% elseif reason == 'no_pending_login' %}
+                {{ __('The verification of the second factor has expired or has been cancelled. Sign in again.', 'oidcsso') }}
+            {% else %}
+                {{ __('You could not be signed in. Try again, or contact your administrator with the reference below.', 'oidcsso') }}
+            {% endif %}
+        </div>
+    </div>
+
+    <p class="text-muted">{{ __('Reference:', 'oidcsso') }} <code>{{ reason }}</code></p>
+
+    <div class="d-flex flex-column gap-2">
+        {% if retry_url ?? '' %}
+            <a class="btn btn-primary w-100" href="{{ retry_url }}">
+                <i class="ti ti-refresh me-1" aria-hidden="true"></i>{{ __('Try again', 'oidcsso') }}
+            </a>
+        {% endif %}
+        <a class="btn btn-outline-secondary w-100" href="{{ local_login_url }}">
+            <i class="ti ti-login me-1" aria-hidden="true"></i>{{ __('Sign in with a GLPI account', 'oidcsso') }}
+        </a>
+    </div>
+{% endblock %}

@@ -1,31 +1,87 @@
 {% extends 'generic_show_form.html.twig' %}
 {% import 'components/form/fields_macros.html.twig' as fields %}
 
+{# Help text shown under a field and referenced by its "aria-describedby" attribute. #}
+{% macro hint(name, text) %}
+    <div id="oidcsso_{{ name }}_help" class="form-text">{{ text }}</div>
+{% endmacro %}
+
+{# Read-only URI with a copy button. #}
+{% macro uri(name, label, value, text) %}
+    <div class="col-12 mb-3">
+        <label class="form-label" for="oidcsso_{{ name }}">{{ label }}</label>
+        <div class="input-group">
+            <input type="text" id="oidcsso_{{ name }}" class="form-control font-monospace" value="{{ value }}" readonly
+                   {% if text %}aria-describedby="oidcsso_{{ name }}_help"{% endif %} />
+            <button type="button" class="btn btn-outline-secondary" data-oidcsso-copy="oidcsso_{{ name }}"
+                    data-oidcsso-copied="{{ __('Copied', 'oidcsso') }}" aria-label="{{ __('Copy', 'oidcsso') ~ ': ' ~ label }}">
+                <i class="ti ti-copy me-1" aria-hidden="true"></i><span aria-live="polite">{{ __('Copy', 'oidcsso') }}</span>
+            </button>
+        </div>
+        {% if text %}<div id="oidcsso_{{ name }}_help" class="form-text">{{ text }}</div>{% endif %}
+    </div>
+{% endmacro %}
+
 {% block form_fields %}
+    {% import _self as ui %}
+
     {# Fields in columns, labels above (vertical layout) #}
     {% set v = {is_horizontal: false, field_class: 'col-12 col-lg-6'} %}
     {% set vfull = v|merge({full_width: true}) %}
 
+    {# A new, never submitted form: GLPI leaves every column empty, so the defaults are set here. #}
+    {% set fresh = item.isNewItem()
+        and (item.fields['name'] ?? '') is same as('')
+        and (item.fields['issuer'] ?? '') is same as('') %}
+    {% set defaults = {
+        is_active: 1, provision_users: 1, link_by_username: 1, reauth_enabled: 1, clock_skew: 60,
+        signing_algs: 'RS256', mfa_policy: 'glpi_totp',
+    } %}
+    {% set values = {} %}
+    {% for key in [
+        'is_active', 'verify_signature', 'clock_skew', 'signing_algs', 'sync_profiles', 'sync_groups',
+        'provision_users', 'sync_on_login', 'link_by_email', 'link_by_username', 'link_privileged',
+        'legacy_username_link', 'mfa_policy', 'is_auto_redirect', 'reauth_enabled', 'logout_enabled',
+        'backchannel_logout_enabled',
+    ] %}
+        {% set values = values|merge({(key): fresh ? (defaults[key] ?? 0) : (item.fields[key] ?? defaults[key] ?? 0)}) %}
+    {% endfor %}
+
     {# ── 1. Provider ───────────────────────────────────────────────── #}
     {{ fields.largeTitle(__('Identity provider', 'oidcsso'), 'ti ti-id-badge-2', true) }}
 
-    {{ fields.textField('name', item.fields['name'], __('Name'), v|merge({required: true})) }}
-    {{ fields.sliderField('is_active', item.fields['is_active'] ?? 1, __('Active'), v|merge({
-        helper: __('An inactive provider is not offered on the login page.', 'oidcsso')
+    {{ fields.textField('name', item.fields['name'] ?? '', __('Name'), v|merge({required: true})) }}
+    {{ fields.sliderField('is_active', values.is_active, __('Active'), v|merge({
+        id: 'oidcsso_is_active',
+        additional_attributes: {'aria-describedby': 'oidcsso_is_active_help'},
+        add_field_html: ui.hint('is_active', __('An inactive provider is not offered on the login page.', 'oidcsso')),
     })) }}
 
-    {{ fields.textField('issuer', item.fields['issuer'], __('Issuer', 'oidcsso'), vfull|merge({
+    {{ fields.textField('issuer', item.fields['issuer'] ?? '', __('Issuer', 'oidcsso'), vfull|merge({
+        id: 'oidcsso_issuer',
         required: true,
-        placeholder: 'https://idp.example.org/realms/myrealm',
-        helper: __('URL of the OpenID Provider (iss). Must exactly match the "iss" claim of its tokens.', 'oidcsso')
+        additional_attributes: {
+            placeholder: 'https://idp.example.org/realms/myrealm',
+            'aria-describedby': 'oidcsso_issuer_help',
+        },
+        add_field_html: ui.hint('issuer', __('URL of the OpenID Provider. It must be exactly the "iss" value of its tokens, including any trailing slash.', 'oidcsso')),
     })) }}
 
-    {{ fields.textField('client_id', item.fields['client_id'], __('Client ID', 'oidcsso'), v|merge({required: true})) }}
+    {{ fields.textField('client_id', item.fields['client_id'] ?? '', __('Client ID', 'oidcsso'), v|merge({required: true})) }}
+
+    {# The stored secret is never sent back to the browser. #}
     {{ fields.passwordField('client_secret', '', __('Client secret', 'oidcsso'), v|merge({
+        id: 'oidcsso_client_secret',
         required: not has_secret,
-        additional_attributes: {autocomplete: 'new-password'},
-        placeholder: has_secret ? '••••••••••••' : '',
-        helper: has_secret ? __('Leave empty to keep the current secret.', 'oidcsso') : ''
+        clearable: false,
+        additional_attributes: {
+            autocomplete: 'new-password',
+            placeholder: has_secret ? '••••••••••••' : '',
+            'aria-describedby': 'oidcsso_client_secret_help',
+        },
+        add_field_html: ui.hint('client_secret', has_secret
+            ? __('Leave empty to keep the current secret.', 'oidcsso')
+            : __('Secret issued by the provider for this client. It is stored encrypted and never displayed again.', 'oidcsso')),
     })) }}
 
     {# Tag input, like the rule claims. #}
@@ -33,21 +89,77 @@
         <label class="form-label" for="oidcsso_scope">{{ __('Scopes', 'oidcsso') }}</label>
         <input type="hidden" name="scope_submitted" value="1" />
         <select id="oidcsso_scope" name="scope[]" class="form-select" multiple
+                data-oidcsso-tags="scope" aria-describedby="oidcsso_scope_help"
                 data-placeholder="{{ __('Type a scope name', 'oidcsso') }}">
             {% for scope in scope_options %}
                 <option value="{{ scope }}" {{ scope in selected_scopes ? 'selected' : '' }}>{{ scope }}</option>
             {% endfor %}
         </select>
-        <div class="form-text">
+        <div id="oidcsso_scope_help" class="form-text">
             {{ __('Type a scope name then press Enter. The openid scope is always requested.', 'oidcsso') }}
         </div>
     </div>
 
-    {{ fields.sliderField('verify_signature', item.fields['verify_signature'] ?? 0, __('Validate Signatures', 'oidcsso'), vfull|merge({
-        helper: __('Checks the signature of the ID token against the provider keys (JWKS). Disabled by default: the token is then trusted as received from the token endpoint over TLS, and only its claims (issuer, audience, expiry, nonce) are checked.', 'oidcsso')
+    {# ── 2. Token validation ───────────────────────────────────────── #}
+    {{ fields.largeTitle(__('Token validation', 'oidcsso'), 'ti ti-certificate') }}
+
+    {% set supported = supported_algorithms ?? ['RS256', 'RS384', 'RS512', 'PS256', 'PS384', 'PS512', 'ES256', 'ES384', 'ES512'] %}
+    {# After a refused save, GLPI may give back the submitted list instead of the stored string. #}
+    {% set stored = values.signing_algs %}
+    {% set selected_algorithms = (stored is iterable ? stored : stored|split(' '))|filter(a => a != '') %}
+    {% set algorithms = supported %}
+    {% for algorithm in selected_algorithms %}
+        {% if algorithm not in algorithms %}
+            {% set algorithms = algorithms|merge([algorithm]) %}
+        {% endif %}
+    {% endfor %}
+
+    {# Sent even when no box is checked, so that an empty selection is refused instead of ignored.
+       Kept outside the fieldset: the element after a <legend> must be a visible one (Bootstrap). #}
+    <input type="hidden" name="signing_algs" value="" />
+    <fieldset class="col-12 col-lg-6 mb-3" aria-describedby="oidcsso_signing_algs_help">
+        <legend class="form-label fs-4">{{ __('Allowed signing algorithms', 'oidcsso') }}</legend>
+        {% if supported is empty %}
+            <div class="alert alert-danger" role="alert">
+                {{ __('The signature library of GLPI cannot be used: no token can be verified.', 'oidcsso') }}
+            </div>
+        {% endif %}
+        <div class="d-flex flex-wrap gap-3">
+            {% for algorithm in algorithms %}
+                <label class="form-check mb-0">
+                    <input type="checkbox" class="form-check-input" name="signing_algs[]" value="{{ algorithm }}"
+                           {{ algorithm in selected_algorithms ? 'checked' : '' }} />
+                    <span class="form-check-label">
+                        {{ algorithm }}
+                        {% if algorithm not in supported %}
+                            <span class="badge bg-orange-lt ms-1">{{ __('Not supported by this server', 'oidcsso') }}</span>
+                        {% endif %}
+                    </span>
+                </label>
+            {% endfor %}
+        </div>
+        <div id="oidcsso_signing_algs_help" class="form-text">
+            {{ __('Algorithms accepted for the signature of the tokens. Keep only those the provider uses (RS256 in most cases).', 'oidcsso') }}
+        </div>
+    </fieldset>
+
+    {{ fields.numberField('clock_skew', values.clock_skew, __('Clock skew (seconds)', 'oidcsso'), v|merge({
+        id: 'oidcsso_clock_skew',
+        min: 0,
+        max: 300,
+        step: 1,
+        additional_attributes: {'aria-describedby': 'oidcsso_clock_skew_help'},
+        add_field_html: ui.hint('clock_skew', __('Tolerated time difference between GLPI and the provider, from 0 to 300 seconds.', 'oidcsso')),
     })) }}
 
-    {# ── 2. Attribute mapping ──────────────────────────────────────── #}
+    {# Read by the current sign-in code: removed with it. #}
+    {{ fields.sliderField('verify_signature', values.verify_signature, __('Validate Signatures', 'oidcsso'), vfull|merge({
+        id: 'oidcsso_verify_signature',
+        additional_attributes: {'aria-describedby': 'oidcsso_verify_signature_help'},
+        add_field_html: ui.hint('verify_signature', __('Checks the signature of the ID token against the provider keys (JWKS). Disabled by default: the token is then trusted as received from the token endpoint over TLS, and only its claims (issuer, audience, expiry, nonce) are checked.', 'oidcsso')),
+    })) }}
+
+    {# ── 3. Attribute mapping ──────────────────────────────────────── #}
     {{ fields.largeTitle(__('Attribute mapping', 'oidcsso'), 'ti ti-arrows-exchange') }}
 
     <div class="col-12 mb-3">
@@ -58,9 +170,8 @@
             <table class="table table-vcenter card-table mb-0">
                 <thead>
                     <tr>
-                        <th style="width: 40%">{{ __('GLPI attribute', 'oidcsso') }}</th>
-                        <th class="text-center" style="width: 4rem"></th>
-                        <th>{{ __('OIDC claim', 'oidcsso') }}</th>
+                        <th scope="col" class="w-50">{{ __('GLPI attribute', 'oidcsso') }}</th>
+                        <th scope="col">{{ __('OIDC claim', 'oidcsso') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -81,21 +192,23 @@
                     ] %}
                     {% for row in rows %}
                         {% set key = 'map_' ~ row.field %}
+                        {% set hint = row.hint ?? '' %}
+                        {% set required = row.required ?? false %}
                         <tr>
                             <td>
-                                <i class="{{ row.icon }} me-2 text-muted"></i>
-                                <label for="{{ key }}" class="mb-0">{{ row.label }}</label>
-                                {% if row.hint|default('') %}<div class="text-muted small ms-4">{{ row.hint }}</div>{% endif %}
-                                {% if row.required|default(false) %}
+                                <i class="{{ row.icon }} me-2 text-muted" aria-hidden="true"></i>
+                                <label for="oidcsso_{{ key }}" class="mb-0">{{ row.label }}</label>
+                                {% if required %}
                                     <span class="badge bg-red-lt ms-2">{{ __('Required', 'oidcsso') }}</span>
                                 {% endif %}
+                                {% if hint %}<div id="oidcsso_{{ key }}_help" class="text-muted small ms-4">{{ hint }}</div>{% endif %}
                             </td>
-                            <td class="text-center text-muted"><i class="ti ti-arrow-left"></i></td>
                             <td>
-                                <input type="text" id="{{ key }}" name="{{ key }}" class="form-control font-monospace"
-                                       value="{{ item.fields[key] ?? row.default }}"
-                                       placeholder="{{ row.required|default(false) ? '' : __('Not synchronized', 'oidcsso') }}"
-                                       {{ row.required|default(false) ? 'required' : '' }} autocomplete="off" />
+                                <input type="text" id="oidcsso_{{ key }}" name="{{ key }}" class="form-control font-monospace"
+                                       value="{{ fresh ? row.default : (item.fields[key] ?? row.default) }}"
+                                       placeholder="{{ required ? '' : __('Not synchronized', 'oidcsso') }}"
+                                       {% if hint %}aria-describedby="oidcsso_{{ key }}_help"{% endif %}
+                                       {{ required ? 'required' : '' }} maxlength="64" autocomplete="off" />
                             </td>
                         </tr>
                     {% endfor %}
@@ -104,7 +217,7 @@
         </div>
     </div>
 
-    {# ── 3. Authorizations (GLPI rules) ────────────────────────────── #}
+    {# ── 4. Authorizations (GLPI rules) ────────────────────────────── #}
     {{ fields.largeTitle(__('Authorization management', 'oidcsso'), 'ti ti-gavel') }}
 
     <div class="col-12">
@@ -116,10 +229,10 @@
     {% if no_oidc_rule and not item.isNewItem() %}
         <div class="col-12">
             <div class="alert alert-warning d-flex gap-2" role="alert">
-                <i class="ti ti-alert-triangle fs-2"></i>
+                <i class="ti ti-alert-triangle fs-2" aria-hidden="true"></i>
                 <div>
                     {{ __('No active rule with an action uses an OpenID Connect criterion: the claims grant nothing.', 'oidcsso') }}
-                    {% if item.fields['sync_profiles'] %}
+                    {% if values.sync_profiles == 1 %}
                         <strong>{{ __('As the rules are applied at each login, the dynamic profiles of existing users are withdrawn unless another rule grants them.', 'oidcsso') }}</strong>
                     {% endif %}
                 </div>
@@ -133,12 +246,13 @@
         <label class="form-label" for="oidcsso_rule_claims">{{ __('Claims usable in rules', 'oidcsso') }}</label>
         <input type="hidden" name="rule_claims_submitted" value="1" />
         <select id="oidcsso_rule_claims" name="rule_claims[]" class="form-select" multiple
+                data-oidcsso-tags="claim" aria-describedby="oidcsso_rule_claims_help"
                 data-placeholder="{{ __('Type a claim name', 'oidcsso') }}">
             {% for claim in claim_options %}
                 <option value="{{ claim }}" {{ claim in selected_claims ? 'selected' : '' }}>{{ claim }}</option>
             {% endfor %}
         </select>
-        <div class="form-text">
+        <div id="oidcsso_rule_claims_help" class="form-text">
             {{ __('Type a claim name then press Enter (letters, digits and _ . : / - only). Save the form: each claim becomes a criterion of the authorization rules.', 'oidcsso') }}
         </div>
     </div>
@@ -174,106 +288,129 @@
         </div>
     {% endif %}
 
-    {{ fields.sliderField('sync_profiles', item.fields['sync_profiles'] ?? 0, __('Apply the authorization rules on each login', 'oidcsso'), vfull|merge({
-        helper: __('Re-applies the GLPI authorization rules at every login: profiles, entities, groups and default values. Otherwise they are only applied at creation. A login refusal rule always applies. Disabled by default.', 'oidcsso')
+    {{ fields.sliderField('sync_profiles', values.sync_profiles, __('Apply the authorization rules on each login', 'oidcsso'), vfull|merge({
+        id: 'oidcsso_sync_profiles',
+        additional_attributes: {'aria-describedby': 'oidcsso_sync_profiles_help'},
+        add_field_html: ui.hint('sync_profiles', __('Re-applies the GLPI authorization rules at every login: profiles, entities, groups and default values. Otherwise they are only applied at creation. A login refusal rule always applies. Disabled by default.', 'oidcsso')),
     })) }}
 
-    {{ fields.sliderField('sync_groups', item.fields['sync_groups'] ?? 0, __('Withdraw obsolete groups on each login', 'oidcsso'), vfull|merge({
-        helper: __('When the authorization rules are applied at login, also removes the dynamic groups that the rules no longer grant. Groups added manually are never touched. Disabled by default.', 'oidcsso')
+    {{ fields.sliderField('sync_groups', values.sync_groups, __('Withdraw obsolete groups on each login', 'oidcsso'), vfull|merge({
+        id: 'oidcsso_sync_groups',
+        additional_attributes: {'aria-describedby': 'oidcsso_sync_groups_help'},
+        add_field_html: ui.hint('sync_groups', __('When the authorization rules are applied at login, also removes the dynamic groups that the rules no longer grant. Groups added manually are never touched. Disabled by default.', 'oidcsso')),
     })) }}
 
-    {# ── 4. Provisioning ───────────────────────────────────────────── #}
-    {{ fields.largeTitle(__('User provisioning', 'oidcsso'), 'ti ti-user-check') }}
+    {# ── 5. Accounts ───────────────────────────────────────────────── #}
+    {{ fields.largeTitle(__('User accounts', 'oidcsso'), 'ti ti-user-check') }}
 
-    <div class="col-12">
-        <p class="text-muted mb-2">
-            {{ __('A GLPI user is created at first login. Attributes are only set at creation, unless synchronization is enabled.', 'oidcsso') }}
-        </p>
-    </div>
-    {{ fields.sliderField('sync_on_login', item.fields['sync_on_login'] ?? 0, __('Synchronize the user on each login', 'oidcsso'), vfull|merge({
-        helper: __('Updates the mapped attributes of an existing GLPI user at every login (empty claims never erase a value). Disabled by default.', 'oidcsso')
+    {{ fields.sliderField('provision_users', values.provision_users, __('Create unknown users', 'oidcsso'), vfull|merge({
+        id: 'oidcsso_provision_users',
+        additional_attributes: {'aria-describedby': 'oidcsso_provision_users_help'},
+        add_field_html: ui.hint('provision_users', __('Creates a GLPI user at the first login of an unknown identity. Otherwise the login is refused.', 'oidcsso')),
     })) }}
 
-    {# ── 5. Registration on the provider ───────────────────────────── #}
+    {{ fields.sliderField('sync_on_login', values.sync_on_login, __('Synchronize the user on each login', 'oidcsso'), vfull|merge({
+        id: 'oidcsso_sync_on_login',
+        additional_attributes: {'aria-describedby': 'oidcsso_sync_on_login_help'},
+        add_field_html: ui.hint('sync_on_login', __('Updates the mapped attributes of an existing GLPI user at every login (empty claims never erase a value). Disabled by default.', 'oidcsso')),
+    })) }}
+
+    {{ fields.sliderField('link_by_email', values.link_by_email, __('First link by verified e-mail', 'oidcsso'), vfull|merge({
+        id: 'oidcsso_link_by_email',
+        additional_attributes: {'aria-describedby': 'oidcsso_link_by_email_help'},
+        add_field_html: ui.hint('link_by_email', __('At the first login, links the identity to the only existing user that owns the same e-mail address, if the provider declares it verified. Disabled by default.', 'oidcsso')),
+    })) }}
+
+    {{ fields.sliderField('link_by_username', values.link_by_username, __('First link by username', 'oidcsso'), vfull|merge({
+        id: 'oidcsso_link_by_username',
+        additional_attributes: {'aria-describedby': 'oidcsso_link_by_username_help'},
+        add_field_html: ui.hint('link_by_username', __('Enabled by default. At the first login, links the identity to the only existing user with the same username; the username is used only this once, then the link to the identity is permanent. Privileged accounts are never linked this way unless the option below is enabled. Turn it off if users can choose their own username at the provider: anyone could then take over the GLPI account of that name.', 'oidcsso')),
+    })) }}
+
+    {{ fields.sliderField('link_privileged', values.link_privileged, __('Allow linking privileged accounts', 'oidcsso'), vfull|merge({
+        id: 'oidcsso_link_privileged',
+        additional_attributes: {'aria-describedby': 'oidcsso_link_privileged_help'},
+        add_field_html: ui.hint('link_privileged', __('Also allows these first links for accounts that can change the configuration, profiles, users or authorization rules. Disabled by default.', 'oidcsso')),
+    })) }}
+
+    {# One-way setting: only offered while it is on (it cannot be turned back on). #}
+    {% if not item.isNewItem() and values.legacy_username_link == 1 %}
+        <div class="col-12">
+            <div class="alert alert-warning" role="note">
+                <div>
+                {{ __('Transition from an earlier version: users who are not linked yet are found by their username at their next login. Turn this link off once they have logged in. It cannot be turned back on.', 'oidcsso') }}
+                {% if unlinked_users_count is defined and unlinked_users_count is not null %}
+                    <strong class="d-block mt-1">{{ _n('%d user is not linked yet.', '%d users are not linked yet.', unlinked_users_count, 'oidcsso')|format(unlinked_users_count) }}</strong>
+                {% endif %}
+                </div>
+            </div>
+        </div>
+        {{ fields.sliderField('legacy_username_link', 1, __('Transitional username link', 'oidcsso'), vfull|merge({
+            id: 'oidcsso_legacy_username_link',
+        })) }}
+    {% endif %}
+
+    {# ── 6. Sign-in ────────────────────────────────────────────────── #}
+    {{ fields.largeTitle(__('Sign-in', 'oidcsso'), 'ti ti-login') }}
+
+    {{ fields.dropdownArrayField('mfa_policy', values.mfa_policy, {
+        'glpi_totp': __('GLPI second factor when enabled on the account', 'oidcsso'),
+        'trust_provider': __('Trust the provider: no GLPI second factor', 'oidcsso'),
+    }, __('Second factor policy', 'oidcsso'), vfull|merge({
+        add_field_html: ui.hint('mfa_policy', __('Trust the provider only if it enforces multi-factor authentication itself: the GLPI second factor is then skipped.', 'oidcsso')),
+    })) }}
+
+    {{ fields.sliderField('is_auto_redirect', values.is_auto_redirect, __('Automatic redirection', 'oidcsso'), vfull|merge({
+        id: 'oidcsso_is_auto_redirect',
+        additional_attributes: {'aria-describedby': 'oidcsso_is_auto_redirect_help'},
+        add_field_html: ui.hint('is_auto_redirect', __('Sends visitors of the login page straight to this provider. The local login form stays available at /index.php?noAUTO=1. One active provider at most.', 'oidcsso')),
+    })) }}
+
+    {{ fields.sliderField('reauth_enabled', values.reauth_enabled, __('Re-authentication', 'oidcsso'), vfull|merge({
+        id: 'oidcsso_reauth_enabled',
+        additional_attributes: {'aria-describedby': 'oidcsso_reauth_enabled_help'},
+        add_field_html: ui.hint('reauth_enabled', __('GLPI 12 only: asks the provider to authenticate the user again before sensitive actions. Otherwise GLPI only asks for a confirmation.', 'oidcsso')),
+    })) }}
+
+    {# ── 7. Logout ─────────────────────────────────────────────────── #}
+    {{ fields.largeTitle(__('Logout', 'oidcsso'), 'ti ti-logout') }}
+
+    {{ fields.sliderField('logout_enabled', values.logout_enabled, __('Sign out from the provider on logout', 'oidcsso'), vfull|merge({
+        id: 'oidcsso_logout_enabled',
+        additional_attributes: {'aria-describedby': 'oidcsso_logout_enabled_help'},
+        add_field_html: ui.hint('logout_enabled', __('On GLPI logout, also ends the session on the provider (RP-Initiated Logout). Requires the provider to expose an end_session_endpoint and the post-logout redirect URI below to be registered there. Disabled by default.', 'oidcsso')),
+    })) }}
+
+    {{ fields.sliderField('backchannel_logout_enabled', values.backchannel_logout_enabled, __('Back-Channel Logout', 'oidcsso'), vfull|merge({
+        id: 'oidcsso_backchannel_logout_enabled',
+        additional_attributes: {'aria-describedby': 'oidcsso_backchannel_logout_enabled_help'},
+        add_field_html: ui.hint('backchannel_logout_enabled', __('Lets the provider end GLPI sessions by calling the back-channel logout URI. On GLPI 11 a session ends at the next request of the browser.', 'oidcsso')),
+    })) }}
+
+    {# ── 8. Registration on the provider ───────────────────────────── #}
     {{ fields.largeTitle(__('Registration on the provider', 'oidcsso'), 'ti ti-link') }}
 
-    {{ fields.sliderField('logout_enabled', item.fields['logout_enabled'] ?? 0, __('Sign out from the provider on logout', 'oidcsso'), vfull|merge({
-        helper: __('On GLPI logout, also ends the session on the provider (RP-Initiated Logout) and returns to the login page. Requires the provider to expose an end_session_endpoint and the URI below to be registered there. Disabled by default.', 'oidcsso')
-    })) }}
+    {{ ui.uri('redirect_uri', __('Redirect URI to register on the provider', 'oidcsso'), redirect_uri, '') }}
+    {{ ui.uri('post_logout_redirect_uri', __('Post-logout redirect URI to register on the provider', 'oidcsso'), post_logout_redirect_uri, '') }}
+    {% if not item.isNewItem() and (backchannel_logout_uri ?? '') %}
+        {{ ui.uri('backchannel_logout_uri', __('Back-channel logout URI to register on the provider', 'oidcsso'), backchannel_logout_uri,
+            __('Only needed when Back-Channel Logout is enabled.', 'oidcsso')) }}
+    {% endif %}
 
-    <div class="col-12 mb-3">
-        <label class="form-label" for="oidcsso_redirect_uri">{{ __('Redirect URI to register on the provider', 'oidcsso') }}</label>
-        <div class="input-group">
-            <input type="text" id="oidcsso_redirect_uri" class="form-control font-monospace" value="{{ redirect_uri }}" readonly />
-            <button type="button" class="btn btn-outline-secondary oidcsso-copy" data-target="#oidcsso_redirect_uri"
-                    title="{{ __('Copy', 'oidcsso') }}">
-                <i class="ti ti-copy me-1"></i><span>{{ __('Copy', 'oidcsso') }}</span>
+    {% if not item.isNewItem() and (discovery_test_url ?? '') %}
+        <div class="col-12 mb-3">
+            <button type="button" class="btn btn-outline-secondary" data-oidcsso-discovery="{{ discovery_test_url }}"
+                    data-oidcsso-csrf="{{ csrf_token ?? '' }}" aria-describedby="oidcsso_discovery_help">
+                <i class="ti ti-plug-connected me-1" aria-hidden="true"></i>{{ __('Test discovery', 'oidcsso') }}
             </button>
+            <div id="oidcsso_discovery_help" class="form-text">
+                {{ __('Reads the configuration published by the provider. The saved settings are tested: save your changes first.', 'oidcsso') }}
+            </div>
+            <div class="mt-3" role="status" aria-live="polite" data-oidcsso-discovery-result
+                 data-oidcsso-pending="{{ __('Test in progress…', 'oidcsso') }}"
+                 data-oidcsso-error="{{ __('The test could not be run. Reload the page and try again.', 'oidcsso') }}"></div>
         </div>
-    </div>
+    {% endif %}
 
-    <div class="col-12 mb-3">
-        <label class="form-label" for="oidcsso_post_logout_redirect_uri">{{ __('Post-logout redirect URI to register on the provider', 'oidcsso') }}</label>
-        <div class="input-group">
-            <input type="text" id="oidcsso_post_logout_redirect_uri" class="form-control font-monospace" value="{{ post_logout_redirect_uri }}" readonly />
-            <button type="button" class="btn btn-outline-secondary oidcsso-copy" data-target="#oidcsso_post_logout_redirect_uri"
-                    title="{{ __('Copy', 'oidcsso') }}">
-                <i class="ti ti-copy me-1"></i><span>{{ __('Copy', 'oidcsso') }}</span>
-            </button>
-        </div>
-    </div>
-
-    <script>
-        // Provider deletion without a confirmation prompt: removes the confirm() of GLPI's standard button.
-        // Capture-phase listener, running just before the button's onclick handler (works for a form loaded through AJAX).
-        if (!window.oidcssoNoConfirm) {
-            window.oidcssoNoConfirm = true;
-            document.addEventListener('click', function (e) {
-                const b = e.target.closest ? e.target.closest('button[name="purge"]') : null;
-                if (b && b.form && b.form.querySelector('[name="rule_claims_submitted"]')) {
-                    b.removeAttribute('onclick');
-                }
-            }, true);
-        }
-    </script>
-    <script>
-        (function () {
-            if (!$.fn.select2) { return; }
-            // An invalid name is not offered (same rules as the server-side checks).
-            const tagField = function (selector, valid) {
-                const field = $(selector);
-                field.select2({
-                    width: '100%',
-                    tags: true,
-                    closeOnSelect: false,
-                    tokenSeparators: [',', ';', ' '],
-                    placeholder: field.data('placeholder'),
-                    createTag: function (params) {
-                        const term = params.term.trim();
-                        return valid.test(term) ? {id: term, text: term} : null;
-                    },
-                });
-            };
-            tagField('#oidcsso_scope', /^[\x21\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]+$/);
-            tagField('#oidcsso_rule_claims', /^[A-Za-z0-9_.:\/-]+$/);
-        })();
-
-        $(document).off('click.oidcsso').on('click.oidcsso', '.oidcsso-copy', function () {
-            const btn = $(this);
-            const input = $(btn.data('target'));
-            const done = () => {
-                const label = btn.find('span');
-                const previous = label.text();
-                label.text({{ __('Copied', 'oidcsso')|json_encode|raw }});
-                setTimeout(() => label.text(previous), 1500);
-            };
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(input.val()).then(done);
-            } else {
-                input.trigger('select');
-                document.execCommand('copy');
-                done();
-            }
-        });
-    </script>
+    <script src="{{ js_path('/plugins/oidcsso/js/provider-form.js', {version: constant('PLUGIN_OIDCSSO_VERSION')}) }}"></script>
 {% endblock %}

@@ -189,7 +189,7 @@ final class SchemaLifecycleTest extends TestCase
         $columns = $this->columns();
         foreach ([
             'signing_algs' => "'RS256'", 'clock_skew' => '60', 'provision_users' => '1', 'link_by_email' => '0',
-            'link_by_username' => '0', 'link_privileged' => '0', 'legacy_username_link' => '0', 'mfa_policy' => "'glpi_totp'",
+            'link_by_username' => '1', 'link_privileged' => '0', 'legacy_username_link' => '0', 'mfa_policy' => "'glpi_totp'",
             'is_auto_redirect' => '0', 'backchannel_logout_enabled' => '0', 'reauth_enabled' => '1',
         ] as $column => $default) {
             $this->assertSame($default, explode('|', $columns[Schema::PROVIDERS . ".$column"])[2], $column);
@@ -265,12 +265,31 @@ final class SchemaLifecycleTest extends TestCase
             $this->assertEquals(1, $after[$id]['legacy_username_link']);
             $this->assertEquals(1, $after[$id]['provision_users']);
             $this->assertEquals(0, $after[$id]['link_by_email']);
+            // Existing providers keep the behaviour they had (ADR 004 addendum).
             $this->assertEquals(0, $after[$id]['link_by_username']);
             $this->assertEquals(0, $after[$id]['link_privileged']);
             $this->assertEquals(0, $after[$id]['backchannel_logout_enabled']);
             $this->assertSame('glpi_totp', $after[$id]['mfa_policy']);
             $this->assertSame('RS256', $after[$id]['signing_algs']);
         }
+    }
+
+    #[DataProvider('oldSchemas')]
+    public function testAfterAnUpgradeNewProvidersLinkByUsernameByDefault(string $fixture): void
+    {
+        global $DB;
+
+        $this->load($fixture);
+
+        $this->install();
+        $DB->insert(Schema::PROVIDERS, ['name' => 'new', 'issuer' => 'https://new.example.org', 'client_id' => 'new']);
+
+        $this->assertSame('1', explode('|', $this->columns()[Schema::PROVIDERS . '.link_by_username'])[2]);
+        $rows = array_values($this->providers());
+        $this->assertEquals(0, $rows[0]['link_by_username']);
+        $this->assertEquals(0, $rows[1]['link_by_username']);
+        $this->assertEquals(1, $rows[2]['link_by_username'], 'A provider created after the upgrade');
+        $this->assertEquals(0, $rows[2]['legacy_username_link']);
     }
 
     public function testProfileSynchronisationFollowsTheFormerAttributeSynchronisation(): void
@@ -312,13 +331,18 @@ final class SchemaLifecycleTest extends TestCase
         // Stopped after the column was added, before its default changed and the last tables created.
         $DB->doQuery('ALTER TABLE `' . Schema::PROVIDERS . '` ALTER `legacy_username_link` SET DEFAULT 1');
         $DB->doQuery('DROP TABLE `' . Schema::SESSIONS . '`');
+        // The default of "link_by_username" was 0 before the decision of 2026-11-30.
+        $DB->doQuery('ALTER TABLE `' . Schema::PROVIDERS . '` ALTER `link_by_username` SET DEFAULT 0');
         $DB->clearSchemaCache();
         $flags = array_column($this->providers(), 'legacy_username_link');
+        $links = array_column($this->providers(), 'link_by_username');
 
         $this->install();
 
         $this->assertSame($flags, array_column($this->providers(), 'legacy_username_link'));
+        $this->assertSame($links, array_column($this->providers(), 'link_by_username'), 'Existing providers keep their value');
         $this->assertSame('0', explode('|', $this->columns()[Schema::PROVIDERS . '.legacy_username_link'])[2]);
+        $this->assertSame('1', explode('|', $this->columns()[Schema::PROVIDERS . '.link_by_username'])[2]);
         $this->assertTrue($DB->tableExists(Schema::SESSIONS, false));
     }
 

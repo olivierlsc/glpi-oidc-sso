@@ -38,9 +38,10 @@ interface JwtVerifier
 
     /**
      * Checks the header ("alg" in $allowedAlgorithms and in supportedAlgorithms(), never "none"
-     * nor HS*; "typ" when $expectedTyp is given; "jku", "x5u", "jwk" and "x5c" ignored), selects
-     * the key by "kid" in $jwks (the single compatible key when the header has no "kid"),
-     * verifies the signature, then "exp" (required), "nbf" and "iat" with $clockSkew, all
+     * nor HS*; "typ", when present and $expectedTyp is given, equal to $expectedTyp or to the
+     * generic "JWT", case-insensitive, "application/" prefix optional (ADR 015); "jku", "x5u",
+     * "jwk" and "x5c" ignored), selects the key by "kid" in $jwks (the single compatible key when
+     * the header has no "kid"), verifies the signature, then "exp" (required), "nbf" and "iat" with $clockSkew, all
      * against $now.
      *
      * @param array{keys: list<array<string,mixed>>} $jwks
