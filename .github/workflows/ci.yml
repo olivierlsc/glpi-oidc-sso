@@ -149,6 +149,50 @@ jobs:
         if: always()
         run: docker/e2e.sh down
 
+  # Browser scenarios of plan lot 7 against Keycloak, GLPI 11 and GLPI 12, for each SameSite value.
+  # Not required by the package until it has proven stable on GitHub runners.
+  e2e:
+    name: End-to-end (SameSite ${{ matrix.samesite }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        samesite: ["Strict", "Lax"]
+    env:
+      E2E_PROJECT: oidcsso-e2e-ci
+      SESSION_COOKIE_SAMESITE: ${{ matrix.samesite }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Start GLPI 11, GLPI 12 and Keycloak
+        run: docker/e2e.sh up
+
+      - name: Install the plugin and declare the test provider
+        run: |
+          for v in 11 12; do
+            docker/e2e.sh install "$v"
+            docker/e2e.sh compose exec -T "glpi$v" php -- provider "glpi$v" "oidcsso-test-secret-glpi$v" \
+              logout_enabled=1 backchannel_logout_enabled=1 < docker/e2e/glpi.php
+          done
+
+      - name: Browser scenarios on GLPI 11
+        run: node docker/e2e/browser.mjs 11
+
+      - name: Browser scenarios on GLPI 12
+        if: always()
+        run: node docker/e2e/browser.mjs 12
+
+      - name: Container logs (on failure)
+        if: failure()
+        run: docker/e2e.sh compose logs --tail=200
+
+      - name: Remove the test stack
+        if: always()
+        run: docker/e2e.sh down
+
   package:
     name: Package
     needs: [lint, translations, test-glpi11, test-glpi12]
