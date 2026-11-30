@@ -198,13 +198,17 @@ jobs:
     needs: [lint, translations, test-glpi11, test-glpi12]
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      artifact: ${{ steps.build.outputs.artifact }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # git describe and CHANGELOG.md
           persist-credentials: false
 
+      # Artifact named like the archive it holds: oidcsso-main, or oidcsso-X.Y.Z for a tag.
       - name: Build the archive
+        id: build
         run: |
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
             make package
@@ -212,10 +216,12 @@ jobs:
             make package VERSION=main
           fi
           ls -l dist
+          archive=$(basename dist/oidcsso-*.tar.gz .tar.gz)
+          echo "artifact=${archive}" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: oidcsso-package
+          name: ${{ steps.build.outputs.artifact }}
           path: dist/*
           if-no-files-found: error
 
@@ -231,7 +237,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: oidcsso-package
+          name: ${{ needs.package.outputs.artifact }}
           path: dist
 
       - name: Publish the release (tag vX.Y.Z)
