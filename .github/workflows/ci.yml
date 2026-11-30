@@ -244,4 +244,51 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+        run: |
+          # Notes since the previous version, never since the moving "main-latest" pre-release.
+          previous=$(gh release list --exclude-pre-releases --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName // ""')
+          gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --verify-tag \
+            --generate-notes ${previous:+--notes-start-tag "$previous"}
+
+  # Fixed URL for the build of main: the pre-release "main-latest" is moved to the pushed commit and
+  # its files replaced, e.g. .../releases/download/main-latest/oidcsso-main.tar.gz. Never marked as
+  # the latest release. Runs no code from the repository.
+  prerelease-main:
+    name: Pre-release main-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [package]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    # Two pushes in a row: the second waits, so the files always match the tag.
+    concurrency:
+      group: prerelease-main
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: main-latest
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.package.outputs.artifact }}
+          path: dist
+
+      - name: Move the tag to the pushed commit
+        run: |
+          if gh api "repos/$GH_REPO/git/ref/tags/$TAG" --silent 2>/dev/null; then
+            gh api -X PATCH "repos/$GH_REPO/git/refs/tags/$TAG" -f sha="$GITHUB_SHA" -F force=true --silent
+          else
+            gh api -X POST "repos/$GH_REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" --silent
+          fi
+
+      - name: Publish the files
+        run: |
+          notes="Build of main at ${GITHUB_SHA}, replaced on every push to main. Not a release: use a vX.Y.Z release in production."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --prerelease --latest=false --title "main (latest build)" --notes "$notes"
+          else
+            gh release create "$TAG" --verify-tag --prerelease --latest=false --title "main (latest build)" --notes "$notes"
+          fi
+          gh release upload "$TAG" dist/* --clobber

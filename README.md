@@ -260,8 +260,16 @@ compilation of the `.mo` files, which are committed, and check); [scripts/locale
 | `make tag VERSION=1.2.3` | Updates `CHANGELOG.md` from the commit messages since the previous tag, commits it and creates the tag `v1.2.3` |
 | `make version`, `make clean`, `make locales`, `make test` | |
 
-The version comes from `git describe --tags`; `setup.php` keeps `dev` and the package replaces it. Pushing a `vX.Y.Z` tag
-makes the CI build the package and publish a GitHub release.
+The version comes from the last `vX.Y.Z` tag (`git describe`); `setup.php` keeps `dev` and the package replaces it.
+Pushing a `vX.Y.Z` tag makes the CI build the package and publish a GitHub release.
+
+Every push to `main` also refreshes the pre-release **`main-latest`**, a fixed URL for the current build of `main`
+(version `main`, for tests only):
+
+- https://github.com/olivierlsc/glpi-oidc-sso/releases/download/main-latest/oidcsso-main.tar.gz
+- https://github.com/olivierlsc/glpi-oidc-sso/releases/download/main-latest/oidcsso-main.tar.gz.sha256
+
+Its tag moves to the last commit of `main`; never use it as a version.
 
 The [CI workflow](.github/workflows/ci.yml) runs the syntax check (PHP 8.2 to 8.5), the translation check, PHPUnit and
 the schema lifecycle tests on GLPI 11.0.12, 11.0.13 and 12.0.2, the browser end-to-end scenarios (not blocking yet) and
