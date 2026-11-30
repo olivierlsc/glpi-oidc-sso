@@ -94,3 +94,17 @@ repaired to 1), `plugin/templates/provider.html.twig` (new item value 1, warning
 - Admin-side manual linking and unlinking is a candidate for version 2.
 - New providers link existing non-privileged accounts by username at the first login; the
   account takeover risk above is accepted for OPs where users cannot choose their username.
+
+## Addendum: security review of 2026-11-30 (M1, M2)
+
+- **M1, exact username.** The `glpi_users.name` collation ignores case and accents. A first link
+  by username now keeps only the accounts whose name is byte for byte the (trimmed) claim value:
+  `Bob` does not link `bob`, `jerome` does not link `jérôme`. Provisioning still refuses such a
+  near-duplicate (`username_taken`).
+- **M2, accounts of the former plugin.** "External, no directory, no password" also describes the
+  accounts of the core server-variable (REMOTE_USER-like) and x509 authentications. The privilege
+  exemption of the transitional link now requires the account to be recorded in
+  `glpi_plugin_oidcsso_legacy_users`, filled once by the upgrade with the unlinked accounts of that
+  shape, and only when a provider uses the transitional link and GLPI has neither
+  `ssovariables_id` nor `x509_email_field` configured. Accounts created afterwards are never
+  recorded; unrecorded accounts go through the privilege check like any other.

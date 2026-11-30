@@ -322,6 +322,40 @@ final class AccountResolverTest extends IdentityTestCase
         );
     }
 
+    /** @return iterable<string,array{string,string,string}> existing name, name sent, suffix of the sent name */
+    public static function similarNames(): iterable
+    {
+        yield 'case' => ['bob', 'Bob', ''];
+        yield 'accent' => ['jérôme', 'jerome', ''];
+        yield 'missing accent in GLPI' => ['jerome', 'jérôme', ''];
+        // A trailing space is not a case: claims are trimmed before any use (ClaimReader).
+    }
+
+    /** Security review M1: the database collation must not widen the first link by username. */
+    #[DataProvider('similarNames')]
+    public function testAFirstLinkByUsernameNeedsTheExactName(string $existing, string $sent, string $tail): void
+    {
+        $id   = bin2hex(random_bytes(5));
+        $user = $this->user(['name' => "$existing-$id"]);
+        $name = "$sent-$id$tail";
+
+        $this->assertRefused('not_linked', $this->identity('sub-1', ['preferred_username' => $name]), ['provisionUsers' => false]);
+        // Provisioning does not create a near-duplicate either.
+        $this->assertRefused('username_taken', $this->identity('sub-2', ['preferred_username' => $name]));
+        $this->assertNull($this->linkedUser('sub-1'));
+        $this->assertNull($this->linkedUser('sub-2'));
+        $this->assertNotNull($user->getID());
+    }
+
+    public function testAFirstLinkByUsernameStillWorksWithTheExactName(): void
+    {
+        $user = $this->user(['name' => $name = self::unique('exact')]);
+
+        $account = $this->resolve($this->identity('sub-1', ['preferred_username' => $name]));
+
+        $this->assertSame([(int) $user->getID(), LinkMethod::Username], [(int) $account->user->getID(), $account->method]);
+    }
+
     // --- transitional link (ADR 004 option C) --------------------------------------------------
 
     public function testTheTransitionalLinkLinksAnAccountOfTheFormerPluginEvenWhenPrivileged(): void
@@ -357,6 +391,31 @@ final class AccountResolverTest extends IdentityTestCase
             $this->identity('sub-1', ['preferred_username' => $name]),
             ['legacyUsernameLink' => true, 'linkByUsername' => false],
         );
+    }
+
+    /** Security review M2: an external account without password that the upgrade did not record. */
+    public function testTheTransitionalLinkChecksThePrivilegesOfAnUnrecordedExternalAccount(): void
+    {
+        $this->formerPluginUser($name = self::unique('remote'), $this->profileId('Super-Admin'), false);
+
+        $this->assertRefused(
+            'privileged_link_refused',
+            $this->identity('sub-1', ['preferred_username' => $name]),
+            ['legacyUsernameLink' => true, 'linkByUsername' => false],
+        );
+        $this->assertNull($this->linkedUser('sub-1'));
+    }
+
+    public function testAnUnrecordedNonPrivilegedExternalAccountIsStillLinkedDuringTheTransition(): void
+    {
+        $user = $this->formerPluginUser($name = self::unique('remote'), null, false);
+
+        $account = $this->resolve(
+            $this->identity('sub-1', ['preferred_username' => $name]),
+            ['legacyUsernameLink' => true, 'linkByUsername' => false],
+        );
+
+        $this->assertSame([(int) $user->getID(), LinkMethod::LegacyUsername], [(int) $account->user->getID(), $account->method]);
     }
 
     public function testWithBothOptionsAFormerPluginAccountIsLinkedByTheTransitionalMethodAndOthersByUsername(): void

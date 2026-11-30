@@ -6,12 +6,12 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: plugin/src/Identity/AccountResolver.php:279
+#: plugin/src/Identity/AccountResolver.php:281
 #, php-format
 msgid "%1$s created by OpenID Connect provider %2$s"
 msgstr ""
 
-#: plugin/src/Identity/AccountResolver.php:754
+#: plugin/src/Identity/AccountResolver.php:769
 #, php-format
 msgid "%1$s linked to an identity of OpenID Connect provider %2$s (method: %3$s)"
 msgstr ""
@@ -93,7 +93,7 @@ msgstr ""
 msgid "Authorization management"
 msgstr ""
 
-#: plugin/src/Install/Schema.php:323
+#: plugin/src/Install/Schema.php:386
 #, php-format
 msgid "Authorization rules using OpenID Connect criteria have been deactivated: %s"
 msgstr ""
@@ -254,7 +254,7 @@ msgstr ""
 msgid "Lets the provider end GLPI sessions by calling the back-channel logout URI. On GLPI 11 a session ends at the next request of the browser."
 msgstr ""
 
-#: plugin/src/Identity/AccountResolver.php:760
+#: plugin/src/Identity/AccountResolver.php:775
 #, php-format
 msgid "Linked to an identity of OpenID Connect provider %1$s (method: %2$s)"
 msgstr ""

@@ -93,10 +93,17 @@ abstract class IdentityTestCase extends IntegrationTestCase
         return $this->reload($id);
     }
 
-    /** Account as the former plugin created it: external, no password. */
-    protected function formerPluginUser(?string $name = null, ?int $profile = null): \User
+    /** Account as the former plugin created it (external, no password), recorded by the upgrade. */
+    protected function formerPluginUser(?string $name = null, ?int $profile = null, bool $recorded = true): \User
     {
-        return $this->user(['name' => $name ?? self::unique(), 'authtype' => \Auth::EXTERNAL, 'password' => ''], [], $profile);
+        global $DB;
+
+        $user = $this->user(['name' => $name ?? self::unique(), 'authtype' => \Auth::EXTERNAL, 'password' => ''], [], $profile);
+        if ($recorded) {
+            $DB->insert(\GlpiPlugin\Oidcsso\Install\Schema::LEGACY_USERS, ['users_id' => (int) $user->getID()]);
+        }
+
+        return $user;
     }
 
     protected function reload(int $id): \User

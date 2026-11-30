@@ -37,7 +37,13 @@ final class Schema
     public const SESSIONS      = 'glpi_plugin_oidcsso_sessions';
     public const LOGOUT_TOKENS = 'glpi_plugin_oidcsso_logout_tokens';
 
-    public const TABLES = [self::PROVIDERS, self::IDENTITIES, self::SESSIONS, self::LOGOUT_TOKENS];
+    /**
+     * Accounts of the former plugin, recorded once by the upgrade: the only ones the transitional
+     * username link may take without the privilege check (ADR 004, security review M2).
+     */
+    public const LEGACY_USERS  = 'glpi_plugin_oidcsso_legacy_users';
+
+    public const TABLES = [self::PROVIDERS, self::IDENTITIES, self::SESSIONS, self::LOGOUT_TOKENS, self::LEGACY_USERS];
 
     /**
      * Columns of the providers table, without "id". Used both to create the table and to add the
@@ -107,7 +113,8 @@ final class Schema
     {
         global $DB;
 
-        if ($DB->tableExists(self::PROVIDERS, false)) {
+        $upgrading = $DB->tableExists(self::PROVIDERS, false);
+        if ($upgrading) {
             self::upgradeProviders($migration);
         } else {
             self::createProviders();
@@ -115,6 +122,7 @@ final class Schema
         self::createIdentities();
         self::createSessions();
         self::createLogoutTokens();
+        self::createLegacyUsers($upgrading);
 
         $migration->executeMigration();
     }
@@ -260,6 +268,61 @@ final class Schema
             'UNIQUE KEY `providers_id_jti_hash` (`providers_id`, `jti_hash`)',
             'KEY `date_expiration` (`date_expiration`)',
         ]);
+    }
+
+    /**
+     * Created once. On the upgrade of an instance whose providers use the transitional username
+     * link, records the accounts the former plugin created: external, no directory, no password,
+     * not deleted, not linked yet. Accounts created later by another mechanism are never added.
+     *
+     * Nothing is recorded when GLPI also authenticates users by REMOTE_USER-like variables or by
+     * x509 certificates: their accounts look exactly the same, so none is exempted from the
+     * privilege check (security review M2).
+     */
+    private static function createLegacyUsers(bool $upgrading): void
+    {
+        global $DB;
+
+        if ($DB->tableExists(self::LEGACY_USERS, false)) {
+            return;
+        }
+        $sign = \DBConnection::getDefaultPrimaryKeySignOption();
+        self::createTable(self::LEGACY_USERS, [
+            "`users_id` int $sign NOT NULL DEFAULT 0",
+            'UNIQUE KEY `users_id` (`users_id`)',
+        ]);
+
+        if (
+            !$upgrading
+            || self::otherExternalAuthenticationConfigured()
+            || countElementsInTable(self::PROVIDERS, ['legacy_username_link' => 1]) === 0
+        ) {
+            return;
+        }
+
+        $users = $DB->request([
+            'SELECT' => ['id'],
+            'FROM'   => \User::getTable(),
+            'WHERE'  => [
+                'authtype'   => \Auth::EXTERNAL,
+                'auths_id'   => 0,
+                'is_deleted' => 0,
+                'OR'         => [['password' => null], ['password' => '']],
+                'NOT'        => ['id' => new \Glpi\DBAL\QuerySubQuery(['SELECT' => 'users_id', 'FROM' => self::IDENTITIES])],
+            ],
+        ]);
+        foreach ($users as $row) {
+            $DB->insert(self::LEGACY_USERS, ['users_id' => (int) $row['id']]);
+        }
+    }
+
+    /** GLPI settings of the other authentications that create external accounts without directory. */
+    private static function otherExternalAuthenticationConfigured(): bool
+    {
+        global $CFG_GLPI;
+
+        return (int) ($CFG_GLPI['ssovariables_id'] ?? 0) > 0
+            || trim((string) ($CFG_GLPI['x509_email_field'] ?? '')) !== '';
     }
 
     /**

@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace GlpiPlugin\Oidcsso\Identity;
 
+use GlpiPlugin\Oidcsso\Install\Schema;
+
 use GlpiPlugin\Oidcsso\Identity\Exception\AccountRefusedException;
 use GlpiPlugin\Oidcsso\Identity\Internal\AuditLog;
 use GlpiPlugin\Oidcsso\Identity\Internal\ClaimReader;
@@ -541,14 +543,22 @@ final class AccountResolver
         return array_values(array_unique(array_map('intval', $ids)));
     }
 
-    /** @return list<int> non-deleted users with that name, any authentication type */
+    /**
+     * @return list<int> non-deleted users whose name is exactly $name, any authentication type.
+     *
+     * The column collation ignores case and accents ("Bob" and "bob"; "jerome" and "jérôme"): the
+     * database match is filtered again byte for byte, so that a first link never takes the account
+     * of a similar but different name (security review M1).
+     */
     private function usersByName(string $name): array
     {
         global $DB;
 
         $ids = [];
-        foreach ($DB->request(['SELECT' => ['id'], 'FROM' => \User::getTable(), 'WHERE' => ['name' => $name, 'is_deleted' => 0]]) as $row) {
-            $ids[] = (int) $row['id'];
+        foreach ($DB->request(['SELECT' => ['id', 'name'], 'FROM' => \User::getTable(), 'WHERE' => ['name' => $name, 'is_deleted' => 0]]) as $row) {
+            if ((string) $row['name'] === $name) {
+                $ids[] = (int) $row['id'];
+            }
         }
 
         return $ids;
@@ -559,12 +569,17 @@ final class AccountResolver
         return countElementsInTable(\User::getTable(), ['name' => $name]) > 0;
     }
 
-    /** Account created by the former plugin, most likely (ADR 004 option C). */
+    /**
+     * Account created by the former plugin (ADR 004 option C): recorded by the upgrade
+     * (Schema::LEGACY_USERS), and still external without password. Accounts of another external
+     * authentication look the same, hence the record (security review M2).
+     */
     private function isFormerPluginAccount(\User $user): bool
     {
         return (int) $user->fields['authtype'] === \Auth::EXTERNAL
             && (int) $user->fields['auths_id'] === 0
-            && ($user->fields['password'] ?? '') === '';
+            && ($user->fields['password'] ?? '') === ''
+            && countElementsInTable(Schema::LEGACY_USERS, ['users_id' => (int) $user->getID()]) > 0;
     }
 
     /** Any assigned profile with UPDATE on one of PRIVILEGED_RIGHTS (ADR 004). */

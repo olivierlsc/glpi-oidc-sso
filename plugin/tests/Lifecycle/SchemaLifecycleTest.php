@@ -166,7 +166,7 @@ final class SchemaLifecycleTest extends TestCase
             [$table, $column] = explode('.', $key);
             $names[substr($table, strlen('glpi_plugin_oidcsso_'))][] = $column;
         }
-        $this->assertEqualsCanonicalizing(['providers', 'identities', 'sessions', 'logout_tokens'], array_keys($names));
+        $this->assertEqualsCanonicalizing(['providers', 'identities', 'sessions', 'logout_tokens', 'legacy_users'], array_keys($names));
         $this->assertEqualsCanonicalizing(
             ['id', 'identity_hash', 'issuer', 'sub', 'providers_id', 'users_id', 'issuer_hash', 'link_method', 'date_creation', 'last_login'],
             $names['identities'],
@@ -176,6 +176,7 @@ final class SchemaLifecycleTest extends TestCase
             $names['sessions'],
         );
         $this->assertEqualsCanonicalizing(['id', 'providers_id', 'jti_hash', 'date_expiration'], $names['logout_tokens']);
+        $this->assertEqualsCanonicalizing(['id', 'users_id'], $names['legacy_users']);
 
         $indexes = $this->indexes();
         $unique  = [
@@ -184,6 +185,7 @@ final class SchemaLifecycleTest extends TestCase
             'identities.users_id_issuer_hash'        => 'users_id,issuer_hash',
             'sessions.session_ref'                   => 'session_ref',
             'logout_tokens.providers_id_jti_hash'    => 'providers_id,jti_hash',
+            'legacy_users.users_id'                  => 'users_id',
         ];
         foreach ($unique as $index => $columns) {
             $this->assertSame("unique|$columns", $indexes["glpi_plugin_oidcsso_$index"] ?? null, $index);
@@ -227,6 +229,54 @@ final class SchemaLifecycleTest extends TestCase
     {
         foreach (self::OLD_FIXTURES as $fixture) {
             yield $fixture => [$fixture];
+        }
+    }
+
+    /**
+     * Security review M2: the upgrade records the accounts of the former plugin, and only them; none
+     * when GLPI also authenticates by server variables, whose accounts look the same.
+     */
+    #[DataProvider('oldSchemas')]
+    public function testTheUpgradeRecordsTheAccountsOfTheFormerPlugin(string $fixture): void
+    {
+        global $DB, $CFG_GLPI;
+
+        $users = [];
+        $add = static function (array $fields) use ($DB, &$users): int {
+            $DB->insert(\User::getTable(), $fields + [
+                'name' => 'phpunit-legacy-' . bin2hex(random_bytes(4)), 'auths_id' => 0, 'is_active' => 1, 'is_deleted' => 0,
+            ]);
+            return $users[] = (int) $DB->insertId();
+        };
+        try {
+            $former  = $add(['authtype' => \Auth::EXTERNAL, 'password' => '']);
+            $add(['authtype' => \Auth::DB_GLPI, 'password' => 'a-hash']);
+            $add(['authtype' => \Auth::EXTERNAL, 'password' => '', 'is_deleted' => 1]);
+
+            $this->load($fixture);
+            $this->install();
+            $recorded = array_map('intval', array_column(iterator_to_array($DB->request(['FROM' => Schema::LEGACY_USERS]), false), 'users_id'));
+            $this->assertContains($former, $recorded);
+            $this->assertSame([], array_values(array_diff(array_intersect($users, $recorded), [$former])), 'only the former plugin account');
+
+            // A fresh install records nothing.
+            $this->dropTables();
+            $this->install();
+            $this->assertSame(0, countElementsInTable(Schema::LEGACY_USERS));
+
+            // GLPI also authenticates by server variables: nothing is recorded.
+            $this->dropTables();
+            $this->load($fixture);
+            $previous = $CFG_GLPI['ssovariables_id'] ?? 0;
+            $CFG_GLPI['ssovariables_id'] = 1;
+            try {
+                $this->install();
+            } finally {
+                $CFG_GLPI['ssovariables_id'] = $previous;
+            }
+            $this->assertSame(0, countElementsInTable(Schema::LEGACY_USERS));
+        } finally {
+            $DB->delete(\User::getTable(), ['id' => $users]);
         }
     }
 
