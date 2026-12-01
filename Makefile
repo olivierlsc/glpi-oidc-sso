@@ -2,7 +2,7 @@
 #
 #   make              show this help
 #   make version      show the version derived from git
-#   make package      build dist/oidcsso-<version>.tar.gz (+ .sha256), CHANGELOG.md included
+#   make package      build dist/oidcsso-<version>.tar.gz (+ .sha256), CHANGELOG.md and LICENSE included
 #   make tag VERSION=1.2.3  update CHANGELOG.md, commit it and create the annotated tag v1.2.3
 #   make clean        remove build/ and dist/
 #   make locales      regenerate plugin/locales/oidcsso.pot and compile the .po files to .mo
@@ -42,9 +42,10 @@ package: clean
 	@# Tracked and untracked (not ignored) files of plugin/, in their current state (committed or not)
 	git -C $(PLUGIN_DIR) ls-files -z --cached --others --exclude-standard --deduplicate | tar --null --ignore-failed-read -C $(PLUGIN_DIR) -T - -cf - | tar -x -C $(STAGE)
 	@for e in $(EXCLUDES); do rm -rf "$(STAGE)/$$e"; done
-	@# CHANGELOG.md (repository root) is part of the package
-	@cp CHANGELOG.md $(STAGE)/CHANGELOG.md \
-	  || { echo "Error: CHANGELOG.md is missing"; exit 1; }
+	@# CHANGELOG.md and LICENSE (repository root) are part of the package
+	@for f in CHANGELOG.md LICENSE; do \
+	  cp "$$f" "$(STAGE)/$$f" || { echo "Error: $$f is missing"; exit 1; }; \
+	done
 	@# Inject the version derived from the tag into the package:
 	@#  - PLUGIN_OIDCSSO_VERSION constant (setup.php)
 	@#  - "Version" row of the README

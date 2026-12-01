@@ -258,7 +258,7 @@ compilation of the `.mo` files, which are committed, and check); [scripts/locale
 
 | Command | Effect |
 | --- | --- |
-| `make package` | `dist/oidcsso-<version>.tar.gz` and its `.sha256`, from the current state of `plugin/` plus `CHANGELOG.md`; tests and development files excluded |
+| `make package` | `dist/oidcsso-<version>.tar.gz` and its `.sha256`, from the current state of `plugin/` plus `CHANGELOG.md` and `LICENSE`; tests and development files excluded |
 | `make tag VERSION=1.2.3` | Updates `CHANGELOG.md` from the commit messages since the previous tag, commits it and creates the tag `v1.2.3` |
 | `make version`, `make clean`, `make locales`, `make test` | |
 
