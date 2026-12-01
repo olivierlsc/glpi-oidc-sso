@@ -260,7 +260,7 @@ compilation of the `.mo` files, which are committed, and check); [scripts/locale
 | Command | Effect |
 | --- | --- |
 | `make package` | `dist/oidcsso-<version>.tar.gz` and its `.sha256`, from the current state of `plugin/` plus `CHANGELOG.md` and `LICENSE`; tests and development files excluded |
-| `make tag VERSION=1.2.3` | Updates `CHANGELOG.md` from the commit messages since the previous tag, commits it and creates the tag `v1.2.3` |
+| `make tag VERSION=1.2.3` | Updates `CHANGELOG.md` from the commit messages since the previous tag, grouped by [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) type (a non-conforming message stops it), commits it as `chore(release): 1.2.3` and creates the tag `v1.2.3` |
 | `make version`, `make clean`, `make locales`, `make test` | |
 
 The version comes from the last `vX.Y.Z` tag (`git describe`); `setup.php` keeps `dev` and the package replaces it.

@@ -3,7 +3,7 @@
 #   make              show this help
 #   make version      show the version derived from git
 #   make package      build dist/oidcsso-<version>.tar.gz (+ .sha256), CHANGELOG.md and LICENSE included
-#   make tag VERSION=1.2.3  update CHANGELOG.md, commit it and create the annotated tag v1.2.3
+#   make tag VERSION=1.2.3  update CHANGELOG.md from the Conventional Commits, commit it and tag v1.2.3
 #   make clean        remove build/ and dist/
 #   make locales      regenerate plugin/locales/oidcsso.pot and compile the .po files to .mo
 #   make test         run PHPUnit in the glpi container (PHPUNIT=path of the phar or of vendor/bin/phpunit)
@@ -65,10 +65,10 @@ tag:
 	@echo "$(VERSION)" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$$' || { echo "VERSION must use the X.Y.Z format"; exit 1; }
 	@test -z "$$(git status --porcelain)" || { echo "Working tree is not clean: commit first."; exit 1; }
 	@! git rev-parse -q --verify "refs/tags/v$(VERSION)" >/dev/null || { echo "Tag v$(VERSION) already exists."; exit 1; }
-	@# Update CHANGELOG.md (commits since the previous tag), commit it, then tag that commit
+	@# Update CHANGELOG.md (Conventional Commits since the previous tag), commit it, then tag that commit
 	./scripts/changelog.sh $(VERSION)
 	git add CHANGELOG.md
-	git commit -m "Changelog v$(VERSION)"
+	git commit -m "chore(release): $(VERSION)"
 	git tag -a "v$(VERSION)" -m "Version $(VERSION)"
 	@echo "Tag v$(VERSION) created (CHANGELOG.md updated and committed). Publish with: git push origin main v$(VERSION)"
 
