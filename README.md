@@ -6,6 +6,11 @@ Single sign-on for [GLPI](https://glpi-project.org) through **OpenID Connect**. 
 delegates the authentication of its users to one or more OpenID Providers (Keycloak, Microsoft Entra ID, Authentik,
 LemonLDAP::NG and so on). The plugin key is `oidcsso`.
 
+<p align="center">
+  <a href="docs/screenshots/login.png"><img src="docs/screenshots/login.png" alt="GLPI login page with the sign-in link of a provider" width="49%"></a>
+  <a href="docs/screenshots/provider.png"><img src="docs/screenshots/provider.png" alt="Provider configuration screen" width="49%"></a>
+</p>
+
 | Item    | Value                                                    |
 | ------- | -------------------------------------------------------- |
 | GLPI    | 11.0 and 12.0 (tested on 11.0.12, 11.0.13 and 12.0.2)    |
