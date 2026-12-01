@@ -2,11 +2,13 @@
 <!--
   Metadata for the GLPI plugins catalog (https://plugins.glpi-project.org).
   Add a <version> entry for each release, once its tag is pushed and its archive published.
+  A <compatibility> holds a single "~X.Y.Z" constraint: the same archive is declared once per
+  supported GLPI major version (11 and 12).
 -->
 <root>
     <name>OIDC SSO</name>
     <key>oidcsso</key>
-    <state>stable</state>
+    <state>beta</state>
     <logo>https://raw.githubusercontent.com/olivierlsc/glpi-oidc-sso/main/docs/logo.png</logo>
     <description>
         <short>
