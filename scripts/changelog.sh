@@ -30,8 +30,10 @@ else
     compare="First release"
 fi
 
-# Web URL of the repository (GitHub) derived from the origin remote: https://host/path (without .git), SSH converted to HTTPS.
-base=$(git remote get-url origin 2>/dev/null | sed -e 's#^git@\([^:]*\):#https://\1/#' -e 's#^ssh://git@\([^/]*\)/#https://\1/#' -e 's#\.git$##' || true)
+# Web URL of the repository (GitHub) derived from the origin remote: https://host/path (without .git), SSH converted to
+# HTTPS. Credentials in the remote URL (https://user:token@host/...) are removed: the links end up in the package.
+base=$(git remote get-url origin 2>/dev/null | sed -e 's#^git@\([^:]*\):#https://\1/#' -e 's#^ssh://git@\([^/]*\)/#https://\1/#' \
+    -e 's#^\(https\{0,1\}://\)[^/@]*@#\1#' -e 's#\.git$##' || true)
 
 # One record per commit: full hash, short hash, subject, body (unit and record separators).
 log=$(git log --no-merges --format='%H%x1f%h%x1f%s%x1f%b%x1e' $range)
