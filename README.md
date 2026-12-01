@@ -134,6 +134,15 @@ With the policy "GLPI TOTP", a user who enabled the GLPI two-factor authenticati
 sign-in; a user for whom it is mandatory but not set up is refused. With "Trust the provider", the provider is assumed to
 enforce its own second factor; such sign-ins are marked in the GLPI events.
 
+### Sensitive actions on GLPI 12
+
+Before sensitive actions (Setup, the provider screens), GLPI 12 asks for a re-authentication. The plugin does not send the
+user back to the provider: for a session opened through it, GLPI asks for the GLPI second factor when the account has
+one, for the directory or mail server password when the account comes from LDAP or a mail server, and otherwise for a
+simple confirmation. In that last case, **a stolen session is enough to perform these actions**, for instance changing
+the issuer or the secret of a provider. Enable the GLPI two-factor authentication for every account that manages the
+configuration.
+
 ### Logout
 
 The GLPI logout always ends the GLPI session. With "Sign out from the provider", the browser is then sent to the provider
@@ -150,10 +159,6 @@ plugin link to it.
 
 When the provider is down, users signed in through it cannot sign in again until it is back: use the local
 administrator account.
-
-On GLPI 12, before sensitive actions (Setup, providers), GLPI asks a user whose session comes from the provider for its
-own confirmation, or for the GLPI second factor when the account has one: the plugin does not send the user back to the
-provider.
 
 ## Upgrading from an earlier version
 
