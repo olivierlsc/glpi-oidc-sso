@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.png" alt="OIDC SSO for GLPI" width="128" height="128"></p>
+
 # OIDC SSO for GLPI
 
 Single sign-on for [GLPI](https://glpi-project.org) through **OpenID Connect**. GLPI acts as the Relying Party and

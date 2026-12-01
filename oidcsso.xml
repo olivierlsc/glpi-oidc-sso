@@ -7,7 +7,7 @@
     <name>OIDC SSO</name>
     <key>oidcsso</key>
     <state>stable</state>
-    <logo></logo>
+    <logo>https://raw.githubusercontent.com/olivierlsc/glpi-oidc-sso/main/docs/logo.png</logo>
     <description>
         <short>
             <en>Single sign-on through OpenID Connect providers.</en>
