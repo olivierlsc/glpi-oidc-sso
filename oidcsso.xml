@@ -63,4 +63,8 @@
             <tag>Authentification</tag>
         </fr>
     </tags>
+    <screenshots>
+        <screenshot>https://raw.githubusercontent.com/olivierlsc/glpi-oidc-sso/main/docs/screenshots/login.png</screenshot>
+        <screenshot>https://raw.githubusercontent.com/olivierlsc/glpi-oidc-sso/main/docs/screenshots/provider.png</screenshot>
+    </screenshots>
 </root>
