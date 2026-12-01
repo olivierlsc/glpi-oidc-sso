@@ -240,15 +240,34 @@ jobs:
           name: ${{ needs.package.outputs.artifact }}
           path: dist
 
+      # The release notes are the section of the version in the CHANGELOG.md of the archive (written
+      # by "make tag"), followed by a link to the whole file at the tag.
+      - name: Release notes from CHANGELOG.md
+        env:
+          ARCHIVE: ${{ needs.package.outputs.artifact }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          tar -xzOf "dist/${ARCHIVE}.tar.gz" oidcsso/CHANGELOG.md > "$RUNNER_TEMP/CHANGELOG.md"
+          awk -v heading="## [${version}]" '
+              index($0, heading) == 1 { found = 1; next }
+              found && /^## / { exit }
+              found { print }
+          ' "$RUNNER_TEMP/CHANGELOG.md" | sed -e '/./,$!d' > "$RUNNER_TEMP/notes.md"
+          if [ ! -s "$RUNNER_TEMP/notes.md" ]; then
+            echo "::error::CHANGELOG.md has no section for ${version}: create the tag with 'make tag VERSION=${version}'."
+            exit 1
+          fi
+          printf '\nFull changelog: %s/%s/blob/%s/CHANGELOG.md\n' \
+            "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" >> "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
+
       - name: Publish the release (tag vX.Y.Z)
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          # Notes since the previous version, never since the moving "main-latest" pre-release.
-          previous=$(gh release list --exclude-pre-releases --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName // ""')
           gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --verify-tag \
-            --generate-notes ${previous:+--notes-start-tag "$previous"}
+            --notes-file "$RUNNER_TEMP/notes.md"
 
   # Fixed URL for the build of main: the pre-release "main-latest" is moved to the pushed commit and
   # its files replaced, e.g. .../releases/download/main-latest/oidcsso-main.tar.gz. Never marked as
