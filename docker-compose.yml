@@ -1,4 +1,6 @@
-# Two independent stacks live in this file. Every published port is bound to 127.0.0.1.
+# Two independent stacks live in this file. The development GLPI is published on every interface
+# (reachable from the local network: development credentials only); the test stack binds its ports to
+# 127.0.0.1.
 #
 # 1. Development stack (default): `docker compose up -d` starts "mariadb" and "glpi" only.
 #    Its data lives in .docker/, its settings in .env.
@@ -13,7 +15,8 @@ x-e2e-glpi: &e2e-glpi
   profiles: ["e2e"]
   healthcheck:
     # Apache only starts once the entrypoint has installed or updated GLPI.
-    test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/index.php"]
+    test:
+      ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/index.php"]
     interval: 5s
     timeout: 10s
     retries: 24
@@ -65,7 +68,8 @@ services:
       # Lax or Strict (the image default is Strict)
       SESSION_COOKIE_SAMESITE: ${SESSION_COOKIE_SAMESITE:-Strict}
     ports:
-      - "127.0.0.1:${GLPI_PORT:-8080}:80"
+      # Every interface, on purpose: the development instance is reached from other machines.
+      - "${GLPI_PORT:-8080}:80"
     volumes:
       # config, files, logs, marketplace
       - .docker/glpi:/var/glpi:z
