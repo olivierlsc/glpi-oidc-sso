@@ -1,6 +1,6 @@
 # 007. GLPI 12 re-authentication for accounts without a password
 
-Status: accepted by default (2026-11-27): the recommendation was presented to the user as applied unless objected to, and was not contested.
+Status: superseded by [ADR 016](016-withdraw-glpi12-reauthentication.md) (2026-12-01). Previously accepted by default (2026-11-27): the recommendation was presented to the user as applied unless objected to, and was not contested.
 
 ## Context
 

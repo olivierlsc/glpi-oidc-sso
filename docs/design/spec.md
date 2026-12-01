@@ -37,7 +37,6 @@ one code base. Plugin key `oidcsso`, namespace `GlpiPlugin\Oidcsso\`, tables `gl
 - GLPI second factor (TOTP) policy for SSO logins (see ADR 006).
 - Optional automatic redirection to one provider; local login reachable with `noAUTO=1`.
 - Logout: local GLPI logout always; optional RP-Initiated Logout; optional Back-Channel Logout.
-- GLPI 12 re-authentication through the OP (`prompt=login`, `max_age=0`).
 - Administration screen with a discovery test and the URLs to register at the OP.
 - Upgrade path from the current plugin (table and settings kept, users migrated to links).
 
@@ -112,8 +111,7 @@ mismatch, OP unreachable, account refused (J3/J4).
 
 Known limitation (version 1, ADR 015 U2): impersonation, its start and its end recreate the GLPI
 session without the plugin data. In that browser the RP-Initiated Logout (J6 step 3), the
-back-channel logout (J7) and the OIDC re-authentication (J8) no longer apply; the local logout
-does. Documented in the README.
+back-channel logout (J7) no longer apply; the local logout does. Documented in the README.
 
 ### J7. Back-channel logout
 
@@ -124,10 +122,10 @@ revoked, the next request of those browsers is logged out. Response 200, or 400 
 
 ### J8. Re-authentication (GLPI 12 only)
 
-When GLPI 12 asks for re-authentication in an OIDC session, the plugin strategy sends the user
-to the same provider with `prompt=login` and `max_age=0`. Success requires the same `sub` and a
-fresh `auth_time`. Users with GLPI TOTP keep the core TOTP prompt (higher priority). GLPI 11 has
-no re-authentication: nothing to do.
+The plugin offers no re-authentication strategy (ADR 016, which replaces ADR 007). When GLPI 12
+asks for re-authentication in an OIDC session, the core uses its own strategies: the TOTP prompt
+when the account has a GLPI second factor, otherwise its confirmation fallback. GLPI 11 has no
+re-authentication: nothing to do.
 
 ### J9. Local fallback
 
@@ -169,7 +167,6 @@ username link (ADR 004). The signature-verification switch disappears: signature
 | Automatic redirection | off | off | At most one provider. |
 | RP-Initiated Logout | off | kept | |
 | Back-Channel Logout | off | off | |
-| Re-authentication (GLPI 12) | on | on | |
 
 ## 7. Security requirements (summary)
 
@@ -205,7 +202,7 @@ contested.
 | Second factor policy | GLPI TOTP when enabled on the account | user | 006 |
 | JOSE library | `firebase/php-jwt` shipped by GLPI, no bundled copy | user | 001 |
 | Several providers | yes | default | 003 |
-| Re-authentication strategy priority | 60 (below core TOTP) | default | 007 |
+| GLPI 12 re-authentication | none from the plugin: core strategies only | user | 016 |
 | Automatic redirection | off by default, one provider at most, `noAUTO=1` bypass | default | 008 |
 | Remember me for SSO | never set; existing cookie cleared at SSO login | default | 009 |
 | Logout mechanism and post-logout URI | in-request override of the core SSO logout URL; new "signed out" page, to be registered at the OP | default | 009 |

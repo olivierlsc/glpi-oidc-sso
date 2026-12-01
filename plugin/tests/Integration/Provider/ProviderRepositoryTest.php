@@ -86,7 +86,7 @@ final class ProviderRepositoryTest extends ProviderTestBase
             'provision_users' => 'provisionUsers', 'link_by_email' => 'linkByEmail', 'link_by_username' => 'linkByUsername',
             'legacy_username_link' => 'legacyUsernameLink', 'link_privileged' => 'linkPrivileged',
             'sync_on_login' => 'syncAttributes', 'sync_profiles' => 'syncProfiles', 'sync_groups' => 'syncGroups',
-            'logout_enabled' => 'rpLogout', 'reauth_enabled' => 'reauthEnabled', 'backchannel_logout_enabled' => 'backchannelLogout',
+            'logout_enabled' => 'rpLogout', 'backchannel_logout_enabled' => 'backchannelLogout',
         ] as $column => $property) {
             yield $column => [$column, $property];
         }

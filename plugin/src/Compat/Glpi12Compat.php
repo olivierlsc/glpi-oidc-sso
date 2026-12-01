@@ -13,12 +13,8 @@ declare(strict_types=1);
 
 namespace GlpiPlugin\Oidcsso\Compat;
 
-use Glpi\Application\View\TemplateRenderer;
-use Glpi\Security\ReAuth\ReAuthManager;
 use Glpi\Security\SessionTracker;
-use GlpiPlugin\Oidcsso\Identity\ReAuthService;
 use GlpiPlugin\Oidcsso\Oidc\Port\HttpClient;
-use Symfony\Component\HttpFoundation\Response;
 
 /**
  * GLPI 12.x. Only loaded on GLPI 12 (see CompatFactory).
@@ -73,38 +69,8 @@ final class Glpi12Compat extends AbstractGlpiCompat
         return '';
     }
 
-    public function supportsReAuth(): bool
-    {
-        return true;
-    }
-
-    public function registerReAuthStrategy(ReAuthService $service): void
-    {
-        ReAuthManager::getInstance()->registerStrategy(new OidcReAuthStrategy($service));
-    }
-
-    public function isOidcReAuthSelected(): bool
-    {
-        // Needs a user in session: the core picks the strategy of $_SESSION['glpiID'].
-        return isset($_SESSION['glpiID'])
-            && ReAuthManager::getInstance()->isSelectedStrategy(OidcReAuthStrategy::class);
-    }
-
     public function checkReAuthentication(string $itemtype): void
     {
         $itemtype::checkReAuthenticationOrRedirect();
-    }
-
-    public function completeReAuth(): Response
-    {
-        $manager = ReAuthManager::getInstance();
-        $manager->authenticate();
-
-        // Same replay page as the core re-authentication controllers.
-        return new Response(TemplateRenderer::getInstance()->render('pages/redirect_post.html.twig', [
-            'http_method' => $manager->getRequestedMethod(),
-            'url'         => $manager->getRequestedURL(),
-            'replay_data' => $manager->getReplayData(),
-        ]));
     }
 }

@@ -137,7 +137,18 @@ open finding of high or critical severity.
 | UI | Final `make locales`. |
 | design | Statuses of the ADRs, facts table refreshed on the released GLPI tags. |
 
-## Status (2026-11-30)
+## Lot 10. Withdrawal of the GLPI 12 re-authentication (ADR 016)
+
+| Area | Work |
+|---|---|
+| core | Remove `Compat\OidcReAuthStrategy`, `ReAuthController` (`/reauth/start`), the `Compat` re-authentication methods except `checkReAuthentication()`, the callback branch and the `Bootstrap::onInit()` registration. `reauth_enabled` added to the dropped provider columns. |
+| protocol | Remove `FlowPurpose`, the `prompt`, `maxAge`, `usersId` and `expectedSubject` options and flow fields, the `auth_time` and `subject_changed` checks. Flows stored by an earlier version stay readable (unknown keys ignored). |
+| identity | Remove `ReAuthService`, `ProviderPolicy::$reauthEnabled`, `SessionRegistry::updateSessionId()`. |
+| UI | Remove the form setting and `reauth_prompt.html.twig`; `make locales` and obsolete entries pruned from the `.po` files. |
+| tests | Remove the re-authentication tests; lifecycle test of the column drop; e2e scenario checking that GLPI 12 shows its own confirmation. |
+| release | README and `oidcsso.xml` without the feature. |
+
+## Status (2026-12-01)
 
 | Lot | State |
 | --- | --- |
@@ -145,3 +156,4 @@ open finding of high or critical severity.
 | 7 | Done: browser scenarios of [docker/e2e/browser.mjs](../../docker/e2e/browser.mjs) green on GLPI 11.0.13 and 12.0.2, SameSite Strict and Lax. |
 | 8 | Done: security review without critical or high finding; M1 (exact username) and M2 (recorded legacy accounts) fixed (ADR 004 addendum); F1 and F3 documented in the README; F2 and F4 accepted. |
 | 9 | Done: README, SECURITY.md, CHANGELOG header, plugin README, `oidcsso.xml`, package content checked. Not done: first tag and release, CI never run on GitHub, review of the non-French translations by native speakers. |
+| 10 | Done in code, tests and documents. The v1.0.0 tag and release were deleted before this change; a new v1.0.0 is to be tagged afterwards. |

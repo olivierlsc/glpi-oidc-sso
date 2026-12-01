@@ -62,11 +62,4 @@ abstract class AbstractGlpiCompat implements GlpiCompat
         // isSlave() is the only name on GLPI 11, and is deprecated where isReplica() exists.
         return method_exists($DB, 'isReplica') ? $DB->isReplica() : $DB->isSlave();
     }
-
-    public function reAuthFailedUrl(): string
-    {
-        global $CFG_GLPI;
-
-        return $CFG_GLPI['root_doc'] . '/ReAuth/Prompt?failed=1';
-    }
 }

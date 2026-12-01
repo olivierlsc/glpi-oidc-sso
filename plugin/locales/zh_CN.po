@@ -79,9 +79,6 @@ msgstr "使用 OpenID Connect 条件的授权规则已被停用：%s"
 msgid "Automatic redirection"
 msgstr "自动重定向"
 
-msgid "Back to the login page"
-msgstr "返回登录页面"
-
 msgid "Back-Channel Logout"
 msgstr "后端通道注销"
 
@@ -96,9 +93,6 @@ msgstr "备用代码"
 
 msgid "Cancel sign-in"
 msgstr "取消登录"
-
-msgid "Checks the signature of the ID token against the provider keys (JWKS). Disabled by default: the token is then trusted as received from the token endpoint over TLS, and only its claims (issuer, audience, expiry, nonce) are checked."
-msgstr "使用提供方的密钥 (JWKS) 验证 ID 令牌的签名。默认禁用：此时令牌被视为通过 TLS 从令牌端点接收的可信令牌，仅检查其声明（签发者、受众、过期时间、nonce）。"
 
 msgid "Claims usable in rules"
 msgstr "规则中可用的声明"
@@ -147,9 +141,6 @@ msgstr "名"
 
 msgid "Free text"
 msgstr "自由文本"
-
-msgid "GLPI 12 only: asks the provider to authenticate the user again before sensitive actions. Otherwise GLPI only asks for a confirmation."
-msgstr "仅限 GLPI 12：在执行敏感操作前要求提供商重新认证用户。否则 GLPI 仅要求确认。"
 
 msgid "GLPI attribute"
 msgstr "GLPI 属性"
@@ -256,9 +247,6 @@ msgstr "已拒绝 OpenID Connect 登录（提供商 %1$s，原因 %2$s），来�
 msgid "OpenID Connect login refused for %1$s (provider %2$s, reason %3$s) from IP %4$s"
 msgstr "已拒绝 %1$s 的 OpenID Connect 登录（提供商 %2$s，原因 %3$s），来自 IP %4$s"
 
-msgid "OpenID Connect re-authentication refused for %1$s from IP %2$s"
-msgstr "已拒绝 %1$s 的 OpenID Connect 重新认证，来自 IP %2$s"
-
 msgid "Phone"
 msgstr "电话"
 
@@ -273,9 +261,6 @@ msgstr "配置文件、实体、组、默认值和拒绝登录由 GLPI 授权规
 
 msgid "Re-applies the GLPI authorization rules at every login: profiles, entities, groups and default values. Otherwise they are only applied at creation. A login refusal rule always applies. Disabled by default."
 msgstr "每次登录时重新应用 GLPI 授权规则：配置文件、实体、组和默认值。否则仅在创建时应用。拒绝登录规则始终生效。默认禁用。"
-
-msgid "Re-authentication"
-msgstr "重新认证"
 
 msgid "Reads the configuration published by the provider. The saved settings are tested: save your changes first."
 msgstr "读取提供商公布的配置。测试使用已保存的设置：请先保存更改。"
@@ -343,9 +328,6 @@ msgstr "签名密钥（JWKS）"
 
 msgid "Single sign-on failed."
 msgstr "单点登录失败。"
-
-msgid "Single sign-on is currently unavailable."
-msgstr "单点登录暂时不可用。"
 
 msgid "Synchronize the user on each login"
 msgstr "每次登录时同步用户"
@@ -457,9 +439,6 @@ msgstr "此插件需要 PHP 库 %s，该库通常由 GLPI 提供。"
 msgid "Time zone"
 msgstr "时区"
 
-msgid "To confirm this action, you will be sent to your identity provider to authenticate again."
-msgstr "要确认此操作，系统会将您转到身份提供商重新认证。"
-
 msgid "Token endpoint"
 msgstr "令牌端点"
 
@@ -547,9 +526,6 @@ msgstr "有效期自"
 
 msgid "Valid until"
 msgstr "有效期至"
-
-msgid "Validate Signatures"
-msgstr "验证签名"
 
 msgid "Verify"
 msgstr "验证"

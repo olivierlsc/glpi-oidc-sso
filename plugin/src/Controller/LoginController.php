@@ -18,7 +18,6 @@ use Glpi\Http\Firewall;
 use Glpi\Security\Attribute\SecurityStrategy;
 use GlpiPlugin\Oidcsso\Http\Pages;
 use GlpiPlugin\Oidcsso\Oidc\AuthorizationOptions;
-use GlpiPlugin\Oidcsso\Oidc\FlowPurpose;
 use GlpiPlugin\Oidcsso\Services;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -46,7 +45,7 @@ final class LoginController extends AbstractController
         try {
             $url = Services::oidc()->startAuthorization(
                 Services::providers()->get($id),
-                new AuthorizationOptions(purpose: FlowPurpose::Login, returnTo: $returnTo),
+                new AuthorizationOptions(returnTo: $returnTo),
             );
         } catch (\Throwable $e) {
             return Pages::fromException($e, Pages::url('login/' . $id, $returnTo !== '' ? ['redirect' => $returnTo] : []));

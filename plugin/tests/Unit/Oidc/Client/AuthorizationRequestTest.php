@@ -17,7 +17,6 @@ use GlpiPlugin\Oidcsso\Oidc\AuthorizationFlow;
 use GlpiPlugin\Oidcsso\Oidc\AuthorizationOptions;
 use GlpiPlugin\Oidcsso\Oidc\Exception\ConfigurationException;
 use GlpiPlugin\Oidcsso\Oidc\Exception\TransportException;
-use GlpiPlugin\Oidcsso\Oidc\FlowPurpose;
 use GlpiPlugin\Oidcsso\Oidc\Jose\JwtVerifier;
 use GlpiPlugin\Oidcsso\Tests\Fixtures\Oidc\ExpectsReasons;
 use GlpiPlugin\Oidcsso\Tests\Fixtures\Oidc\FakeOp;
@@ -57,7 +56,7 @@ final class AuthorizationRequestTest extends TestCase
     {
         $op = new FakeOp();
 
-        $started = $op->start(new AuthorizationOptions(FlowPurpose::Login, '/front/ticket.php?id=3'));
+        $started = $op->start(new AuthorizationOptions('/front/ticket.php?id=3'));
 
         $this->assertSame([hash('sha256', $started['state'])], array_keys($op->flows->flows));
         $flow = $op->flows->flows[hash('sha256', $started['state'])];
@@ -65,7 +64,6 @@ final class AuthorizationRequestTest extends TestCase
         $this->assertSame(FakeOp::PROVIDER_ID, $flow->providerId);
         $this->assertSame($started['nonce'], $flow->nonce);
         $this->assertSame('/front/ticket.php?id=3', $flow->returnTo);
-        $this->assertSame(FlowPurpose::Login, $flow->purpose);
         $this->assertSame(FakeOp::NOW, $flow->createdAt);
         $this->assertSame(FakeOp::NOW + 600, $flow->expiresAt);
         $this->assertMatchesRegularExpression('/^[A-Za-z0-9_-]{86}$/D', $flow->codeVerifier, '64 random bytes, base64url');
@@ -91,53 +89,11 @@ final class AuthorizationRequestTest extends TestCase
         $this->assertCount(2, $op->flows->flows);
     }
 
-    public function testReAuthenticationAsksTheProviderToAuthenticateAgain(): void
-    {
-        $op = new FakeOp();
-
-        $started = $op->start(new AuthorizationOptions(FlowPurpose::ReAuth, '', 'login', 0, 42, 'user-1'));
-
-        $this->assertSame('login', $started['query']['prompt']);
-        $this->assertSame('0', $started['query']['max_age']);
-        $flow = $op->flows->flows[hash('sha256', $started['state'])];
-        $this->assertSame([FlowPurpose::ReAuth, 42, 'user-1', 0], [$flow->purpose, $flow->usersId, $flow->expectedSubject, $flow->maxAge]);
-    }
-
     public function testTheScopesAlwaysStartWithOpenidWithoutDuplicate(): void
     {
         $op = new FakeOp([], ['scopes' => ['email', 'openid', 'email', '', 'groups']]);
 
         $this->assertSame('openid email groups', $op->start()['query']['scope']);
-    }
-
-    /** @return iterable<string,array{string}> */
-    public static function badPrompts(): iterable
-    {
-        yield 'unknown' => ['other'];
-        yield 'empty' => [''];
-        yield 'duplicated' => ['login login'];
-        yield 'injection' => ['login&redirect_uri=https://evil.example.org'];
-    }
-
-    #[DataProvider('badPrompts')]
-    public function testAnUnsupportedPromptIsAProgrammingError(string $prompt): void
-    {
-        $op = new FakeOp();
-
-        $this->expectException(\InvalidArgumentException::class);
-        try {
-            $op->client->startAuthorization($op->config, new AuthorizationOptions(prompt: $prompt));
-        } finally {
-            $this->assertSame([], $op->flows->flows, 'No flow is kept');
-        }
-    }
-
-    public function testANegativeMaxAgeIsAProgrammingError(): void
-    {
-        $op = new FakeOp();
-
-        $this->expectException(\InvalidArgumentException::class);
-        $op->client->startAuthorization($op->config, new AuthorizationOptions(maxAge: -1));
     }
 
     public function testAProviderWithoutS256IsRefusedAndNoFlowIsKept(): void

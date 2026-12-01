@@ -22,7 +22,6 @@ use GlpiPlugin\Oidcsso\Identity\Port\PolicyResolver;
 use GlpiPlugin\Oidcsso\Identity\Port\SecondFactor;
 use GlpiPlugin\Oidcsso\Oidc\AuthenticationResult;
 use GlpiPlugin\Oidcsso\Oidc\Exception\UnknownProviderException;
-use GlpiPlugin\Oidcsso\Oidc\FlowPurpose;
 use GlpiPlugin\Oidcsso\Oidc\VerifiedIdentity;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
@@ -91,9 +90,6 @@ final class LoginService
     public function login(AuthenticationResult $result, ProviderPolicy $policy): LoginOutcome
     {
         $identity = $result->identity;
-        if ($result->flow->purpose !== FlowPurpose::Login) {
-            throw new \LogicException('LoginService only completes login flows.');
-        }
         if ($result->flow->providerId !== $identity->providerId || $identity->providerId !== $policy->providerId) {
             throw new \LogicException('The flow, the identity and the policy belong to different providers.');
         }

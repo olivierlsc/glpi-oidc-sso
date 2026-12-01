@@ -19,7 +19,6 @@ use GlpiPlugin\Oidcsso\Compat\Glpi11Compat;
 use GlpiPlugin\Oidcsso\Compat\Glpi12Compat;
 use GlpiPlugin\Oidcsso\Compat\GlpiCompat;
 use GlpiPlugin\Oidcsso\Compat\GuzzleHttpClient;
-use GlpiPlugin\Oidcsso\Identity\ReAuthService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -56,12 +55,6 @@ final class GlpiCompatTest extends TestCase
         return version_compare(GLPI_VERSION, '12.0.0-dev', '<');
     }
 
-    private function reAuthService(): ReAuthService
-    {
-        // The service is only passed through; its dependencies are irrelevant here.
-        return (new \ReflectionClass(ReAuthService::class))->newInstanceWithoutConstructor();
-    }
-
     public function testTheFactoryReturnsTheImplementationOfTheRunningVersionOnce(): void
     {
         $compat = CompatFactory::get();
@@ -77,20 +70,10 @@ final class GlpiCompatTest extends TestCase
         $session = $_SESSION ?? [];
 
         $this->assertInstanceOf(GuzzleHttpClient::class, $compat->httpClient());
-        $this->assertFalse($compat->supportsReAuth());
-        $this->assertFalse($compat->isOidcReAuthSelected());
         $this->assertNull($compat->coreLoginSessionUid());
         $compat->revokeCoreSession('unknown-uid');
-        $compat->registerReAuthStrategy($this->reAuthService());
+        $compat->checkReAuthentication(\GlpiPlugin\Oidcsso\Provider::class);
         $this->assertSame($session, $_SESSION ?? [], 'No-op methods must not touch the session');
-    }
-
-    public function testGlpi11CannotCompleteAReAuthentication(): void
-    {
-        $this->expectException(\LogicException::class);
-        $this->expectExceptionMessage('GLPI 11 has no re-authentication.');
-
-        (new Glpi11Compat())->completeReAuth();
     }
 
     public function testGlpi11GivesACsrfTokenKnownToTheSession(): void
@@ -109,38 +92,12 @@ final class GlpiCompatTest extends TestCase
         }
     }
 
-    public function testGlpi12UsesNoCsrfTokenAndSupportsReAuthentication(): void
+    public function testGlpi12UsesNoCsrfToken(): void
     {
         $compat = new Glpi12Compat();
 
         $this->assertSame('', $compat->csrfToken());
-        $this->assertTrue($compat->supportsReAuth());
         $this->assertInstanceOf(CoreHttpClient::class, $compat->httpClient());
-    }
-
-    /** GLPI 12 only: the strategy is registered in the core manager, and offered by the plugin. */
-    public function testGlpi12RegistersTheOidcReAuthenticationStrategy(): void
-    {
-        if (!interface_exists(\Glpi\Security\ReAuth\ReAuthStrategyInterface::class)) {
-            $this->markTestSkipped('GLPI 12 re-authentication only.');
-        }
-
-        $strategy = new \GlpiPlugin\Oidcsso\Compat\OidcReAuthStrategy($this->reAuthService());
-        $this->assertSame(60, $strategy->getPriority());
-        $this->assertSame('GET', $strategy->getVerifyHttpMethod());
-        $this->assertStringEndsWith('/plugins/oidcsso/reauth/start', $strategy->getVerifyUrl());
-        $this->assertSame('@oidcsso/reauth_prompt.html.twig', $strategy->getPromptTemplate());
-        $this->assertFalse($strategy->verify(1, new \Symfony\Component\HttpFoundation\Request()), 'Verified out of band only');
-
-        (new Glpi12Compat())->registerReAuthStrategy($this->reAuthService());
-        $this->assertTrue(true);
-    }
-
-    public function testGlpi11HasNoReAuthenticationStrategy(): void
-    {
-        $compat = new Glpi11Compat();
-        $compat->registerReAuthStrategy($this->reAuthService());
-        $this->assertFalse($compat->isOidcReAuthSelected());
     }
 
     /** @return iterable<string,array{class-string<GlpiCompat>}> */
@@ -217,16 +174,6 @@ final class GlpiCompatTest extends TestCase
         $this->assertSame($url, $CFG_GLPI['ssologout_url']);
         $this->assertSame($expected, (int) $CFG_GLPI['ssovariables_id']);
         $this->assertSame($stored, \Config::getConfigurationValues('core', ['ssovariables_id', 'ssologout_url']));
-    }
-
-    public function testTheReAuthenticationFailureUrlFollowsTheGlpiRoot(): void
-    {
-        global $CFG_GLPI;
-
-        foreach (['', '/glpi'] as $root) {
-            $CFG_GLPI['root_doc'] = $root;
-            $this->assertSame($root . '/ReAuth/Prompt?failed=1', CompatFactory::get()->reAuthFailedUrl());
-        }
     }
 
     public function testAnExternalAuthDescribesAnAlreadyAuthenticatedUser(): void

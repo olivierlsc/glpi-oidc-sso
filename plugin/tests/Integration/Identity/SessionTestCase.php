@@ -20,7 +20,6 @@ use GlpiPlugin\Oidcsso\Identity\ProviderPolicy;
 use GlpiPlugin\Oidcsso\Identity\SessionRegistry;
 use GlpiPlugin\Oidcsso\Oidc\AuthenticationResult;
 use GlpiPlugin\Oidcsso\Oidc\AuthorizationFlow;
-use GlpiPlugin\Oidcsso\Oidc\FlowPurpose;
 use GlpiPlugin\Oidcsso\Oidc\VerifiedIdentity;
 use GlpiPlugin\Oidcsso\Tests\Fixtures\Identity\FakeCompat;
 use GlpiPlugin\Oidcsso\Tests\Fixtures\Identity\FakePolicies;
@@ -93,17 +92,13 @@ abstract class SessionTestCase extends IdentityTestCase
         return $this->user($fields, $emails, $this->profileId('Observer'));
     }
 
-    protected function authResult(VerifiedIdentity $identity, string $returnTo = '', FlowPurpose $purpose = FlowPurpose::Login): AuthenticationResult
+    protected function authResult(VerifiedIdentity $identity, string $returnTo = ''): AuthenticationResult
     {
         $flow = new AuthorizationFlow(
             $identity->providerId,
             'nonce-canary',
             'verifier-canary',
-            $purpose,
             $returnTo,
-            $purpose === FlowPurpose::ReAuth ? 1 : null,
-            null,
-            null,
             $this->clock->time,
             $this->clock->time + 600,
         );

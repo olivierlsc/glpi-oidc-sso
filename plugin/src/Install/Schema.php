@@ -84,7 +84,6 @@ final class Schema
         'mfa_policy'                 => "varchar(32) NOT NULL DEFAULT 'glpi_totp'",
         'is_auto_redirect'           => 'tinyint NOT NULL DEFAULT 0',
         'backchannel_logout_enabled' => 'tinyint NOT NULL DEFAULT 0',
-        'reauth_enabled'             => 'tinyint NOT NULL DEFAULT 1',
         'is_active'                  => 'tinyint NOT NULL DEFAULT 1',
         'date_creation'              => 'timestamp NULL DEFAULT NULL',
         'date_mod'                   => 'timestamp NULL DEFAULT NULL',
@@ -101,11 +100,12 @@ final class Schema
 
     /**
      * Columns of earlier versions that nothing reads any more, dropped by the upgrade (architecture
-     * §11). "verify_signature": the signature is always verified now (ADR 012).
+     * §11). "verify_signature": the signature is always verified now (ADR 012). "reauth_enabled":
+     * the OIDC re-authentication strategy for GLPI 12 was withdrawn (ADR 016).
      */
     private const OBSOLETE_PROVIDER_COLUMNS = [
         'verify_signature', 'user_claim', 'map_roles', 'role_rules', 'map_groups', 'group_rules',
-        'map_entities', 'entity_rules', 'rights_mode', 'sync_entity',
+        'map_entities', 'entity_rules', 'rights_mode', 'sync_entity', 'reauth_enabled',
     ];
 
     /** Installs the schema, or upgrades the one of an earlier version. */

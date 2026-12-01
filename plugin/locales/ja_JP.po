@@ -79,9 +79,6 @@ msgstr "OpenID Connect の条件を使用する権限ルールを無効にしま
 msgid "Automatic redirection"
 msgstr "自動リダイレクト"
 
-msgid "Back to the login page"
-msgstr "ログインページに戻る"
-
 msgid "Back-Channel Logout"
 msgstr "バックチャネルログアウト"
 
@@ -96,9 +93,6 @@ msgstr "バックアップコード"
 
 msgid "Cancel sign-in"
 msgstr "ログインをキャンセル"
-
-msgid "Checks the signature of the ID token against the provider keys (JWKS). Disabled by default: the token is then trusted as received from the token endpoint over TLS, and only its claims (issuer, audience, expiry, nonce) are checked."
-msgstr "プロバイダーの鍵 (JWKS) で ID トークンの署名を検証します。既定では無効です。無効時は、TLS 経由でトークンエンドポイントから受信したトークンを信頼し、クレーム（発行者、オーディエンス、有効期限、nonce）のみを検査します。"
 
 msgid "Claims usable in rules"
 msgstr "ルールで使用できるクレーム"
@@ -147,9 +141,6 @@ msgstr "名"
 
 msgid "Free text"
 msgstr "自由入力テキスト"
-
-msgid "GLPI 12 only: asks the provider to authenticate the user again before sensitive actions. Otherwise GLPI only asks for a confirmation."
-msgstr "GLPI 12 のみ: 重要な操作の前に、プロバイダーにユーザーの再認証を要求します。無効の場合、GLPI は確認のみを求めます。"
 
 msgid "GLPI attribute"
 msgstr "GLPI の属性"
@@ -256,9 +247,6 @@ msgstr "OpenID Connect ログインを拒否しました（プロバイダー %1
 msgid "OpenID Connect login refused for %1$s (provider %2$s, reason %3$s) from IP %4$s"
 msgstr "%1$s の OpenID Connect ログインを拒否しました（プロバイダー %2$s、理由 %3$s、IP %4$s）"
 
-msgid "OpenID Connect re-authentication refused for %1$s from IP %2$s"
-msgstr "%1$s の OpenID Connect 再認証を拒否しました（IP: %2$s）"
-
 msgid "Phone"
 msgstr "電話"
 
@@ -273,9 +261,6 @@ msgstr "プロファイル、エンティティ、グループ、既定値、ロ
 
 msgid "Re-applies the GLPI authorization rules at every login: profiles, entities, groups and default values. Otherwise they are only applied at creation. A login refusal rule always applies. Disabled by default."
 msgstr "ログインのたびに GLPI の権限ルール（プロファイル、エンティティ、グループ、既定値）を再適用します。無効の場合は作成時にのみ適用されます。ログイン拒否ルールは常に適用されます。既定では無効です。"
-
-msgid "Re-authentication"
-msgstr "再認証"
 
 msgid "Reads the configuration published by the provider. The saved settings are tested: save your changes first."
 msgstr "プロバイダーが公開している設定を読み取ります。テストには保存済みの設定が使われるため、先に変更を保存してください。"
@@ -343,9 +328,6 @@ msgstr "署名鍵（JWKS）"
 
 msgid "Single sign-on failed."
 msgstr "シングルサインオンに失敗しました。"
-
-msgid "Single sign-on is currently unavailable."
-msgstr "シングルサインオンは現在ご利用いただけません。"
 
 msgid "Synchronize the user on each login"
 msgstr "ログインのたびにユーザーを同期する"
@@ -457,9 +439,6 @@ msgstr "このプラグインには PHP ライブラリ %s が必要です。通
 msgid "Time zone"
 msgstr "タイムゾーン"
 
-msgid "To confirm this action, you will be sent to your identity provider to authenticate again."
-msgstr "この操作を確認するため、ID プロバイダーに移動して再認証します。"
-
 msgid "Token endpoint"
 msgstr "トークンエンドポイント"
 
@@ -547,9 +526,6 @@ msgstr "有効開始日"
 
 msgid "Valid until"
 msgstr "有効終了日"
-
-msgid "Validate Signatures"
-msgstr "署名を検証する"
 
 msgid "Verify"
 msgstr "確認"

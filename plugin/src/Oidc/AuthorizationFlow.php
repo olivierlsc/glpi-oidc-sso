@@ -28,19 +28,14 @@ final readonly class AuthorizationFlow
         public int $providerId,
         #[\SensitiveParameter] public string $nonce,
         #[\SensitiveParameter] public string $codeVerifier,
-        public FlowPurpose $purpose,
         public string $returnTo,
-        public ?int $usersId,
-        public ?string $expectedSubject,
-        public ?int $maxAge,
         public int $createdAt,
         public int $expiresAt,
     ) {
     }
 
     /**
-     * @return array{provider_id:int, nonce:string, code_verifier:string, purpose:string,
-     *               return_to:string, users_id:?int, expected_subject:?string, max_age:?int,
+     * @return array{provider_id:int, nonce:string, code_verifier:string, return_to:string,
      *               created_at:int, expires_at:int}
      */
     public function toArray(): array
@@ -49,11 +44,7 @@ final readonly class AuthorizationFlow
             'provider_id'      => $this->providerId,
             'nonce'            => $this->nonce,
             'code_verifier'    => $this->codeVerifier,
-            'purpose'          => $this->purpose->value,
             'return_to'        => $this->returnTo,
-            'users_id'         => $this->usersId,
-            'expected_subject' => $this->expectedSubject,
-            'max_age'          => $this->maxAge,
             'created_at'       => $this->createdAt,
             'expires_at'       => $this->expiresAt,
         ];
@@ -67,21 +58,13 @@ final readonly class AuthorizationFlow
      */
     public static function fromArray(array $data): self
     {
-        $read    = new ArrayReader($data, self::class);
-        $purpose = FlowPurpose::tryFrom($read->string('purpose'));
-        if ($purpose === null) {
-            throw new \UnexpectedValueException(self::class . ': invalid value for key "purpose".');
-        }
+        $read = new ArrayReader($data, self::class);
 
         return new self(
             $read->int('provider_id'),
             $read->string('nonce'),
             $read->string('code_verifier'),
-            $purpose,
             $read->string('return_to'),
-            $read->nullableInt('users_id'),
-            $read->nullableString('expected_subject'),
-            $read->nullableInt('max_age'),
             $read->int('created_at'),
             $read->int('expires_at'),
         );

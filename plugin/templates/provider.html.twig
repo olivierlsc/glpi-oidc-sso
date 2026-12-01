@@ -34,14 +34,14 @@
         and (item.fields['name'] ?? '') is same as('')
         and (item.fields['issuer'] ?? '') is same as('') %}
     {% set defaults = {
-        is_active: 1, provision_users: 1, link_by_username: 1, reauth_enabled: 1, clock_skew: 60,
+        is_active: 1, provision_users: 1, link_by_username: 1, clock_skew: 60,
         signing_algs: 'RS256', mfa_policy: 'glpi_totp',
     } %}
     {% set values = {} %}
     {% for key in [
         'is_active', 'clock_skew', 'signing_algs', 'sync_profiles', 'sync_groups',
         'provision_users', 'sync_on_login', 'link_by_email', 'link_by_username', 'link_privileged',
-        'legacy_username_link', 'mfa_policy', 'is_auto_redirect', 'reauth_enabled', 'logout_enabled',
+        'legacy_username_link', 'mfa_policy', 'is_auto_redirect', 'logout_enabled',
         'backchannel_logout_enabled',
     ] %}
         {% set values = values|merge({(key): fresh ? (defaults[key] ?? 0) : (item.fields[key] ?? defaults[key] ?? 0)}) %}
@@ -357,12 +357,6 @@
         id: 'oidcsso_is_auto_redirect',
         additional_attributes: {'aria-describedby': 'oidcsso_is_auto_redirect_help'},
         add_field_html: ui.hint('is_auto_redirect', __('Sends visitors of the login page straight to this provider. The local login form stays available at /index.php?noAUTO=1. One active provider at most.', 'oidcsso')),
-    })) }}
-
-    {{ fields.sliderField('reauth_enabled', values.reauth_enabled, __('Re-authentication', 'oidcsso'), vfull|merge({
-        id: 'oidcsso_reauth_enabled',
-        additional_attributes: {'aria-describedby': 'oidcsso_reauth_enabled_help'},
-        add_field_html: ui.hint('reauth_enabled', __('GLPI 12 only: asks the provider to authenticate the user again before sensitive actions. Otherwise GLPI only asks for a confirmation.', 'oidcsso')),
     })) }}
 
     {# ── 7. Logout ─────────────────────────────────────────────────── #}

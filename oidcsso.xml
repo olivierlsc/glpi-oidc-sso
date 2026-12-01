@@ -16,8 +16,8 @@
             <fr>Authentification unique par des fournisseurs OpenID Connect.</fr>
         </short>
         <long>
-            <en>Signs GLPI users in through one or more OpenID Connect providers (Keycloak, Microsoft Entra ID and others): Authorization Code flow with PKCE, verified ID tokens, accounts linked to the provider identity, profiles, entities and groups from the GLPI authorization rules, GLPI second factor, provider logout and back-channel logout, GLPI 12 re-authentication.</en>
-            <fr>Connecte les utilisateurs de GLPI par un ou plusieurs fournisseurs OpenID Connect (Keycloak, Microsoft Entra ID et autres) : flux Authorization Code avec PKCE, jetons d'identité vérifiés, comptes liés à l'identité du fournisseur, profils, entités et groupes par les règles d'habilitation de GLPI, second facteur GLPI, déconnexion chez le fournisseur et déconnexion back-channel, ré-authentification de GLPI 12.</fr>
+            <en>Signs GLPI users in through one or more OpenID Connect providers (Keycloak, Microsoft Entra ID and others): Authorization Code flow with PKCE, verified ID tokens, accounts linked to the provider identity, profiles, entities and groups from the GLPI authorization rules, GLPI second factor, provider logout and back-channel logout.</en>
+            <fr>Connecte les utilisateurs de GLPI par un ou plusieurs fournisseurs OpenID Connect (Keycloak, Microsoft Entra ID et autres) : flux Authorization Code avec PKCE, jetons d'identité vérifiés, comptes liés à l'identité du fournisseur, profils, entités et groupes par les règles d'habilitation de GLPI, second facteur GLPI, déconnexion chez le fournisseur et déconnexion back-channel.</fr>
         </long>
     </description>
     <homepage>https://github.com/olivierlsc/glpi-oidc-sso</homepage>

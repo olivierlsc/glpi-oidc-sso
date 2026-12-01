@@ -20,7 +20,6 @@ use GlpiPlugin\Oidcsso\Identity\AccountResolver;
 use GlpiPlugin\Oidcsso\Identity\LoginService;
 use GlpiPlugin\Oidcsso\Identity\LogoutService;
 use GlpiPlugin\Oidcsso\Identity\Port\PolicyResolver;
-use GlpiPlugin\Oidcsso\Identity\ReAuthService;
 use GlpiPlugin\Oidcsso\Identity\SessionRegistry;
 use GlpiPlugin\Oidcsso\Oidc\Jose\FirebaseJwtVerifier;
 use GlpiPlugin\Oidcsso\Oidc\Jose\JwtVerifier;
@@ -50,7 +49,6 @@ final class Services
     private static ?OidcClient $oidc = null;
     private static ?LoginService $loginService = null;
     private static ?LogoutService $logoutService = null;
-    private static ?ReAuthService $reAuthService = null;
 
     public static function compat(): GlpiCompat
     {
@@ -108,17 +106,6 @@ final class Services
         );
     }
 
-    public static function reAuthService(): ReAuthService
-    {
-        return self::$reAuthService ??= new ReAuthService(
-            self::oidc(),
-            self::providers(),
-            self::policies(),
-            self::clock(),
-            self::logger(),
-        );
-    }
-
     /** Forgets every instance (tests). */
     public static function reset(): void
     {
@@ -130,7 +117,6 @@ final class Services
         self::$oidc          = null;
         self::$loginService  = null;
         self::$logoutService = null;
-        self::$reAuthService = null;
     }
 
     private static function clock(): ClockInterface

@@ -68,7 +68,6 @@ final class OidcClient
     private const OAUTH_ERROR_PATTERN = '/^[A-Za-z0-9_.-]{1,64}$/D';
 
     /** Core 1.0 §3.1.2.1. */
-    private const PROMPT_VALUES = ['none', 'login', 'consent', 'select_account'];
 
     private const STATE_BYTES = 32;
     private const NONCE_BYTES = 32;
@@ -136,20 +135,9 @@ final class OidcClient
      * code_challenge_methods_supported without S256.
      *
      * @throws ConfigurationException|TransportException
-     * @throws \InvalidArgumentException programming error: prompt or max_age out of range
      */
     public function startAuthorization(ProviderConfig $provider, AuthorizationOptions $options): string
     {
-        if ($options->prompt !== null) {
-            $values = explode(' ', $options->prompt);
-            if (array_diff($values, self::PROMPT_VALUES) !== [] || count(array_unique($values)) !== count($values)) {
-                throw new \InvalidArgumentException('Unsupported prompt value.');
-            }
-        }
-        if ($options->maxAge !== null && $options->maxAge < 0) {
-            throw new \InvalidArgumentException('max_age must not be negative.');
-        }
-
         // Fails before the user is sent to the provider when no ID token could be verified.
         $this->usableAlgorithms($provider);
         $metadata = $this->discover($provider);
@@ -167,11 +155,7 @@ final class OidcClient
             $provider->id,
             $nonce,
             $verifier,
-            $options->purpose,
             $options->returnTo,
-            $options->usersId,
-            $options->expectedSubject,
-            $options->maxAge,
             $now,
             $now + AuthorizationFlow::LIFETIME,
         ));
@@ -186,19 +170,13 @@ final class OidcClient
             'code_challenge'        => Base64Url::encode(hash('sha256', $verifier, true)),
             'code_challenge_method' => 'S256',
         ];
-        if ($options->prompt !== null) {
-            $parameters['prompt'] = $options->prompt;
-        }
-        if ($options->maxAge !== null) {
-            $parameters['max_age'] = (string) $options->maxAge;
-        }
 
         return self::appendQuery($metadata->authorizationEndpoint, $parameters);
     }
 
     /**
      * Order: state -> flow taken; provider resolved; RFC 9207 iss; OP error; code; token request;
-     * ID token; UserInfo; re-authentication checks.
+     * ID token; UserInfo.
      *
      * The flow is removed by FlowStore::take() before any check, so a state is single use even
      * when the callback fails.
@@ -268,11 +246,6 @@ final class OidcClient
             $userinfo = $this->fetchUserinfo($metadata->userinfoEndpoint, $accessToken, $claims['sub']);
             unset($userinfo['nonce']);
             $claims += $userinfo;
-        }
-
-        // 9. re-authentication: same subject
-        if ($flow->purpose === FlowPurpose::ReAuth && $flow->expectedSubject !== null && $claims['sub'] !== $flow->expectedSubject) {
-            throw new InvalidTokenException(InvalidTokenException::SUBJECT_CHANGED, 'Re-authentication returned another subject.');
         }
 
         $identity = new VerifiedIdentity(
@@ -734,15 +707,6 @@ final class OidcClient
 
         if (self::nonEmptyString($claims['sub'] ?? null, self::MAX_SUBJECT_LENGTH) === null) {
             throw new InvalidTokenException(InvalidTokenException::SUB, 'ID token sub is missing or invalid.');
-        }
-
-        if ($flow->maxAge !== null) {
-            // Core 1.0 §3.1.2.1: max_age is the allowed age of the authentication when the request
-            // was made, i.e. at the start of the flow.
-            $authTime = self::numericDate($claims['auth_time'] ?? null);
-            if ($authTime === null || $authTime > $now + $skew || $authTime < $flow->createdAt - $flow->maxAge - $skew) {
-                throw new InvalidTokenException(InvalidTokenException::AUTH_TIME, 'ID token auth_time is missing or too old.');
-            }
         }
     }
 

@@ -13,9 +13,7 @@ declare(strict_types=1);
 
 namespace GlpiPlugin\Oidcsso\Compat;
 
-use GlpiPlugin\Oidcsso\Identity\ReAuthService;
 use GlpiPlugin\Oidcsso\Oidc\Port\HttpClient;
-use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Everything that differs between the supported GLPI versions (ADR 013). Obtain the
@@ -62,22 +60,6 @@ interface GlpiCompat
     public function csrfToken(): string;
 
     public function isReplica(): bool;
-
-    public function supportsReAuth(): bool;
-
-    /** No-op when GLPI has no re-authentication. */
-    public function registerReAuthStrategy(ReAuthService $service): void;
-
-    public function isOidcReAuthSelected(): bool;
-
-    /**
-     * Marks the user as re-authenticated and replays the request that asked for it.
-     *
-     * @throws \LogicException when GLPI has no re-authentication
-     */
-    public function completeReAuth(): Response;
-
-    public function reAuthFailedUrl(): string;
 
     /**
      * GLPI 12: asks the core to re-authenticate the user when $itemtype requires it, instead of

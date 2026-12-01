@@ -220,15 +220,6 @@ final class TemplateRenderTest extends TestCase
         $this->assertEscaped($html);
     }
 
-    public function testTheReAuthenticationPromptIsAnExplanationOnly(): void
-    {
-        $html = $this->render('reauth_prompt.html.twig');
-
-        $this->assertStringContainsString('authenticate again', $html);
-        $this->assertStringNotContainsString('<form', $html);
-        $this->assertStringNotContainsString('<button', $html);
-    }
-
     // --- discovery result ----------------------------------------------------------------------
 
     public function testASuccessfulDiscoveryShowsTheMetadataAsTextNeverAsLinks(): void

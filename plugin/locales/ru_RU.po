@@ -81,9 +81,6 @@ msgstr "Правила авторизации, использующие крит
 msgid "Automatic redirection"
 msgstr "Автоматическое перенаправление"
 
-msgid "Back to the login page"
-msgstr "Вернуться на страницу входа"
-
 msgid "Back-Channel Logout"
 msgstr "Выход по обратному каналу (Back-Channel)"
 
@@ -98,9 +95,6 @@ msgstr "Резервный код"
 
 msgid "Cancel sign-in"
 msgstr "Отменить вход"
-
-msgid "Checks the signature of the ID token against the provider keys (JWKS). Disabled by default: the token is then trusted as received from the token endpoint over TLS, and only its claims (issuer, audience, expiry, nonce) are checked."
-msgstr "Проверяет подпись ID-токена по ключам провайдера (JWKS). По умолчанию отключено: токен считается доверенным, как полученный от token-эндпоинта по TLS, и проверяются только его claims (издатель, аудитория, срок действия, nonce)."
 
 msgid "Claims usable in rules"
 msgstr "Claim, доступные в правилах"
@@ -149,9 +143,6 @@ msgstr "Имя"
 
 msgid "Free text"
 msgstr "Произвольный текст"
-
-msgid "GLPI 12 only: asks the provider to authenticate the user again before sensitive actions. Otherwise GLPI only asks for a confirmation."
-msgstr "Только GLPI 12: перед важными действиями провайдер повторно аутентифицирует пользователя. Иначе GLPI запрашивает только подтверждение."
 
 msgid "GLPI attribute"
 msgstr "Атрибут GLPI"
@@ -260,9 +251,6 @@ msgstr "Вход через OpenID Connect отклонён (провайдер 
 msgid "OpenID Connect login refused for %1$s (provider %2$s, reason %3$s) from IP %4$s"
 msgstr "Вход через OpenID Connect отклонён для %1$s (провайдер %2$s, причина %3$s) с IP %4$s"
 
-msgid "OpenID Connect re-authentication refused for %1$s from IP %2$s"
-msgstr "Повторная аутентификация OpenID Connect отклонена для %1$s с IP %2$s"
-
 msgid "Phone"
 msgstr "Телефон"
 
@@ -277,9 +265,6 @@ msgstr "Профили, сущности, группы, значения по у
 
 msgid "Re-applies the GLPI authorization rules at every login: profiles, entities, groups and default values. Otherwise they are only applied at creation. A login refusal rule always applies. Disabled by default."
 msgstr "Заново применяет правила полномочий GLPI при каждом входе: профили, сущности, группы и значения по умолчанию. Иначе они применяются только при создании. Правило запрета входа действует всегда. По умолчанию отключено."
-
-msgid "Re-authentication"
-msgstr "Повторная аутентификация"
 
 msgid "Reads the configuration published by the provider. The saved settings are tested: save your changes first."
 msgstr "Читает конфигурацию, опубликованную провайдером. Проверяются сохранённые параметры: сначала сохраните изменения."
@@ -347,9 +332,6 @@ msgstr "Ключи подписи (JWKS)"
 
 msgid "Single sign-on failed."
 msgstr "Не удалось выполнить единый вход."
-
-msgid "Single sign-on is currently unavailable."
-msgstr "Единый вход временно недоступен."
 
 msgid "Synchronize the user on each login"
 msgstr "Синхронизировать пользователя при каждом входе"
@@ -461,9 +443,6 @@ msgstr "Для этого плагина требуется библиотека
 msgid "Time zone"
 msgstr "Часовой пояс"
 
-msgid "To confirm this action, you will be sent to your identity provider to authenticate again."
-msgstr "Чтобы подтвердить это действие, вы будете перенаправлены к поставщику удостоверений для повторной аутентификации."
-
 msgid "Token endpoint"
 msgstr "Конечная точка токенов"
 
@@ -551,9 +530,6 @@ msgstr "Действителен с"
 
 msgid "Valid until"
 msgstr "Действителен до"
-
-msgid "Validate Signatures"
-msgstr "Проверять подписи"
 
 msgid "Verify"
 msgstr "Проверить"

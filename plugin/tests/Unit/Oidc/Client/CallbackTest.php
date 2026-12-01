@@ -21,7 +21,6 @@ use GlpiPlugin\Oidcsso\Oidc\Exception\ProviderErrorException;
 use GlpiPlugin\Oidcsso\Oidc\Exception\TokenEndpointException;
 use GlpiPlugin\Oidcsso\Oidc\Exception\TransportException;
 use GlpiPlugin\Oidcsso\Oidc\Exception\UnknownProviderException;
-use GlpiPlugin\Oidcsso\Oidc\FlowPurpose;
 use GlpiPlugin\Oidcsso\Oidc\Port\HttpResponse;
 use GlpiPlugin\Oidcsso\Tests\Fixtures\Oidc\ExpectsReasons;
 use GlpiPlugin\Oidcsso\Tests\Fixtures\Oidc\FakeOp;
@@ -192,7 +191,7 @@ final class CallbackTest extends TestCase
         $started = $op->start();
         $hash    = hash('sha256', $started['state']);
         $flow    = $op->flows->flows[$hash];
-        $op->flows->flows[$hash] = new AuthorizationFlow(99, $flow->nonce, $flow->codeVerifier, FlowPurpose::Login, '', null, null, null, $flow->createdAt, $flow->expiresAt);
+        $op->flows->flows[$hash] = new AuthorizationFlow(99, $flow->nonce, $flow->codeVerifier, '', $flow->createdAt, $flow->expiresAt);
 
         $this->assertReason(UnknownProviderException::class, 'unknown_provider', fn () => $op->complete($started));
     }

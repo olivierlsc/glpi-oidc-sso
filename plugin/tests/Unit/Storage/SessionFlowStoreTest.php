@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace GlpiPlugin\Oidcsso\Tests\Unit\Storage;
 
 use GlpiPlugin\Oidcsso\Oidc\AuthorizationFlow;
-use GlpiPlugin\Oidcsso\Oidc\FlowPurpose;
 use GlpiPlugin\Oidcsso\Storage\SessionFlowStore;
 use GlpiPlugin\Oidcsso\Tests\Fixtures\FrozenClock;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -60,7 +59,7 @@ final class SessionFlowStoreTest extends TestCase
 
     private function flow(int $expiresAt = self::NOW + 600, string $nonce = 'nonce'): AuthorizationFlow
     {
-        return new AuthorizationFlow(7, $nonce, 'verifier', FlowPurpose::Login, '/target', null, null, null, $expiresAt - 600, $expiresAt);
+        return new AuthorizationFlow(7, $nonce, 'verifier', '/target', $expiresAt - 600, $expiresAt);
     }
 
     /** @return list<string> */
@@ -165,8 +164,8 @@ final class SessionFlowStoreTest extends TestCase
         yield 'empty array' => [[]];
         yield 'wrong type' => [['provider_id' => 'secret-canary']];
         yield 'secret of a wrong type' => [[
-            'provider_id' => 7, 'nonce' => ['secret-canary'], 'code_verifier' => 'secret-canary', 'purpose' => 'login',
-            'return_to' => '', 'users_id' => null, 'expected_subject' => null, 'max_age' => null,
+            'provider_id' => 7, 'nonce' => ['secret-canary'], 'code_verifier' => 'secret-canary',
+            'return_to' => '',
             'created_at' => 1, 'expires_at' => 2,
         ]];
     }

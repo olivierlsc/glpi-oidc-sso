@@ -30,7 +30,7 @@ final class SchemaLifecycleTest extends TestCase
     /** Columns of earlier versions dropped by the upgrade. */
     private const OBSOLETE_COLUMNS = [
         'verify_signature', 'user_claim', 'map_roles', 'role_rules', 'map_groups', 'group_rules',
-        'map_entities', 'entity_rules', 'rights_mode', 'sync_entity',
+        'map_entities', 'entity_rules', 'rights_mode', 'sync_entity', 'reauth_enabled',
     ];
 
     private const OLD_FIXTURES = ['e098a4b.sql', 'pre_mapping.sql'];
@@ -198,7 +198,7 @@ final class SchemaLifecycleTest extends TestCase
         foreach ([
             'signing_algs' => "'RS256'", 'clock_skew' => '60', 'provision_users' => '1', 'link_by_email' => '0',
             'link_by_username' => '1', 'link_privileged' => '0', 'legacy_username_link' => '0', 'mfa_policy' => "'glpi_totp'",
-            'is_auto_redirect' => '0', 'backchannel_logout_enabled' => '0', 'reauth_enabled' => '1',
+            'is_auto_redirect' => '0', 'backchannel_logout_enabled' => '0',
         ] as $column => $default) {
             $this->assertSame($default, explode('|', $columns[Schema::PROVIDERS . ".$column"])[2], $column);
         }
@@ -400,6 +400,21 @@ final class SchemaLifecycleTest extends TestCase
         $this->assertSame('0', explode('|', $this->columns()[Schema::PROVIDERS . '.legacy_username_link'])[2]);
         $this->assertSame('1', explode('|', $this->columns()[Schema::PROVIDERS . '.link_by_username'])[2]);
         $this->assertTrue($DB->tableExists(Schema::SESSIONS, false));
+    }
+
+    /** The re-authentication setting of the withdrawn GLPI 12 strategy is dropped (ADR 016). */
+    public function testTheUpgradeDropsTheReAuthenticationSetting(): void
+    {
+        global $DB;
+
+        $this->install();
+        $DB->doQuery('ALTER TABLE `' . Schema::PROVIDERS . '` ADD `reauth_enabled` tinyint NOT NULL DEFAULT 1');
+        $DB->clearSchemaCache();
+        $this->assertArrayHasKey(Schema::PROVIDERS . '.reauth_enabled', $this->columns(), 'Precondition');
+
+        $this->install();
+
+        $this->assertArrayNotHasKey(Schema::PROVIDERS . '.reauth_enabled', $this->columns());
     }
 
     private function rule(string $criterion, int $active = 1, string $type = 'RuleRight', array $more = []): int

@@ -58,7 +58,7 @@ function plugin_init_oidcsso(): void
         $PLUGIN_HOOKS[Hooks::CONFIG_PAGE]['oidcsso'] = 'front/provider.php';
     }
 
-    // Revocation of the OIDC session, RP-initiated logout, re-authentication strategy.
+    // Revocation of the OIDC session, RP-initiated logout.
     \GlpiPlugin\Oidcsso\Bootstrap::onInit();
 }
 

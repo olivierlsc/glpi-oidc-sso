@@ -18,7 +18,6 @@ use Glpi\Http\Firewall;
 use Glpi\Security\Attribute\SecurityStrategy;
 use GlpiPlugin\Oidcsso\Http\Pages;
 use GlpiPlugin\Oidcsso\Identity\LoginStep;
-use GlpiPlugin\Oidcsso\Oidc\FlowPurpose;
 use GlpiPlugin\Oidcsso\Services;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -58,16 +57,6 @@ final class CallbackController extends AbstractController
     {
         try {
             $result = Services::oidc()->completeAuthorization(self::forwardedParameters($request), Services::providers());
-
-            if ($result->flow->purpose === FlowPurpose::ReAuth) {
-                $compat = Services::compat();
-                if (!$compat->supportsReAuth() || !Services::reAuthService()->complete($result)) {
-                    return new RedirectResponse($compat->reAuthFailedUrl());
-                }
-
-                return Pages::noStore($compat->completeReAuth());
-            }
-
             $outcome = Services::loginService()->login($result, Services::policies()->get($result->flow->providerId));
         } catch (\Throwable $e) {
             return Pages::fromException($e);

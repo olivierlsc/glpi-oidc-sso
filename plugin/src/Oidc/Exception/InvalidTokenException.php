@@ -34,7 +34,5 @@ class InvalidTokenException extends OidcException
     public const NBF = 'nbf';
     public const NONCE = 'nonce';
     public const SUB = 'sub';
-    public const AUTH_TIME = 'auth_time';
     public const TYP = 'typ';
-    public const SUBJECT_CHANGED = 'subject_changed';
 }

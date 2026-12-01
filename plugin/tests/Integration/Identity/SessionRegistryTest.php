@@ -282,19 +282,6 @@ final class SessionRegistryTest extends IdentityTestCase
         $this->assertFalse($this->registry->isRevoked($reference));
     }
 
-    public function testTheSidOfARecordedSessionCanBeUpdated(): void
-    {
-        $reference = $this->register(self::PROVIDER_ID, 'sub-1', 'sid-a');
-
-        $this->registry->updateSessionId($reference, 'sid-new');
-        $this->registry->updateSessionId($reference, null);
-        $this->registry->updateSessionId('junk', 'sid-x');
-
-        $this->assertSame(hash('sha256', 'sid-new'), $this->row($reference)['sid_hash']);
-        $this->assertSame([], $this->registry->revokeMatching($this->notice(null, 'sid-a')));
-        $this->assertCount(1, $this->registry->revokeMatching($this->notice(null, 'sid-new')));
-    }
-
     // --- purge ---------------------------------------------------------------------------------
 
     private function age(string $reference, string $column, int $secondsAgo): void

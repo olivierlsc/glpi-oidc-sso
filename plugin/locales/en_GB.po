@@ -80,9 +80,6 @@ msgstr "Authorization rules using OpenID Connect criteria have been deactivated:
 msgid "Automatic redirection"
 msgstr "Automatic redirection"
 
-msgid "Back to the login page"
-msgstr "Back to the login page"
-
 msgid "Back-Channel Logout"
 msgstr "Back-Channel Logout"
 
@@ -97,9 +94,6 @@ msgstr "Backup code"
 
 msgid "Cancel sign-in"
 msgstr "Cancel sign-in"
-
-msgid "Checks the signature of the ID token against the provider keys (JWKS). Disabled by default: the token is then trusted as received from the token endpoint over TLS, and only its claims (issuer, audience, expiry, nonce) are checked."
-msgstr "Checks the signature of the ID token against the provider keys (JWKS). Disabled by default: the token is then trusted as received from the token endpoint over TLS, and only its claims (issuer, audience, expiry, nonce) are checked."
 
 msgid "Claims usable in rules"
 msgstr "Claims usable in rules"
@@ -148,9 +142,6 @@ msgstr "First name"
 
 msgid "Free text"
 msgstr "Free text"
-
-msgid "GLPI 12 only: asks the provider to authenticate the user again before sensitive actions. Otherwise GLPI only asks for a confirmation."
-msgstr "GLPI 12 only: asks the provider to authenticate the user again before sensitive actions. Otherwise GLPI only asks for a confirmation."
 
 msgid "GLPI attribute"
 msgstr "GLPI attribute"
@@ -258,9 +249,6 @@ msgstr "OpenID Connect login refused (provider %1$s, reason %2$s) from IP %3$s"
 msgid "OpenID Connect login refused for %1$s (provider %2$s, reason %3$s) from IP %4$s"
 msgstr "OpenID Connect login refused for %1$s (provider %2$s, reason %3$s) from IP %4$s"
 
-msgid "OpenID Connect re-authentication refused for %1$s from IP %2$s"
-msgstr "OpenID Connect re-authentication refused for %1$s from IP %2$s"
-
 msgid "Phone"
 msgstr "Phone"
 
@@ -275,9 +263,6 @@ msgstr "Profiles, entities, groups, default values and login refusal are granted
 
 msgid "Re-applies the GLPI authorization rules at every login: profiles, entities, groups and default values. Otherwise they are only applied at creation. A login refusal rule always applies. Disabled by default."
 msgstr "Re-applies the GLPI authorization rules at every login: profiles, entities, groups and default values. Otherwise they are only applied at creation. A login refusal rule always applies. Disabled by default."
-
-msgid "Re-authentication"
-msgstr "Re-authentication"
 
 msgid "Reads the configuration published by the provider. The saved settings are tested: save your changes first."
 msgstr "Reads the configuration published by the provider. The saved settings are tested: save your changes first."
@@ -345,9 +330,6 @@ msgstr "Signing keys (JWKS)"
 
 msgid "Single sign-on failed."
 msgstr "Single sign-on failed."
-
-msgid "Single sign-on is currently unavailable."
-msgstr "Single sign-on is currently unavailable."
 
 msgid "Synchronize the user on each login"
 msgstr "Synchronize the user on each login"
@@ -459,9 +441,6 @@ msgstr "This plugin requires the PHP library %s, normally provided by GLPI."
 msgid "Time zone"
 msgstr "Time zone"
 
-msgid "To confirm this action, you will be sent to your identity provider to authenticate again."
-msgstr "To confirm this action, you will be sent to your identity provider to authenticate again."
-
 msgid "Token endpoint"
 msgstr "Token endpoint"
 
@@ -549,9 +528,6 @@ msgstr "Valid from"
 
 msgid "Valid until"
 msgstr "Valid until"
-
-msgid "Validate Signatures"
-msgstr "Validate Signatures"
 
 msgid "Verify"
 msgstr "Verify"

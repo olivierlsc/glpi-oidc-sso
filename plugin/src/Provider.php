@@ -41,7 +41,7 @@ class Provider extends ProviderBase
     private const BOOLEAN_FIELDS = [
         'is_active', 'logout_enabled', 'sync_on_login', 'sync_profiles', 'sync_groups',
         'provision_users', 'link_by_email', 'link_by_username', 'link_privileged', 'legacy_username_link',
-        'is_auto_redirect', 'backchannel_logout_enabled', 'reauth_enabled',
+        'is_auto_redirect', 'backchannel_logout_enabled',
     ];
 
     /**
@@ -313,7 +313,6 @@ class Provider extends ProviderBase
             // An unknown stored value falls back to the policy that asks for the second factor.
             mfaPolicy: MfaPolicy::tryFrom((string) ($this->fields['mfa_policy'] ?? '')) ?? MfaPolicy::GlpiTotp,
             rpLogout: $flag('logout_enabled'),
-            reauthEnabled: $flag('reauth_enabled'),
             backchannelLogout: $flag('backchannel_logout_enabled'),
         );
     }
@@ -441,7 +440,6 @@ class Provider extends ProviderBase
             'mfa_policy'                 => __('Second factor policy', 'oidcsso'),
             'is_auto_redirect'           => __('Automatic redirection', 'oidcsso'),
             'backchannel_logout_enabled' => __('Back-Channel Logout', 'oidcsso'),
-            'reauth_enabled'             => __('Re-authentication', 'oidcsso'),
             default                      => $field,
         };
     }

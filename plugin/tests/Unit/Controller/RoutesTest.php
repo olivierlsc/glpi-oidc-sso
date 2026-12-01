@@ -35,7 +35,6 @@ final class RoutesTest extends TestCase
         '/mfa/cancel'                     => ['POST', Firewall::STRATEGY_NO_CHECK],
         '/logout/complete'                => ['GET', Firewall::STRATEGY_NO_CHECK],
         '/backchannel-logout/{id}'        => ['POST', Firewall::STRATEGY_NO_CHECK],
-        '/reauth/start'                   => ['GET', Firewall::STRATEGY_AUTHENTICATED],
         '/provider/{id}/discovery-test'   => ['POST', Firewall::STRATEGY_ADMIN_ACCESS],
     ];
 

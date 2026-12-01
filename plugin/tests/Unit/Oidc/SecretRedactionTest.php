@@ -15,7 +15,6 @@ namespace GlpiPlugin\Oidcsso\Tests\Unit\Oidc;
 
 use GlpiPlugin\Oidcsso\Oidc\AuthenticationResult;
 use GlpiPlugin\Oidcsso\Oidc\AuthorizationFlow;
-use GlpiPlugin\Oidcsso\Oidc\FlowPurpose;
 use GlpiPlugin\Oidcsso\Oidc\ProviderConfig;
 use GlpiPlugin\Oidcsso\Oidc\VerifiedIdentity;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -60,7 +59,7 @@ final class SecretRedactionTest extends TestCase
 
     private function flow(): AuthorizationFlow
     {
-        return new AuthorizationFlow(7, $this->nonce, $this->codeVerifier, FlowPurpose::Login, '/return-marker', null, null, null, 100, 700);
+        return new AuthorizationFlow(7, $this->nonce, $this->codeVerifier, '/return-marker', 100, 700);
     }
 
     private function authenticationResult(): AuthenticationResult

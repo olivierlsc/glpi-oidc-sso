@@ -89,24 +89,6 @@ final class SessionRegistry
     }
 
     /**
-     * Records the OP session id of a new authentication of the same session (re-authentication),
-     * so that a later back-channel logout by "sid" still finds it.
-     */
-    public function updateSessionId(#[\SensitiveParameter] string $sessionRef, ?string $sessionId): void
-    {
-        global $DB;
-
-        if (!self::isWellFormed($sessionRef) || $sessionId === null) {
-            return;
-        }
-        $DB->update(
-            Schema::SESSIONS,
-            ['sid_hash' => self::hash($sessionId)],
-            ['session_ref' => self::hash($sessionRef)],
-        );
-    }
-
-    /**
      * Marks as revoked the open sessions of the notice's provider that match it:
      * - "sid" and "sub": the session with that sid and identity, or a session of that identity
      *   recorded without sid;

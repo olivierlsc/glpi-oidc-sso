@@ -205,7 +205,6 @@ abstract class IdentityTestCase extends IntegrationTestCase
             'syncGroups'         => false,
             'mfaPolicy'          => MfaPolicy::GlpiTotp,
             'rpLogout'           => false,
-            'reauthEnabled'      => true,
             'backchannelLogout'  => false,
         ]));
     }

@@ -19,19 +19,10 @@ namespace GlpiPlugin\Oidcsso\Oidc;
 final readonly class AuthorizationOptions
 {
     /**
-     * @param string      $returnTo        opaque here; validated by GLPI at the end of the flow
-     * @param string|null $prompt          "login" for re-authentication
-     * @param int|null    $maxAge          0 for re-authentication
-     * @param int|null    $usersId         re-authentication: current GLPI user
-     * @param string|null $expectedSubject re-authentication: linked "sub"
+     * @param string $returnTo opaque here; validated by GLPI at the end of the flow
      */
     public function __construct(
-        public FlowPurpose $purpose = FlowPurpose::Login,
         public string $returnTo = '',
-        public ?string $prompt = null,
-        public ?int $maxAge = null,
-        public ?int $usersId = null,
-        public ?string $expectedSubject = null,
     ) {
     }
 }

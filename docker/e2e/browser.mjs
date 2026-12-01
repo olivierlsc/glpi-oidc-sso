@@ -246,7 +246,7 @@ const scenarios = {
     },
 
     async 'privileged homonym is refused'(b) {
-        glpi('unlink', 'glpi'); // a former re-authentication scenario may have linked it
+        glpi('unlink', 'glpi'); // a former GLPI 12 confirmation scenario may have linked it
         await startSso(b);
         await keycloakLogin(b, 'glpi');
         const code = errorCode(await b.text());
@@ -352,7 +352,8 @@ const scenarios = {
         }
     },
 
-    async 're-authentication through the provider (GLPI 12)'(b) {
+    // The plugin offers no re-authentication strategy (ADR 016): GLPI 12 uses its own confirmation.
+    async 'GLPI 12 confirmation before managing providers'(b) {
         if (version !== '12') return 'skipped';
         glpi('set-provider', 'link_privileged=1');
         try {
@@ -361,12 +362,7 @@ const scenarios = {
             assert(await isLoggedIn(b), 'super-admin logged in by SSO');
             await b.goto(`${base}/plugins/oidcsso/front/provider.form.php?id=1`);
             assert((await b.url()).includes('/ReAuth/Prompt'), 'GLPI asks for a re-authentication');
-            assert(await b.eval('!!document.querySelector(\'form[action$="/plugins/oidcsso/reauth/start"]\')'), 'OIDC strategy selected');
-            await b.click('form[action$="/plugins/oidcsso/reauth/start"] button[type=submit]');
-            await keycloakLogin(b, 'glpi');
-            const url = await b.url();
-            assert(url.includes('/plugins/oidcsso/front/provider.form.php'), `replayed to the provider form (${url})`);
-            assert(await b.eval('!!document.querySelector(\'input[name="issuer"], #oidcsso_issuer\')') || (await b.text()).includes('Keycloak'), 'provider form shown');
+            assert(!(await b.eval('!!document.querySelector(\'form[action*="/plugins/oidcsso/"]\')')), 'no strategy of the plugin');
         } finally {
             glpi('set-provider', 'link_privileged=0');
             glpi('unlink', 'glpi');

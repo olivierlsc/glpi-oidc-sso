@@ -15,9 +15,7 @@ namespace GlpiPlugin\Oidcsso\Tests\Fixtures\Identity;
 
 use GlpiPlugin\Oidcsso\Compat\CompatFactory;
 use GlpiPlugin\Oidcsso\Compat\GlpiCompat;
-use GlpiPlugin\Oidcsso\Identity\ReAuthService;
 use GlpiPlugin\Oidcsso\Oidc\Port\HttpClient;
-use Symfony\Component\HttpFoundation\Response;
 
 /**
  * The compatibility layer of the running GLPI with the few behaviours tests need to control:
@@ -106,31 +104,6 @@ final class FakeCompat implements GlpiCompat
     public function isReplica(): bool
     {
         return $this->replica;
-    }
-
-    public function supportsReAuth(): bool
-    {
-        return $this->inner->supportsReAuth();
-    }
-
-    public function registerReAuthStrategy(ReAuthService $service): void
-    {
-        $this->inner->registerReAuthStrategy($service);
-    }
-
-    public function isOidcReAuthSelected(): bool
-    {
-        return $this->inner->isOidcReAuthSelected();
-    }
-
-    public function completeReAuth(): Response
-    {
-        return $this->inner->completeReAuth();
-    }
-
-    public function reAuthFailedUrl(): string
-    {
-        return $this->inner->reAuthFailedUrl();
     }
 
     public function checkReAuthentication(string $itemtype): void

@@ -16,7 +16,6 @@ namespace GlpiPlugin\Oidcsso\Tests\Unit\Oidc\Client;
 use GlpiPlugin\Oidcsso\Oidc\AuthorizationOptions;
 use GlpiPlugin\Oidcsso\Oidc\Exception\InvalidTokenException;
 use GlpiPlugin\Oidcsso\Oidc\Exception\UnknownKeyIdException;
-use GlpiPlugin\Oidcsso\Oidc\FlowPurpose;
 use GlpiPlugin\Oidcsso\Tests\Fixtures\Oidc\ExpectsReasons;
 use GlpiPlugin\Oidcsso\Tests\Fixtures\Oidc\FakeOp;
 use GlpiPlugin\Oidcsso\Tests\Fixtures\Oidc\Jwt;
@@ -558,63 +557,12 @@ final class IdTokenTest extends TestCase
         $this->rejects($op, 'kid', fn () => $op->complete($started));
     }
 
-    // --- max_age and re-authentication -------------------------------------------------------
+    // --- auth_time ---------------------------------------------------------------------------
 
-    /** @return iterable<string,array{mixed,?string}> */
-    public static function authTimes(): iterable
-    {
-        yield 'now' => [self::NOW, null];
-        yield 'just inside the skew' => [self::NOW - 60, null];
-        yield 'too old' => [self::NOW - 61, 'auth_time'];
-        yield 'in the future' => [self::NOW + 61, 'auth_time'];
-        yield 'missing' => [null, 'auth_time'];
-        yield 'a string' => [(string) self::NOW, 'auth_time'];
-    }
-
-    #[DataProvider('authTimes')]
-    public function testAuthTimeIsRequiredAndFreshWhenMaxAgeWasRequested(mixed $authTime, ?string $reason): void
-    {
-        $op      = new FakeOp();
-        $options = new AuthorizationOptions(FlowPurpose::ReAuth, '', 'login', 0, 42, 'user-1');
-        $call    = fn () => $op->login(['auth_time' => $authTime], [], null, $options);
-
-        if ($reason === null) {
-            $this->assertSame($authTime, $call()->identity->authTime);
-        } else {
-            $this->rejects($op, $reason, $call);
-        }
-    }
-
-    public function testAuthTimeIsNotRequiredWithoutMaxAge(): void
+    public function testAuthTimeIsNotRequired(): void
     {
         $op = new FakeOp();
 
         $this->assertNull($op->login()->identity->authTime);
-    }
-
-    public function testAMaxAgeAllowsAnOlderAuthentication(): void
-    {
-        $op      = new FakeOp();
-        $options = new AuthorizationOptions(maxAge: 3600);
-
-        $this->assertSame(self::NOW - 3000, $op->login(['auth_time' => self::NOW - 3000], [], null, $options)->identity->authTime);
-        $this->rejects($op, 'auth_time', fn () => $op->login(['auth_time' => self::NOW - 3661], [], null, $options));
-    }
-
-    public function testReAuthenticationRefusesAnotherSubject(): void
-    {
-        $op      = new FakeOp(['userinfo_endpoint' => null]);
-        $options = new AuthorizationOptions(FlowPurpose::ReAuth, '', 'login', 0, 42, 'user-1');
-
-        $this->rejects($op, 'subject_changed', fn () => $op->login(['sub' => 'user-2', 'auth_time' => self::NOW], [], null, $options));
-        $this->assertSame('user-1', $op->login(['auth_time' => self::NOW], [], null, $options)->identity->subject);
-    }
-
-    public function testALoginFlowDoesNotCompareTheSubjectWithAnExpectation(): void
-    {
-        $op      = new FakeOp(['userinfo_endpoint' => null]);
-        $options = new AuthorizationOptions(FlowPurpose::Login, '', null, null, null, 'user-1');
-
-        $this->assertSame('user-2', $op->login(['sub' => 'user-2'], [], null, $options)->identity->subject);
     }
 }

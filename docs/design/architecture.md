@@ -60,8 +60,7 @@ GET /plugins/oidcsso/front/callback.php?code&state&iss   CallbackController::bou
   200 HTML page, meta refresh to /callback/continue?<same allowed parameters>
 GET /plugins/oidcsso/callback/continue?...          CallbackController::continue (stateful, NO_CHECK)
   OidcClient::completeAuthorization()   -> AuthenticationResult
-  purpose=login : LoginService::login() -> Done | MfaRequired
-  purpose=reauth: ReAuthService::complete() -> core re-authentication replay
+  LoginService::login() -> Done | MfaRequired
 GET|POST /plugins/oidcsso/mfa                       MfaController (stateful, NO_CHECK)
 ```
 
@@ -130,17 +129,10 @@ final readonly class ProviderMetadata
     ) {}
 }
 
-enum FlowPurpose: string { case Login = 'login'; case ReAuth = 'reauth'; }
-
 final readonly class AuthorizationOptions
 {
     public function __construct(
-        public FlowPurpose $purpose = FlowPurpose::Login,
         public string $returnTo = '',          // opaque here; validated by GLPI at the end
-        public ?string $prompt = null,         // 'login' for re-authentication
-        public ?int $maxAge = null,            // 0 for re-authentication
-        public ?int $usersId = null,           // re-authentication: current GLPI user
-        public ?string $expectedSubject = null,// re-authentication: linked sub
     ) {}
 }
 
@@ -150,11 +142,7 @@ final readonly class AuthorizationFlow      // what FlowStore keeps; toArray()/f
         public int $providerId,
         #[\SensitiveParameter] public string $nonce,
         #[\SensitiveParameter] public string $codeVerifier,
-        public FlowPurpose $purpose,
         public string $returnTo,
-        public ?int $usersId,
-        public ?string $expectedSubject,
-        public ?int $maxAge,
         public int $createdAt,
         public int $expiresAt,                 // createdAt + 600
     ) {}
@@ -314,12 +302,11 @@ final class OidcClient
     /** Creates state (32 bytes), nonce (32 bytes), verifier (64 bytes, base64url), saves the flow
      *  under sha256(state), returns the authorization URL (response_type=code, response_mode
      *  absent i.e. query, S256). Refuses an OP that advertises code_challenge_methods without S256.
-     *  @throws ConfigurationException|TransportException
-     *  @throws \InvalidArgumentException programming error: prompt not in OIDC values, maxAge < 0 */
+     *  @throws ConfigurationException|TransportException */
     public function startAuthorization(ProviderConfig $provider, AuthorizationOptions $options): string;
 
     /** Order: state -> flow taken; provider resolved; RFC 9207 iss; OP error; code; token
-     *  request; ID token; UserInfo; re-authentication checks.
+     *  request; ID token; UserInfo.
      *  @param array<string,mixed> $query
      *  @throws InvalidStateException|UnknownProviderException|IssuerMismatchException
      *  @throws ProviderErrorException|AuthorizationResponseException
@@ -391,8 +378,6 @@ subclass matches the pattern. HTTP status on the plugin error page:
 | | `exp`, `nbf`, `iat` | missing (`exp`, `iat`) or out of the time window with skew; `iat` before flow start |
 | | `iss`, `aud`, `azp`, `nonce` | claim checks of ADR 012 |
 | | `sub` | absent, not a non-empty string, longer than 255 |
-| | `auth_time` | required (`max_age` sent) and absent, not an int, or too old |
-| | `subject_changed` | re-authentication `sub` !== `expectedSubject` |
 | `UserinfoException` | `userinfo_http_error` | status other than 200 |
 | | `userinfo_invalid` | body not a JSON object (`application/jwt` included, out of scope v1), or `sub` missing |
 | | `userinfo_sub_mismatch` | `sub` !== ID token `sub` (Core §5.3.2) |
@@ -442,7 +427,7 @@ final readonly class ProviderPolicy          // built by Provider::toPolicy()
         public bool $provisionUsers, public bool $linkByEmail, public bool $linkByUsername,
         public bool $legacyUsernameLink, public bool $linkPrivileged,
         public bool $syncAttributes, public bool $syncProfiles, public bool $syncGroups,
-        public MfaPolicy $mfaPolicy, public bool $rpLogout, public bool $reauthEnabled,
+        public MfaPolicy $mfaPolicy, public bool $rpLogout,
         public bool $backchannelLogout,      // NEW: backchannel_logout_enabled (ADR 009, 014)
     ) {}
 }
@@ -543,8 +528,6 @@ final class SessionRegistry                  // table glpi_plugin_oidcsso_sessio
     public function __construct(ClockInterface $clock) {}
     public function register(int $usersId, VerifiedIdentity $identity, ?string $coreSessionUid): string; // returns session_ref
     public function close(string $sessionRef): void;
-    /** New sid after a re-authentication; no-op when $sessionId is null (ADR 015). */
-    public function updateSessionId(string $sessionRef, ?string $sessionId): void;
     /** @return list<array{session_ref_hash:string, core_session_uid:?string}> */
     public function revokeMatching(LogoutNotice $notice): array;
     /** true when unknown, closed, revoked or malformed (closed by default). */
@@ -585,12 +568,6 @@ final class LogoutService
     public function handleBackchannel(LogoutNotice $notice): int;
 }
 
-final class ReAuthService                    // used only through Compat on GLPI 12
-{
-    public function __construct(
-        OidcClient $oidc, ProviderResolver $providers, Port\PolicyResolver $policies,
-        ClockInterface $clock, ?LoggerInterface $logger = null,
-    ) {}
     public function isAvailable(int $usersId): bool;
     /** @throws \GlpiPlugin\Oidcsso\Oidc\Exception\OidcException
      *  @throws \LogicException when isAvailable() is false (controller checks it first) */
@@ -640,7 +617,7 @@ Session content written after `Session::init()` (which wipes the session):
 `$_SESSION['plugin_oidcsso'] = ['provider_id', 'session_ref', 'issuer', 'sub', 'sid',
 'id_token', 'auth_time', 'logged_in_at']`. `Session::startImpersonating()` and
 `stopImpersonating()` call `Session::init()` and drop it: accepted limitation in version 1
-(ADR 015, U2; no RP logout, back-channel logout or OIDC re-authentication for that browser). Pending login before init:
+(ADR 015, U2; no RP logout or back-channel logout for that browser). Pending login before init:
 `$_SESSION['plugin_oidcsso_pending'] = PendingLogin::toArray()`. Flows:
 `$_SESSION['plugin_oidcsso_flows']` (at most 5).
 
@@ -675,12 +652,6 @@ interface GlpiCompat
     public function overrideCoreLogoutRedirect(string $url): void;
     public function csrfToken(): string;                      // 11: Session::getNewCSRFToken(); 12: ''
     public function isReplica(): bool;                        // isSlave() / isReplica()
-    public function supportsReAuth(): bool;
-    public function registerReAuthStrategy(\GlpiPlugin\Oidcsso\Identity\ReAuthService $service): void;
-    public function isOidcReAuthSelected(): bool;
-    /** ReAuthManager::authenticate() then core "pages/redirect_post.html.twig" replay. */
-    public function completeReAuth(): \Symfony\Component\HttpFoundation\Response;
-    public function reAuthFailedUrl(): string;                // root_doc . '/ReAuth/Prompt?failed=1'
     /** 12: $itemtype::checkReAuthenticationOrRedirect() (throws RedirectException); 11: no-op.
      *  Called by the provider scripts and the discovery test before any right check (ADR 015). */
     public function checkReAuthentication(string $itemtype): void;
@@ -714,10 +685,6 @@ redirects**, 1 MiB per body, 3 redirects).
   `timeout` / `connect_timeout` to the time left before the 10 s deadline and a sink bounded
   to 1 MiB for each hop.
 
-Lots 2 to 5: `Glpi12Compat::registerReAuthStrategy()` and `isOidcReAuthSelected()` throw
-`\LogicException` (not implemented); `Bootstrap::onInit()` must not call them before lot 6,
-when `Compat\OidcReAuthStrategy` lands. On 11 they are no-op / `false`.
-
 Rule for `redirectAfterLogin()` (lot 6 controllers): pass the flow or pending-login `returnTo`
 only. The core fallback to the request `redirect` parameter must find nothing: the bounce page
 forwards only `code`, `state`, `iss`, `error`, `error_description` (ADR 010), `/callback/continue`
@@ -725,11 +692,9 @@ and `/mfa` never read nor forward `redirect`, and the MFA forms have no `redirec
 empty `returnTo` then gives the core default page. A controller test covers
 `/callback/continue?...&redirect=https://evil.example` (ignored).
 
-`Compat\OidcReAuthStrategy` (loaded only when the core interface exists) implements
-`Glpi\Security\ReAuth\ReAuthStrategyInterface`: `verify()` returns `false` (out of band, like the
-core CAS strategy), `getVerifyUrl()` = `root_doc/plugins/oidcsso/reauth/start`, method `GET`,
-`isAvailable()` delegates to `ReAuthService`, priority 60, prompt template
-`@oidcsso/reauth_prompt.html.twig`.
+The plugin registers no re-authentication strategy (ADR 016): on GLPI 12 the core picks among
+its own strategies (TOTP when enabled on the account, otherwise the confirmation fallback for an
+SSO session).
 
 ## 7. Storage implementations (area: core)
 
@@ -745,9 +710,9 @@ core CAS strategy), `getVerifyUrl()` = `root_doc/plugins/oidcsso/reauth/start`, 
 | clock | `ClockInterface` | small system clock class |
 
 `GlpiPlugin\Oidcsso\Services` (core, `src/Services.php`): static, lazily built, one instance of
-each service per request (`oidc()`, `loginService()`, `logoutService()`, `reAuthService()`,
-`providers()`, `compat()`), with a `reset()` for tests. Controllers, `Bootstrap` and
-`Compat\OidcReAuthStrategy` use it; `Oidc` and `Identity` never do.
+each service per request (`oidc()`, `loginService()`, `logoutService()`,
+`providers()`, `compat()`), with a `reset()` for tests. Controllers and `Bootstrap` use
+it; `Oidc` and `Identity` never do.
 
 ## 8. Database schema
 
@@ -768,7 +733,7 @@ every step idempotent (field and table existence checks), because the source ver
 | `mfa_policy` | varchar(32) default `'glpi_totp'` | |
 | `is_auto_redirect` | tinyint default 0 | at most one active row with 1 (checked in `prepareInputFor*`) |
 | `backchannel_logout_enabled` | tinyint default 0 | |
-| `reauth_enabled` | tinyint default 1 | |
+| `reauth_enabled` | dropped if present (ADR 016) | withdrawn GLPI 12 re-authentication setting |
 | `verify_signature` | dropped | signatures always verified |
 | legacy columns `map_roles`, `role_rules`, `map_groups`, `group_rules`, `map_entities`, `entity_rules`, `rights_mode`, `sync_entity` | dropped if present | unused since the move to rules |
 
@@ -817,7 +782,6 @@ given to the OP use `$CFG_GLPI['url_base']`.
 | POST | `/mfa/cancel` | `MfaController::cancel` | `NO_CHECK` | no | core check |
 | GET | `/logout/complete` | `LogoutController::signedOut` | `NO_CHECK` | no | GET |
 | POST | `/backchannel-logout/{id}` | `BackchannelLogoutController` | `NO_CHECK` | **yes** | skipped (stateless) |
-| GET | `/reauth/start` | `ReAuthController::start` | `AUTHENTICATED` | no | GET; 404 on GLPI 11 |
 | POST | `/provider/{id}/discovery-test` | `ProviderTestController` | `ADMIN_ACCESS` | no | core check |
 | GET/POST | `/front/provider.php`, `/front/provider.form.php` | legacy scripts | fallback `AUTHENTICATED` + `Session::checkRight('config', ...)` | no | core check |
 
@@ -850,7 +814,7 @@ failure: 400 with `{"error":"invalid_request"}` and `Cache-Control: no-store`
 `use_rules` (`RuleRight`), `display_login`, `add_css_anonymous_page`,
 `add_javascript_anonymous_page`, `menu_toadd` and `config_page` for users with `config` READ,
 then `Bootstrap::onInit()`: `LogoutService::enforceRevocation()`, `prepareCoreLogout()` when the
-path is `/front/logout.php`, `Compat::registerReAuthStrategy()`. `onInit()` catches every
+path is `/front/logout.php`. `onInit()` catches every
 `Throwable` (exceptions thrown during `PostBootEvent` are outside the HTTP kernel error handling:
 12.0.2 `src/Glpi/Kernel/Kernel.php:193`, Symfony `HttpKernel\Kernel::handle()` boots before its
 `try`), logs it and returns.
@@ -890,7 +854,6 @@ rendered as `_glpi_csrf_token` only when non-empty.
 | `@oidcsso/error.html.twig` | `reason` (code), `retry_url` (nullable), `local_login_url` |
 | `@oidcsso/mfa_prompt.html.twig` | `provider_name`, `verify_url`, `cancel_url`, `csrf_token`, `failed` (bool), `rate_limited` (bool) |
 | `@oidcsso/signed_out.html.twig` | `login_url` |
-| `@oidcsso/reauth_prompt.html.twig` (included by core `pages/reauth/prompt.html.twig`) | core context only; explanatory text, the core renders the button |
 | `@oidcsso/provider.html.twig` | current variables plus `redirect_uri`, `post_logout_redirect_uri`, `backchannel_logout_uri`, `supported_algorithms`, `selected_algorithms`, `unlinked_users_count`, `discovery_test_url`, `csrf_token` |
 | `@oidcsso/discovery_result.html.twig` (fragment returned by `ProviderTestController`, HTTP 200 for success and protocol failure) | `success` (bool), `reason` (?string, `OidcException::reason()`), `metadata` (?`Oidc\ProviderMetadata`), `usable_algorithms` (list of strings: configured ∩ `supportedAlgorithms()`) |
 

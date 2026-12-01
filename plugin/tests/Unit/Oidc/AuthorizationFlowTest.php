@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace GlpiPlugin\Oidcsso\Tests\Unit\Oidc;
 
 use GlpiPlugin\Oidcsso\Oidc\AuthorizationFlow;
-use GlpiPlugin\Oidcsso\Oidc\FlowPurpose;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -24,8 +23,6 @@ final class AuthorizationFlowTest extends TestCase
     /** Marker placed in every rejected string: it must never reach an exception message. */
     private const CANARY = 'canary-5f2c9a';
 
-    private const NULLABLE_KEYS = ['users_id', 'expected_subject', 'max_age'];
-
     /** @return array<string,mixed> */
     private static function validData(): array
     {
@@ -33,11 +30,7 @@ final class AuthorizationFlowTest extends TestCase
             'provider_id'      => 7,
             'nonce'            => 'nonce-value',
             'code_verifier'    => 'verifier-value',
-            'purpose'          => 'reauth',
             'return_to'        => '/front/central.php?a=1&b=2',
-            'users_id'         => 42,
-            'expected_subject' => 'subject-1',
-            'max_age'          => 0,
             'created_at'       => 1_800_000_000,
             'expires_at'       => 1_800_000_600,
         ];
@@ -49,11 +42,7 @@ final class AuthorizationFlowTest extends TestCase
             7,
             'nonce-value',
             'verifier-value',
-            FlowPurpose::ReAuth,
             '/front/central.php?a=1&b=2',
-            42,
-            'subject-1',
-            0,
             1_800_000_000,
             1_800_000_600,
         );
@@ -62,25 +51,6 @@ final class AuthorizationFlowTest extends TestCase
         $restored = AuthorizationFlow::fromArray($flow->toArray());
         $this->assertEquals($flow, $restored);
         $this->assertSame(self::validData(), $restored->toArray());
-    }
-
-    public function testRoundTripWithEveryNullableValueNull(): void
-    {
-        $data = array_replace(self::validData(), [
-            'purpose'          => 'login',
-            'return_to'        => '',
-            'users_id'         => null,
-            'expected_subject' => null,
-            'max_age'          => null,
-        ]);
-
-        $flow = AuthorizationFlow::fromArray($data);
-
-        $this->assertSame(FlowPurpose::Login, $flow->purpose);
-        $this->assertNull($flow->usersId);
-        $this->assertNull($flow->expectedSubject);
-        $this->assertNull($flow->maxAge);
-        $this->assertSame($data, $flow->toArray());
     }
 
     public function testRoundTripSurvivesSerialization(): void
@@ -92,7 +62,11 @@ final class AuthorizationFlowTest extends TestCase
 
     public function testUnknownKeysAreIgnored(): void
     {
-        $flow = AuthorizationFlow::fromArray(self::validData() + ['extra' => 'ignored']);
+        // Includes the keys of the withdrawn re-authentication flows (ADR 016): a flow started
+        // before an upgrade is still read.
+        $flow = AuthorizationFlow::fromArray(self::validData() + [
+            'extra'   => 'ignored', 'purpose' => 'reauth', 'users_id' => 42, 'expected_subject' => 'subject-1', 'max_age' => 0,
+        ]);
 
         $this->assertSame(self::validData(), $flow->toArray());
     }
@@ -117,14 +91,8 @@ final class AuthorizationFlowTest extends TestCase
     #[DataProvider('keys')]
     public function testAMissingKeyIsNotReplacedByNull(string $key): void
     {
-        // Same data, key present but null: only the nullable keys accept it.
-        $data = array_replace(self::validData(), [$key => null]);
-
-        if (in_array($key, self::NULLABLE_KEYS, true)) {
-            $this->assertSame($data, AuthorizationFlow::fromArray($data)->toArray());
-        } else {
-            $this->assertRejected($data, sprintf('invalid type for key "%s".', $key));
-        }
+        // Same data, key present but null: no key accepts it.
+        $this->assertRejected(array_replace(self::validData(), [$key => null]), sprintf('invalid type for key "%s".', $key));
     }
 
     /** @return iterable<string,array{string,mixed}> */
@@ -136,11 +104,7 @@ final class AuthorizationFlowTest extends TestCase
             'provider_id'      => $notInt,
             'nonce'            => $notString,
             'code_verifier'    => $notString,
-            'purpose'          => $notString,
             'return_to'        => $notString,
-            'users_id'         => $notInt,
-            'expected_subject' => $notString,
-            'max_age'          => $notInt,
             'created_at'       => $notInt,
             'expires_at'       => $notInt,
         ];
@@ -157,25 +121,6 @@ final class AuthorizationFlowTest extends TestCase
         $this->assertRejected(
             array_replace(self::validData(), [$key => $value]),
             sprintf('invalid type for key "%s".', $key),
-        );
-    }
-
-    /** @return iterable<string,array{string}> */
-    public static function unknownPurposes(): iterable
-    {
-        yield 'other word' => [self::CANARY];
-        yield 'empty' => [''];
-        yield 'wrong case' => ['Login'];
-        yield 'trailing space' => ['login '];
-        yield 'case name' => ['ReAuth'];
-    }
-
-    #[DataProvider('unknownPurposes')]
-    public function testAnUnknownPurposeIsRejected(string $purpose): void
-    {
-        $this->assertRejected(
-            array_replace(self::validData(), ['purpose' => $purpose]),
-            'invalid value for key "purpose".',
         );
     }
 

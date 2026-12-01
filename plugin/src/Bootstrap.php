@@ -39,7 +39,7 @@ final class Bootstrap
 
     /**
      * plugin_init_oidcsso(), plugin active: revocation of the OIDC session, RP-initiated logout on
-     * the core logout script, re-authentication strategy (GLPI 12).
+     * the core logout script.
      *
      * Never throws: an exception raised while GLPI boots escapes the HTTP error handling
      * (12.0.2 src/Glpi/Kernel/Kernel.php:193). Errors are logged and the request goes on.
@@ -53,11 +53,6 @@ final class Bootstrap
                 if (self::isCoreLogoutRequest()) {
                     $logout->prepareCoreLogout();
                 }
-            }
-
-            $compat = Services::compat();
-            if ($compat->supportsReAuth()) {
-                $compat->registerReAuthStrategy(Services::reAuthService());
             }
         } catch (\Throwable $e) {
             try {

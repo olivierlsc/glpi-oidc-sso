@@ -80,9 +80,6 @@ msgstr "Autorisatieregels met OpenID Connect-criteria zijn uitgeschakeld: %s"
 msgid "Automatic redirection"
 msgstr "Automatische doorverwijzing"
 
-msgid "Back to the login page"
-msgstr "Terug naar de aanmeldpagina"
-
 msgid "Back-Channel Logout"
 msgstr "Back-channel-afmelding"
 
@@ -97,9 +94,6 @@ msgstr "Back-upcode"
 
 msgid "Cancel sign-in"
 msgstr "Aanmelding annuleren"
-
-msgid "Checks the signature of the ID token against the provider keys (JWKS). Disabled by default: the token is then trusted as received from the token endpoint over TLS, and only its claims (issuer, audience, expiry, nonce) are checked."
-msgstr "Controleert de handtekening van het ID-token met de sleutels van de provider (JWKS). Standaard uitgeschakeld: het token wordt dan vertrouwd zoals ontvangen van het tokeneindpunt via TLS en alleen de claims (uitgever, doelgroep, verloop, nonce) worden gecontroleerd."
 
 msgid "Claims usable in rules"
 msgstr "Claims die in regels bruikbaar zijn"
@@ -148,9 +142,6 @@ msgstr "Voornaam"
 
 msgid "Free text"
 msgstr "Vrije tekst"
-
-msgid "GLPI 12 only: asks the provider to authenticate the user again before sensitive actions. Otherwise GLPI only asks for a confirmation."
-msgstr "Alleen GLPI 12: vraagt de provider de gebruiker opnieuw te authenticeren vóór gevoelige acties. Anders vraagt GLPI alleen om een bevestiging."
 
 msgid "GLPI attribute"
 msgstr "GLPI-attribuut"
@@ -258,9 +249,6 @@ msgstr "OpenID Connect-aanmelding geweigerd (provider %1$s, reden %2$s) vanaf IP
 msgid "OpenID Connect login refused for %1$s (provider %2$s, reason %3$s) from IP %4$s"
 msgstr "OpenID Connect-aanmelding geweigerd voor %1$s (provider %2$s, reden %3$s) vanaf IP %4$s"
 
-msgid "OpenID Connect re-authentication refused for %1$s from IP %2$s"
-msgstr "OpenID Connect-herauthenticatie geweigerd voor %1$s vanaf IP %2$s"
-
 msgid "Phone"
 msgstr "Telefoon"
 
@@ -275,9 +263,6 @@ msgstr "Profielen, entiteiten, groepen, standaardwaarden en weigering van aanmel
 
 msgid "Re-applies the GLPI authorization rules at every login: profiles, entities, groups and default values. Otherwise they are only applied at creation. A login refusal rule always applies. Disabled by default."
 msgstr "Past de GLPI-machtigingsregels bij elke aanmelding opnieuw toe: profielen, entiteiten, groepen en standaardwaarden. Anders alleen bij het aanmaken. Een regel die aanmelding weigert, geldt altijd. Standaard uitgeschakeld."
-
-msgid "Re-authentication"
-msgstr "Herauthenticatie"
 
 msgid "Reads the configuration published by the provider. The saved settings are tested: save your changes first."
 msgstr "Leest de door de provider gepubliceerde configuratie. De opgeslagen instellingen worden getest: sla eerst uw wijzigingen op."
@@ -345,9 +330,6 @@ msgstr "Ondertekeningssleutels (JWKS)"
 
 msgid "Single sign-on failed."
 msgstr "Single sign-on is mislukt."
-
-msgid "Single sign-on is currently unavailable."
-msgstr "Single sign-on is momenteel niet beschikbaar."
 
 msgid "Synchronize the user on each login"
 msgstr "Gebruiker bij elke aanmelding synchroniseren"
@@ -459,9 +441,6 @@ msgstr "Deze plugin vereist de PHP-bibliotheek %s, die normaal door GLPI wordt m
 msgid "Time zone"
 msgstr "Tijdzone"
 
-msgid "To confirm this action, you will be sent to your identity provider to authenticate again."
-msgstr "Om deze actie te bevestigen wordt u naar uw identiteitsprovider gestuurd om opnieuw te authenticeren."
-
 msgid "Token endpoint"
 msgstr "Token-eindpunt"
 
@@ -549,9 +528,6 @@ msgstr "Geldig vanaf"
 
 msgid "Valid until"
 msgstr "Geldig tot"
-
-msgid "Validate Signatures"
-msgstr "Handtekeningen valideren"
 
 msgid "Verify"
 msgstr "Controleren"

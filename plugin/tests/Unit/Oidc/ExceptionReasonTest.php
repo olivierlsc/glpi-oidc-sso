@@ -98,9 +98,7 @@ final class ExceptionReasonTest extends TestCase
                 'NBF'             => 'nbf',
                 'NONCE'           => 'nonce',
                 'SUB'             => 'sub',
-                'AUTH_TIME'       => 'auth_time',
                 'TYP'             => 'typ',
-                'SUBJECT_CHANGED' => 'subject_changed',
             ],
             UserinfoException::class => [
                 'USERINFO_HTTP_ERROR'   => 'userinfo_http_error',

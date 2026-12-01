@@ -13,9 +13,7 @@ declare(strict_types=1);
 
 namespace GlpiPlugin\Oidcsso\Compat;
 
-use GlpiPlugin\Oidcsso\Identity\ReAuthService;
 use GlpiPlugin\Oidcsso\Oidc\Port\HttpClient;
-use Symfony\Component\HttpFoundation\Response;
 
 /**
  * GLPI 11.x: Guzzle client of the core, CSRF tokens, no session tracking, no re-authentication.
@@ -48,28 +46,8 @@ final class Glpi11Compat extends AbstractGlpiCompat
         return \Session::getNewCSRFToken();
     }
 
-    public function supportsReAuth(): bool
-    {
-        return false;
-    }
-
-    public function registerReAuthStrategy(ReAuthService $service): void
-    {
-        // No re-authentication on GLPI 11.
-    }
-
-    public function isOidcReAuthSelected(): bool
-    {
-        return false;
-    }
-
     public function checkReAuthentication(string $itemtype): void
     {
         // No re-authentication on GLPI 11.
-    }
-
-    public function completeReAuth(): Response
-    {
-        throw new \LogicException('GLPI 11 has no re-authentication.');
     }
 }

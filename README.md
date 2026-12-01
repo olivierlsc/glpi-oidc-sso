@@ -29,7 +29,6 @@ GitHub Actions workflow. Design documents are in [docs/design/](docs/design/).
   rule criteria.
 - GLPI second factor (TOTP) asked after the provider sign-in, unless the provider is trusted for it.
 - Logout at the provider (RP-Initiated Logout) and logout initiated by the provider (Back-Channel Logout).
-- GLPI 12: re-authentication through the provider before sensitive actions.
 - Client secret encrypted with the GLPI key; nothing secret in the logs.
 
 ## Installation
@@ -90,7 +89,6 @@ The client must be allowed the `openid` scope, and usually `profile` and `email`
 | | Allow linking privileged accounts | off | |
 | Sign-in | Second factor policy | GLPI TOTP | "Trust the provider" skips the GLPI second factor for this provider. |
 | | Automatic redirection | off | At most one active provider. |
-| | Re-authentication | on | GLPI 12 only. |
 | Logout | Sign out from the provider | off | Needs the post-logout redirect URI at the provider. |
 | | Back-Channel Logout | off | Needs the back-channel logout URI at the provider. |
 
@@ -150,9 +148,12 @@ ends at once; on GLPI 11 at the next request of that browser.
 `<glpi>/index.php?noAUTO=1` always shows the GLPI login form, even with automatic redirection. The error pages of the
 plugin link to it.
 
-When the provider is down, users signed in through it cannot sign in again until it is back. On GLPI 12, a user whose
-session comes from the provider re-authenticates through it before sensitive actions (Setup, providers): while the
-provider is down, use the local administrator account.
+When the provider is down, users signed in through it cannot sign in again until it is back: use the local
+administrator account.
+
+On GLPI 12, before sensitive actions (Setup, providers), GLPI asks a user whose session comes from the provider for its
+own confirmation, or for the GLPI second factor when the account has one: the plugin does not send the user back to the
+provider.
 
 ## Upgrading from an earlier version
 
@@ -188,7 +189,7 @@ GLPI events (_Administration > Logs_). The error page shows a reference code:
 | `mfa_setup_required` | GLPI requires a second factor the user has not set up. |
 
 Known limitations: an administrator who impersonates a user loses the link with the provider session for that browser
-(no provider logout, no back-channel logout, no re-authentication through the provider); signed or encrypted UserInfo
+(no provider logout, no back-channel logout); signed or encrypted UserInfo
 responses and `private_key_jwt` client authentication are not supported.
 
 ## Development

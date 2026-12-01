@@ -22,7 +22,6 @@ use GlpiPlugin\Oidcsso\Identity\LoginStep;
 use GlpiPlugin\Oidcsso\Identity\MfaPolicy;
 use GlpiPlugin\Oidcsso\Identity\PendingLogin;
 use GlpiPlugin\Oidcsso\Install\Schema;
-use GlpiPlugin\Oidcsso\Oidc\FlowPurpose;
 use GlpiPlugin\Oidcsso\Tests\Fixtures\Identity\FakePolicies;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -252,16 +251,15 @@ final class LoginServiceTest extends SessionTestCase
         $this->assertFalse($this->sessionIsOpen());
     }
 
-    public function testAFlowOfAnotherPurposeOrProviderIsAProgrammingError(): void
+    public function testAFlowOfAnotherProviderIsAProgrammingError(): void
     {
         $identity = $this->identity('sub-1');
 
         foreach ([
-            fn () => $this->login->login($this->authResult($identity, '', FlowPurpose::ReAuth), $this->policy()),
             fn () => $this->login->login($this->authResult($identity), $this->policy(['providerId' => 99])),
             fn () => $this->login->login(
                 new \GlpiPlugin\Oidcsso\Oidc\AuthenticationResult(
-                    new \GlpiPlugin\Oidcsso\Oidc\AuthorizationFlow(99, 'n', 'v', FlowPurpose::Login, '', null, null, null, 1, 2),
+                    new \GlpiPlugin\Oidcsso\Oidc\AuthorizationFlow(99, 'n', 'v', '', 1, 2),
                     $identity,
                     self::ID_TOKEN,
                 ),
