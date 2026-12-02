@@ -293,7 +293,7 @@ Every push to `main` also refreshes the pre-release **`main-latest`**, a fixed U
 Its tag moves to the last commit of `main`; never use it as a version.
 
 The [CI workflow](.github/workflows/ci.yml) runs the syntax check (PHP 8.2 to 8.5), the translation check, PHPUnit and
-the schema lifecycle tests on GLPI 11.0.12, 11.0.13 and 12.0.2, the browser end-to-end scenarios (not blocking yet) and
+the schema lifecycle tests on GLPI 11.0.12, 11.0.13 and 12.0.2, the browser end-to-end scenarios and
 the packaging. Actions are pinned to commit SHAs and PHPUnit by checksum.
 
 ## Security
