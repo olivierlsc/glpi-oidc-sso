@@ -279,6 +279,7 @@ compilation of the `.mo` files, which are committed, and check); [scripts/locale
 | --- | --- |
 | `make package` | `dist/oidcsso-<version>.tar.gz` and its `.sha256`, from the current state of `plugin/` plus `CHANGELOG.md` and `LICENSE`; tests and development files excluded |
 | `make tag VERSION=1.2.3` | Updates `CHANGELOG.md` from the commit messages since the previous tag, grouped by [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) type (a non-conforming message stops it), commits it as `chore(release): 1.2.3` and creates the tag `v1.2.3` |
+| `make tools`, then `make quality` | PHP-CS-Fixer, Rector, PHPStan (level 8, against GLPI 11 and GLPI 12) and twigcs, in the official GLPI images; `make cs-fix` and `make rector-fix` apply the first two. See [tools/README.md](tools/README.md) |
 | `make version`, `make clean`, `make locales`, `make test` | |
 
 The version comes from the last `vX.Y.Z` tag (`git describe`); `setup.php` keeps `dev` and the package replaces it.
@@ -292,9 +293,9 @@ Every push to `main` also refreshes the pre-release **`main-latest`**, a fixed U
 
 Its tag moves to the last commit of `main`; never use it as a version.
 
-The [CI workflow](.github/workflows/ci.yml) runs the syntax check (PHP 8.2 to 8.5), the translation check, PHPUnit and
-the schema lifecycle tests on GLPI 11.0.12, 11.0.13 and 12.0.2, the browser end-to-end scenarios and
-the packaging. Actions are pinned to commit SHAs and PHPUnit by checksum.
+The [CI workflow](.github/workflows/ci.yml) runs the syntax check (PHP 8.2 to 8.5), the quality tools, the translation
+check, PHPUnit and the schema lifecycle tests on GLPI 11.0.12, 11.0.13 and 12.0.2, the browser end-to-end scenarios and
+the packaging; the package is built only when all of them pass. Actions are pinned to commit SHAs and PHPUnit by checksum.
 
 ## Security
 
