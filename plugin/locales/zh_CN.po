@@ -257,7 +257,7 @@ msgid "Phone 2"
 msgstr "电话 2"
 
 msgid "Post-logout redirect URI to register on the provider"
-msgstr "需在提供方注册的登出后重定向 URI"
+msgstr "需在提供商注册的登出后重定向 URI"
 
 msgid "Profiles, entities, groups, default values and login refusal are granted by the GLPI authorization rules, from the claims declared below."
 msgstr "配置文件、实体、组、默认值和拒绝登录由 GLPI 授权规则根据下面声明的声明项授予。"
@@ -315,7 +315,7 @@ msgid "Sign in with an external provider"
 msgstr "使用外部提供商登录"
 
 msgid "Sign out from the provider on logout"
-msgstr "同时退出提供方会话"
+msgstr "同时退出提供商会话"
 
 msgid "Sign-in"
 msgstr "登录"

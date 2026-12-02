@@ -217,7 +217,7 @@ msgid "Not announced"
 msgstr "公開されていません"
 
 msgid "Not redirected automatically?"
-msgstr "自動的に移動しませんか？"
+msgstr "自動的に移動しない場合は"
 
 msgid "Not supported by this server"
 msgstr "このサーバーでは未対応"

@@ -428,7 +428,7 @@ msgid "The username attribute mapping is mandatory."
 msgstr "La mappatura del nome utente è obbligatoria."
 
 msgid "The verification of the second factor has expired or has been cancelled. Sign in again."
-msgstr "La verifica del secondo fattore è scaduta o è stata annullata. Accedere di nuovo."
+msgstr "La verifica del secondo fattore è scaduta o è stata annullata. Accedi di nuovo."
 
 msgid "This code is not valid."
 msgstr "Questo codice non è valido."
@@ -454,7 +454,7 @@ msgid "Tolerated time difference between GLPI and the provider, from 0 to 300 se
 msgstr "Differenza di orario tollerata tra GLPI e il provider, da 0 a 300 secondi."
 
 msgid "Too many attempts. Wait a few minutes, then try again."
-msgstr "Troppi tentativi. Attendere qualche minuto e riprovare."
+msgstr "Troppi tentativi. Attendi qualche minuto e riprova."
 
 msgid "Too many claims: shorten the list (255 characters maximum)."
 msgstr "Troppi claim: accorciare l'elenco (massimo 255 caratteri)."
