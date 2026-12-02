@@ -77,7 +77,19 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // --- minimal Chrome DevTools Protocol client --------------------------------------------------
 
 class Browser {
-    static async launch() {
+    /** Chrome can be slow to start on shared CI runners: longer wait, then up to two new attempts. */
+    static async launch(attempts = 3) {
+        for (let attempt = 1; ; attempt++) {
+            try {
+                return await Browser.launchOnce();
+            } catch (e) {
+                if (attempt >= attempts) throw e;
+                console.log(`Chrome launch failed (${e.message}), attempt ${attempt + 1} of ${attempts}`);
+            }
+        }
+    }
+
+    static async launchOnce() {
         const profile = mkdtempSync(join(tmpdir(), 'oidcsso-chrome-'));
         const proc = spawn(process.env.CHROME ?? 'google-chrome', [
             '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
@@ -86,12 +98,19 @@ class Browser {
         ], { stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, LANG: 'en_US.UTF-8', LANGUAGE: 'en_US' } });
         const wsUrl = await new Promise((resolve, reject) => {
             let buffer = '';
+            const timer = setTimeout(() => {
+                proc.kill('SIGKILL');
+                rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
+                reject(new Error('Chrome did not start'));
+            }, 60000);
             proc.stderr.on('data', (d) => {
                 buffer += d;
                 const m = buffer.match(/DevTools listening on (ws:\S+)/);
-                if (m) resolve(m[1]);
+                if (m) {
+                    clearTimeout(timer);
+                    resolve(m[1]);
+                }
             });
-            setTimeout(() => reject(new Error('Chrome did not start')), 15000);
         });
         const b = new Browser(proc, profile, new WebSocket(wsUrl));
         await new Promise((r) => b.ws.addEventListener('open', r, { once: true }));
