@@ -16,6 +16,7 @@ namespace GlpiPlugin\Oidcsso\Controller;
 use Glpi\Controller\AbstractController;
 use Glpi\Http\Firewall;
 use Glpi\Security\Attribute\SecurityStrategy;
+use Glpi\Toolbox\FrontEnd;
 use GlpiPlugin\Oidcsso\Http\Pages;
 use GlpiPlugin\Oidcsso\Identity\LoginStep;
 use GlpiPlugin\Oidcsso\Services;
@@ -48,7 +49,9 @@ final class CallbackController extends AbstractController
 
         $response = $this->render('@oidcsso/callback_bounce.html.twig', [
             'continue_url'   => Pages::url('callback/continue', self::forwardedParameters($request)),
-            'stylesheet_url' => Pages::url('css/callback.css', ['v' => PLUGIN_OIDCSSO_VERSION]),
+            // Anonymous page: a cache key derived from the version, never the version itself (as GLPI
+            // does for the plugin files of its pages).
+            'stylesheet_url' => Pages::url('css/callback.css', ['v' => FrontEnd::getVersionCacheKey(PLUGIN_OIDCSSO_VERSION)]),
             'logo_url'       => $CFG_GLPI['root_doc'] . '/pics/logos/logo-GLPI-250-black.png',
         ]);
 
