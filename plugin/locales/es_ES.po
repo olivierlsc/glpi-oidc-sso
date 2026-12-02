@@ -217,6 +217,9 @@ msgstr "Este servidor no puede verificar ninguno de los algoritmos de firma perm
 msgid "Not announced"
 msgstr "No anunciado"
 
+msgid "Not redirected automatically?"
+msgstr "¿No se le ha redirigido automáticamente?"
+
 msgid "Not supported by this server"
 msgstr "No compatible con este servidor"
 

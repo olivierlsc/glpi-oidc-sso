@@ -217,6 +217,9 @@ msgstr "None of the allowed signing algorithms can be verified by this server."
 msgid "Not announced"
 msgstr "Not announced"
 
+msgid "Not redirected automatically?"
+msgstr "Not redirected automatically?"
+
 msgid "Not supported by this server"
 msgstr "Not supported by this server"
 

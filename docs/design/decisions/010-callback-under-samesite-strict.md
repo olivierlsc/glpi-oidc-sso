@@ -31,3 +31,13 @@ Status: accepted.
 - One extra browser hop; no extra table or cookie; the flow is bound to the browser session.
 - The code transits twice in a URL of the GLPI origin (it is single-use and PKCE-bound).
 - Assumption to verify by e2e tests on both GLPI versions and with `Strict` and `Lax`.
+
+## Addendum (2026-12-02): transition page
+
+At the user's request, the page looks like a GLPI transition screen (logo, spinner, "Signing in…")
+and shows its "Continue" link only after 2 seconds, through a CSS animation: the meta refresh
+usually replaces the page before. Its only resources are first-party static files, the plugin
+stylesheet `public/css/callback.css` and the core GLPI logo. GLPI serves static files without
+starting a session (`SessionManager::isResourceStateless()`, first check, 11.0.13 and 12.0.2), so
+loading them does not set a cookie and the route stays stateless. Still no script, no inline
+style, `Referrer-Policy: no-referrer`.

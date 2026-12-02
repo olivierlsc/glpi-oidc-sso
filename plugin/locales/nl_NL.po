@@ -217,6 +217,9 @@ msgstr "Deze server kan geen van de toegestane ondertekeningsalgoritmen controle
 msgid "Not announced"
 msgstr "Niet opgegeven"
 
+msgid "Not redirected automatically?"
+msgstr "Niet automatisch doorgestuurd?"
+
 msgid "Not supported by this server"
 msgstr "Niet ondersteund door deze server"
 

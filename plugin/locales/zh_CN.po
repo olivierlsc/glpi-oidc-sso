@@ -216,6 +216,9 @@ msgstr "此服务器无法验证任何允许的签名算法。"
 msgid "Not announced"
 msgstr "未公布"
 
+msgid "Not redirected automatically?"
+msgstr "没有自动跳转？"
+
 msgid "Not supported by this server"
 msgstr "此服务器不支持"
 

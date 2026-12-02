@@ -218,6 +218,9 @@ msgstr "Этот сервер не может проверить ни один �
 msgid "Not announced"
 msgstr "Не объявлено"
 
+msgid "Not redirected automatically?"
+msgstr "Автоматическое перенаправление не сработало?"
+
 msgid "Not supported by this server"
 msgstr "Не поддерживается этим сервером"
 

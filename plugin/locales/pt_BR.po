@@ -217,6 +217,9 @@ msgstr "Este servidor não consegue verificar nenhum dos algoritmos de assinatur
 msgid "Not announced"
 msgstr "Não anunciado"
 
+msgid "Not redirected automatically?"
+msgstr "Não foi redirecionado automaticamente?"
+
 msgid "Not supported by this server"
 msgstr "Não suportado por este servidor"
 

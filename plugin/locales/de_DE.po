@@ -217,6 +217,9 @@ msgstr "Keiner der zulässigen Signaturalgorithmen kann von diesem Server geprü
 msgid "Not announced"
 msgstr "Nicht angegeben"
 
+msgid "Not redirected automatically?"
+msgstr "Nicht automatisch weitergeleitet?"
+
 msgid "Not supported by this server"
 msgstr "Von diesem Server nicht unterstützt"
 

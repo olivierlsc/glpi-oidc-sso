@@ -139,7 +139,7 @@ msgstr ""
 msgid "Clock skew (seconds)"
 msgstr ""
 
-#: plugin/templates/callback_bounce.html.twig:18
+#: plugin/templates/callback_bounce.html.twig:29
 msgid "Continue"
 msgstr ""
 
@@ -291,6 +291,10 @@ msgstr ""
 msgid "Not announced"
 msgstr ""
 
+#: plugin/templates/callback_bounce.html.twig:28
+msgid "Not redirected automatically?"
+msgstr ""
+
 #: plugin/templates/provider.html.twig:135
 msgid "Not supported by this server"
 msgstr ""
@@ -434,7 +438,7 @@ msgstr ""
 msgid "Signing algorithms announced"
 msgstr ""
 
-#: plugin/templates/callback_bounce.html.twig:15
+#: plugin/templates/callback_bounce.html.twig:18 plugin/templates/callback_bounce.html.twig:26
 msgid "Signing in…"
 msgstr ""
 

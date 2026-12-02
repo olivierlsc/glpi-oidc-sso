@@ -850,7 +850,7 @@ rendered as `_glpi_csrf_token` only when non-empty.
 | Template | Variables |
 |---|---|
 | `@oidcsso/login_buttons.html.twig` (in `display_login`) | `providers`: list of `{name, url, auto}`; links only, no form, no submit button |
-| `@oidcsso/callback_bounce.html.twig` (stateless page) | `continue_url` |
+| `@oidcsso/callback_bounce.html.twig` (stateless page) | `continue_url`, `stylesheet_url` (`public/css/callback.css`), `logo_url` (core GLPI logo); transition page, the fallback link appears after 2 s through CSS only |
 | `@oidcsso/error.html.twig` | `reason` (code), `retry_url` (nullable), `local_login_url` |
 | `@oidcsso/mfa_prompt.html.twig` | `provider_name`, `verify_url`, `cancel_url`, `csrf_token`, `failed` (bool), `rate_limited` (bool) |
 | `@oidcsso/signed_out.html.twig` | `login_url` |

@@ -217,6 +217,9 @@ msgstr "Il server non è in grado di verificare nessuno degli algoritmi di firma
 msgid "Not announced"
 msgstr "Non dichiarato"
 
+msgid "Not redirected automatically?"
+msgstr "Nessun reindirizzamento automatico?"
+
 msgid "Not supported by this server"
 msgstr "Non supportato da questo server"
 

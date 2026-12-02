@@ -145,26 +145,61 @@ final class TemplateRenderTest extends TestCase
         $this->assertStringNotContainsString('Refresh', $html);
     }
 
-    public function testTheBouncePageIsAStandaloneDocumentWithoutScriptOrExternalResource(): void
+    /** @return array<string,string> */
+    private function bounce(array $replace = []): array
     {
-        $url  = '/plugins/oidcsso/callback/continue?code=abc&state=def&iss=https%3A%2F%2Fop.example.org';
-        $html = $this->render('callback_bounce.html.twig', ['continue_url' => $url]);
+        return $replace + [
+            'continue_url'   => '/plugins/oidcsso/callback/continue?code=abc&state=def&iss=https%3A%2F%2Fop.example.org',
+            'stylesheet_url' => '/plugins/oidcsso/css/callback.css?v=1.0.0',
+            'logo_url'       => '/pics/logos/logo-GLPI-250-black.png',
+        ];
+    }
 
-        $this->assertStringContainsString('<meta http-equiv="refresh" content="0;url=' . htmlspecialchars($url, ENT_QUOTES) . '">', $html);
-        $this->assertStringContainsString('<a href="' . htmlspecialchars($url, ENT_QUOTES) . '"', $html);
+    public function testTheBouncePageIsAStandaloneDocumentWithoutScriptOrThirdPartyResource(): void
+    {
+        $variables = $this->bounce();
+        $html      = $this->render('callback_bounce.html.twig', $variables);
+        $url       = htmlspecialchars($variables['continue_url'], ENT_QUOTES);
+
+        $this->assertStringContainsString('<meta http-equiv="refresh" content="0;url=' . $url . '">', $html);
+        $this->assertStringContainsString('<a href="' . $url . '"', $html);
         $this->assertStringContainsString('name="referrer" content="no-referrer"', $html);
         $this->assertStringNotContainsString('<script', $html);
         $this->assertStringNotContainsString('<style', $html);
-        $this->assertStringNotContainsString('<link', $html);
-        $this->assertStringNotContainsString('<img', $html);
-        $this->assertStringNotContainsString('src=', $html);
+        $this->assertStringNotContainsString('style=', $html);
+        // Only first-party static files: the stylesheet of the plugin and the GLPI logo (ADR 010).
+        $this->assertSame(1, preg_match_all('/<link\b/', $html));
+        $this->assertStringContainsString('<link rel="stylesheet" href="' . htmlspecialchars($variables['stylesheet_url'], ENT_QUOTES) . '">', $html);
+        $this->assertSame(1, preg_match_all('/\bsrc=/', $html));
+        $this->assertStringContainsString('src="' . $variables['logo_url'] . '"', $html);
+        preg_match_all('/\b(?:href|src)="([^"]*)"/', $html, $matches);
+        foreach ($matches[1] as $resource) {
+            $this->assertMatchesRegularExpression('#^/(?!/)#', $resource, 'Only URLs under the GLPI root');
+        }
     }
 
-    public function testTheBouncePageEscapesTheUrl(): void
+    public function testTheBouncePageShowsTheFallbackLinkWithItsExplanation(): void
     {
-        $html = $this->render('callback_bounce.html.twig', ['continue_url' => '/x?a="><script>alert(1)</script>']);
+        $html = $this->render('callback_bounce.html.twig', $this->bounce());
+
+        $this->assertStringContainsString('Signing in', $html);
+        $this->assertStringContainsString('Not redirected automatically?', $html);
+        $this->assertStringContainsString('role="status"', $html);
+    }
+
+    public function testTheBouncePageEscapesTheUrls(): void
+    {
+        $hostile = '/x?a="><script>alert(1)</script>';
+        $html    = $this->render('callback_bounce.html.twig', $this->bounce([
+            'continue_url' => $hostile, 'stylesheet_url' => $hostile, 'logo_url' => $hostile,
+        ]));
 
         $this->assertEscaped($html);
+    }
+
+    public function testTheStylesheetOfTheBouncePageIsShippedWithThePlugin(): void
+    {
+        $this->assertFileExists(dirname(__DIR__, 3) . '/public/css/callback.css');
     }
 
     // --- second factor -------------------------------------------------------------------------

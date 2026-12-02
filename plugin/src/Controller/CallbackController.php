@@ -44,8 +44,12 @@ final class CallbackController extends AbstractController
     #[SecurityStrategy(Firewall::STRATEGY_NO_CHECK)]
     public function bounce(Request $request): Response
     {
+        global $CFG_GLPI;
+
         $response = $this->render('@oidcsso/callback_bounce.html.twig', [
-            'continue_url' => Pages::url('callback/continue', self::forwardedParameters($request)),
+            'continue_url'   => Pages::url('callback/continue', self::forwardedParameters($request)),
+            'stylesheet_url' => Pages::url('css/callback.css', ['v' => PLUGIN_OIDCSSO_VERSION]),
+            'logo_url'       => $CFG_GLPI['root_doc'] . '/pics/logos/logo-GLPI-250-black.png',
         ]);
 
         return Pages::noStore($response);

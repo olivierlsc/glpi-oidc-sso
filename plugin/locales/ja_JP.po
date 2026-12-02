@@ -216,6 +216,9 @@ msgstr "許可されている署名アルゴリズムは、このサーバーで
 msgid "Not announced"
 msgstr "公開されていません"
 
+msgid "Not redirected automatically?"
+msgstr "自動的に移動しませんか？"
+
 msgid "Not supported by this server"
 msgstr "このサーバーでは未対応"
 

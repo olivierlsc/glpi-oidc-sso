@@ -1,8 +1,11 @@
 {#
  # Redirect URI page, served by a stateless route (ADR 010): standalone document, no GLPI layout
- # (it needs the session), no script, no inline style, no external resource.
+ # (it needs the session), no script, no inline style, no third-party resource. The stylesheet of
+ # the plugin and the GLPI logo are static files, served without a session.
  #
- # continue_url: internal URL of "/callback/continue" with the allowed parameters only.
+ # continue_url:   internal URL of "/callback/continue" with the allowed parameters only.
+ # stylesheet_url: URL of public/css/callback.css.
+ # logo_url:       URL of the GLPI logo.
  #}
 <!DOCTYPE html>
 <html{% if lang is defined %} lang="{{ lang }}"{% endif %}>
@@ -13,8 +16,19 @@
     <meta name="referrer" content="no-referrer">
     <meta http-equiv="refresh" content="0;url={{ continue_url }}">
     <title>{{ __('Signing in…', 'oidcsso') }}</title>
+    <link rel="stylesheet" href="{{ stylesheet_url }}">
 </head>
 <body>
-    <p><a href="{{ continue_url }}" rel="noreferrer">{{ __('Continue', 'oidcsso') }}</a></p>
+    <main class="oidcsso-transition">
+        <img class="oidcsso-transition__logo" src="{{ logo_url }}" alt="GLPI">
+        <div class="oidcsso-transition__card" role="status">
+            <div class="oidcsso-transition__spinner" aria-hidden="true"></div>
+            <h1 class="oidcsso-transition__title">{{ __('Signing in…', 'oidcsso') }}</h1>
+            <p class="oidcsso-transition__fallback">
+                {{ __('Not redirected automatically?', 'oidcsso') }}
+                <a href="{{ continue_url }}" rel="noreferrer">{{ __('Continue', 'oidcsso') }}</a>
+            </p>
+        </div>
+    </main>
 </body>
 </html>
