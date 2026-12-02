@@ -1,0 +1,10 @@
+# GLPI 12: the GLPI 11 implementations are read (they are referenced) but not reported.
+includes:
+    - ../../phpstan.neon.dist
+
+parameters:
+    excludePaths:
+        analyse:
+            - ../../plugin/src/Compat/Glpi11Compat.php
+            - ../../plugin/src/Compat/GuzzleHttpClient.php
+            - ../../plugin/src/Compat/UntypedRightnameItem.php

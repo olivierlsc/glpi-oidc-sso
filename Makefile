@@ -7,6 +7,9 @@
 #   make clean        remove build/ and dist/
 #   make locales      regenerate plugin/locales/oidcsso.pot and compile the .po files to .mo
 #   make test         run PHPUnit in the glpi container (PHPUNIT=path of the phar or of vendor/bin/phpunit)
+#   make tools        install the quality tools in tools/vendor (Docker, Composer image)
+#   make quality      PHP-CS-Fixer, Rector, PHPStan (GLPI 11 and 12) and twigcs, check only
+#   make cs-fix       apply PHP-CS-Fixer;  make rector-fix: apply Rector
 #
 # Version: taken from `git describe --tags` ("v" prefix removed).
 #   tag v1.2.3 on HEAD        -> 1.2.3
@@ -29,10 +32,10 @@ ARCHIVE      := $(DIST_DIR)/$(PLUGIN_KEY)-$(VERSION).tar.gz
 STAGE        := $(BUILD_DIR)/$(PLUGIN_KEY)
 
 .DEFAULT_GOAL := help
-.PHONY: help version package tag clean locales test 
+.PHONY: help version package tag clean locales test tools quality cs-fix rector-fix
 
 help:
-	@sed -n '2,14p' $(firstword $(MAKEFILE_LIST)) | sed 's/^# \{0,1\}//'
+	@sed -n '2,17p' $(firstword $(MAKEFILE_LIST)) | sed 's/^# \{0,1\}//'
 
 version:
 	@echo $(VERSION)
@@ -86,3 +89,16 @@ clean:
 PHPUNIT ?= /tmp/phpunit.phar
 test:
 	docker compose exec -w /var/www/glpi/plugins/$(PLUGIN_KEY) glpi php $(PHPUNIT) $(ARGS)
+
+# Quality tools (tools/README.md), run in the official GLPI images through scripts/quality.sh.
+tools:
+	./scripts/quality.sh install
+
+quality:
+	./scripts/quality.sh all
+
+cs-fix:
+	./scripts/quality.sh cs-fix
+
+rector-fix:
+	./scripts/quality.sh rector-fix

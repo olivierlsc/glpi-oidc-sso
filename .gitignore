@@ -10,3 +10,4 @@ plugin/composer.lock
 .phpunit.result.cache
 .php-cs-fixer.cache
 __pycache__/
+tools/vendor/

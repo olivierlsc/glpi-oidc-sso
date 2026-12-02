@@ -1,0 +1,23 @@
+# PHPStan configuration shared by the GLPI 11 and GLPI 12 analyses (tools/phpstan/glpi*.neon).
+# Run with "make phpstan": the analysis runs in the official GLPI image, whose sources are under
+# /var/www/glpi, with the tools of tools/ (see tools/README.md). Paths are those of the container.
+includes:
+    - tools/vendor/glpi-project/phpstan-glpi/extension.neon
+    - tools/vendor/phpstan/phpstan-deprecation-rules/rules.neon
+
+parameters:
+    level: 8
+    phpVersion: 80200
+    paths:
+        - plugin/src
+        - plugin/front
+        - plugin/setup.php
+        - plugin/hook.php
+    bootstrapFiles:
+        - tools/phpstan/bootstrap.php
+    scanDirectories:
+        - /var/www/glpi/src
+        - /var/www/glpi/inc
+    tmpDir: /tmp/phpstan
+    glpi:
+        glpiPath: /var/www/glpi
