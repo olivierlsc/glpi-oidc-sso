@@ -12,6 +12,7 @@
 namespace GlpiPlugin\Oidcsso\Tests\Unit;
 
 use GlpiPlugin\Oidcsso\Provider;
+
 /** Splitting of the entered scopes (list from the form or string). */
 final class ScopeTest extends ProviderTestCase
 {

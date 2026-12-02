@@ -30,9 +30,7 @@ final class ClaimReader
     public const MAX_LIST_ITEMS    = 100;
 
     /** @param array<string,mixed> $claims */
-    public function __construct(private readonly array $claims)
-    {
-    }
+    public function __construct(private readonly array $claims) {}
 
     /**
      * Single value: a scalar, or the first item of a list (former behaviour of the attribute

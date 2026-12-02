@@ -25,6 +25,5 @@ final readonly class LogoutNotice
         public ?string $subject,
         public ?string $sessionId,
         public string $jti,
-    ) {
-    }
+    ) {}
 }

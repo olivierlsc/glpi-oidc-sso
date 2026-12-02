@@ -37,7 +37,7 @@ final class CoreHttpClientTest extends TestCase
 
     private function adapter(FakeCoreClient $client): CoreHttpClient
     {
-        return new CoreHttpClient(static fn (): object => $client);
+        return new CoreHttpClient(static fn(): object => $client);
     }
 
     private function assertFails(string $reason, \Closure $call): TransportException
@@ -115,7 +115,7 @@ final class CoreHttpClientTest extends TestCase
     {
         $client = new FakeCoreClient(FakeCoreResponse::redirect('https://op.example.org/elsewhere', $status));
 
-        $this->assertFails('http_redirect', fn () => $this->adapter($client)->postForm(self::URL, ['code' => 'x']));
+        $this->assertFails('http_redirect', fn() => $this->adapter($client)->postForm(self::URL, ['code' => 'x']));
         $this->assertCount(1, $client->requests, 'The form must not be sent a second time');
     }
 
@@ -139,7 +139,7 @@ final class CoreHttpClientTest extends TestCase
     {
         $client = new FakeCoreClient(...array_fill(0, 4, FakeCoreResponse::redirect('https://op.example.org/again')));
 
-        $this->assertFails('http_redirect', fn () => $this->adapter($client)->get(self::URL));
+        $this->assertFails('http_redirect', fn() => $this->adapter($client)->get(self::URL));
         $this->assertCount(4, $client->requests);
     }
 
@@ -161,7 +161,7 @@ final class CoreHttpClientTest extends TestCase
     {
         $client = new FakeCoreClient(FakeCoreResponse::redirect($target));
 
-        $this->assertFails('http_redirect', fn () => $this->adapter($client)->get(self::URL));
+        $this->assertFails('http_redirect', fn() => $this->adapter($client)->get(self::URL));
         $this->assertCount(1, $client->requests);
     }
 
@@ -169,7 +169,7 @@ final class CoreHttpClientTest extends TestCase
     {
         $client = new FakeCoreClient(FakeCoreResponse::redirect('https://op.example.org/'));
 
-        $this->assertFails('http_redirect', fn () => $this->adapter($client)->get('http://op.example.org/'));
+        $this->assertFails('http_redirect', fn() => $this->adapter($client)->get('http://op.example.org/'));
     }
 
     /** @return iterable<string,array{string}> */
@@ -213,10 +213,10 @@ final class CoreHttpClientTest extends TestCase
 
     public function testAnInvalidUrlNeverReachesTheClient(): void
     {
-        $adapter = new CoreHttpClient(fn (): object => $this->fail('No client must be built.'));
+        $adapter = new CoreHttpClient(fn(): object => $this->fail('No client must be built.'));
 
-        $this->assertFails('connect_failed', fn () => $adapter->get('file:///etc/passwd'));
-        $this->assertFails('connect_failed', fn () => $adapter->postForm('/token', []));
+        $this->assertFails('connect_failed', fn() => $adapter->get('file:///etc/passwd'));
+        $this->assertFails('connect_failed', fn() => $adapter->postForm('/token', []));
     }
 
     public function testTheBodyLimitIsOneMebibyte(): void
@@ -229,8 +229,8 @@ final class CoreHttpClientTest extends TestCase
         $adapter = $this->adapter($client);
 
         $this->assertSame(1048576, strlen($adapter->get(self::URL)->body));
-        $this->assertFails('too_large', fn () => $adapter->get(self::URL));
-        $this->assertFails('too_large', fn () => $adapter->postForm(self::URL, []));
+        $this->assertFails('too_large', fn() => $adapter->get(self::URL));
+        $this->assertFails('too_large', fn() => $adapter->postForm(self::URL, []));
     }
 
     /** @return iterable<string,array{int,int}> downloaded bytes, announced size */
@@ -255,7 +255,7 @@ final class CoreHttpClientTest extends TestCase
             return new FakeCoreResponse(200);
         });
 
-        $this->assertFails('too_large', fn () => $this->adapter($client)->get(self::URL));
+        $this->assertFails('too_large', fn() => $this->adapter($client)->get(self::URL));
     }
 
     /** @return iterable<string,array{string,string}> Symfony message, expected reason */
@@ -288,7 +288,7 @@ final class CoreHttpClientTest extends TestCase
             throw new class ($message) extends \RuntimeException implements TransportExceptionInterface {};
         });
 
-        $this->assertFails($reason, fn () => $this->adapter($client)->get(self::URL));
+        $this->assertFails($reason, fn() => $this->adapter($client)->get(self::URL));
     }
 
     public function testATimeoutExceptionIsATimeoutWhateverItsMessage(): void
@@ -297,7 +297,7 @@ final class CoreHttpClientTest extends TestCase
             throw new class ('stopped') extends \RuntimeException implements TimeoutExceptionInterface {};
         });
 
-        $this->assertFails('timeout', fn () => $this->adapter($client)->get(self::URL));
+        $this->assertFails('timeout', fn() => $this->adapter($client)->get(self::URL));
     }
 
     public function testAnyOtherErrorIsAConnectionFailure(): void
@@ -306,7 +306,7 @@ final class CoreHttpClientTest extends TestCase
             throw new \RuntimeException('SSL timeout wording from an unrelated error');
         });
 
-        $this->assertFails('connect_failed', fn () => $this->adapter($client)->get(self::URL));
+        $this->assertFails('connect_failed', fn() => $this->adapter($client)->get(self::URL));
     }
 
     public function testAFailureCarriesNoCredentialAndNoCause(): void
@@ -315,7 +315,7 @@ final class CoreHttpClientTest extends TestCase
             throw new class ('refused: secret-code Bearer secret-token') extends \RuntimeException implements TransportExceptionInterface {};
         });
 
-        $e = $this->assertFails('connect_failed', fn () => $this->adapter($client)->postForm(
+        $e = $this->assertFails('connect_failed', fn() => $this->adapter($client)->postForm(
             'https://op.example.org/token?q=secret-query',
             ['code' => 'secret-code'],
             ['Authorization' => 'Bearer secret-token'],
@@ -351,7 +351,7 @@ final class CoreHttpClientTest extends TestCase
             return FakeCoreResponse::redirect('https://op.example.org/next');
         });
 
-        $this->assertFails('timeout', fn () => $this->adapter($client)->get(self::URL));
+        $this->assertFails('timeout', fn() => $this->adapter($client)->get(self::URL));
         $this->assertCount(1, $client->requests);
     }
 }

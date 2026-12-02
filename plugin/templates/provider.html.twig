@@ -30,9 +30,7 @@
     {% set vfull = v|merge({full_width: true}) %}
 
     {# A new, never submitted form: GLPI leaves every column empty, so the defaults are set here. #}
-    {% set fresh = item.isNewItem()
-        and (item.fields['name'] ?? '') is same as('')
-        and (item.fields['issuer'] ?? '') is same as('') %}
+    {% set fresh = item.isNewItem() and (item.fields['name'] ?? '') is same as('') and (item.fields['issuer'] ?? '') is same as('') %}
     {% set defaults = {
         is_active: 1, provision_users: 1, link_by_username: 1, clock_skew: 60,
         signing_algs: 'RS256', mfa_policy: 'glpi_totp',
@@ -79,9 +77,7 @@
             placeholder: has_secret ? '••••••••••••' : '',
             'aria-describedby': 'oidcsso_client_secret_help',
         },
-        add_field_html: ui.hint('client_secret', has_secret
-            ? __('Leave empty to keep the current secret.', 'oidcsso')
-            : __('Secret issued by the provider for this client. It is stored encrypted and never displayed again.', 'oidcsso')),
+        add_field_html: ui.hint('client_secret', has_secret ? __('Leave empty to keep the current secret.', 'oidcsso') : __('Secret issued by the provider for this client. It is stored encrypted and never displayed again.', 'oidcsso')),
     })) }}
 
     {# Tag input, like the rule claims. #}
@@ -169,19 +165,19 @@
                 </thead>
                 <tbody>
                     {% set rows = [
-                        {field: 'name',                label: __('Username', 'oidcsso'),            icon: 'ti ti-user',          default: 'login',           required: true},
-                        {field: 'realname',            label: __('Last name', 'oidcsso'),           icon: 'ti ti-id',            default: 'family_name'},
-                        {field: 'firstname',           label: __('First name', 'oidcsso'),          icon: 'ti ti-id',            default: 'given_name'},
-                        {field: 'email',               label: __('Email', 'oidcsso'),               icon: 'ti ti-mail',          default: 'email'},
-                        {field: 'phone',               label: __('Phone', 'oidcsso'),               icon: 'ti ti-phone',         default: 'phone_number'},
-                        {field: 'mobile',              label: __('Mobile phone', 'oidcsso'),        icon: 'ti ti-device-mobile', default: ''},
-                        {field: 'registration_number', label: __('Registration number', 'oidcsso'), icon: 'ti ti-hash',          default: 'employee_number'},
-                        {field: 'phone2',              label: __('Phone 2', 'oidcsso'),             icon: 'ti ti-phone',         default: ''},
-                        {field: 'nickname',            label: __('Nickname', 'oidcsso'),            icon: 'ti ti-user-circle',   default: '', hint: __('Free text', 'oidcsso')},
-                        {field: 'language',            label: __('Language', 'oidcsso'),            icon: 'ti ti-language',      default: '', hint: __('e.g. locale: "fr", "fr-FR" or "fr_FR"', 'oidcsso')},
-                        {field: 'timezone',            label: __('Time zone', 'oidcsso'),           icon: 'ti ti-clock',         default: '', hint: __('e.g. zoneinfo: "Indian/Reunion"', 'oidcsso')},
-                        {field: 'begin_date',          label: __('Valid from', 'oidcsso'),          icon: 'ti ti-calendar-event', default: '', hint: __('ISO 8601 date or Unix timestamp', 'oidcsso')},
-                        {field: 'end_date',            label: __('Valid until', 'oidcsso'),         icon: 'ti ti-calendar-off',  default: '', hint: __('ISO 8601 date or Unix timestamp. After this date the user can no longer log in.', 'oidcsso')},
+                        {field: 'name', label: __('Username', 'oidcsso'), icon: 'ti ti-user', default: 'login', required: true},
+                        {field: 'realname', label: __('Last name', 'oidcsso'), icon: 'ti ti-id', default: 'family_name'},
+                        {field: 'firstname', label: __('First name', 'oidcsso'), icon: 'ti ti-id', default: 'given_name'},
+                        {field: 'email', label: __('Email', 'oidcsso'), icon: 'ti ti-mail', default: 'email'},
+                        {field: 'phone', label: __('Phone', 'oidcsso'), icon: 'ti ti-phone', default: 'phone_number'},
+                        {field: 'mobile', label: __('Mobile phone', 'oidcsso'), icon: 'ti ti-device-mobile', default: ''},
+                        {field: 'registration_number', label: __('Registration number', 'oidcsso'), icon: 'ti ti-hash', default: 'employee_number'},
+                        {field: 'phone2', label: __('Phone 2', 'oidcsso'), icon: 'ti ti-phone', default: ''},
+                        {field: 'nickname', label: __('Nickname', 'oidcsso'), icon: 'ti ti-user-circle', default: '', hint: __('Free text', 'oidcsso')},
+                        {field: 'language', label: __('Language', 'oidcsso'), icon: 'ti ti-language', default: '', hint: __('e.g. locale: "fr", "fr-FR" or "fr_FR"', 'oidcsso')},
+                        {field: 'timezone', label: __('Time zone', 'oidcsso'), icon: 'ti ti-clock', default: '', hint: __('e.g. zoneinfo: "Indian/Reunion"', 'oidcsso')},
+                        {field: 'begin_date', label: __('Valid from', 'oidcsso'), icon: 'ti ti-calendar-event', default: '', hint: __('ISO 8601 date or Unix timestamp', 'oidcsso')},
+                        {field: 'end_date', label: __('Valid until', 'oidcsso'), icon: 'ti ti-calendar-off', default: '', hint: __('ISO 8601 date or Unix timestamp. After this date the user can no longer log in.', 'oidcsso')},
                     ] %}
                     {% for row in rows %}
                         {% set key = 'map_' ~ row.field %}

@@ -54,12 +54,4 @@ abstract class AbstractGlpiCompat implements GlpiCompat
         }
         $CFG_GLPI['ssologout_url'] = $url;
     }
-
-    public function isReplica(): bool
-    {
-        global $DB;
-
-        // isSlave() is the only name on GLPI 11, and is deprecated where isReplica() exists.
-        return method_exists($DB, 'isReplica') ? $DB->isReplica() : $DB->isSlave();
-    }
 }

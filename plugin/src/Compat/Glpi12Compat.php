@@ -63,6 +63,14 @@ final class Glpi12Compat extends AbstractGlpiCompat
         SessionTracker::revokeSession($uid, SessionTracker::REVOKE_REASON_USER);
     }
 
+    public function isReplica(): bool
+    {
+        global $DB;
+
+        // isSlave() is deprecated on GLPI 12.
+        return $DB->isReplica();
+    }
+
     public function csrfToken(): string
     {
         // GLPI 12 checks request headers instead; its token getter is deprecated.

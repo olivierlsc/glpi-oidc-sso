@@ -100,10 +100,10 @@ final class FakeOp
             'jwks_uri'               => self::JWKS,
             'userinfo_endpoint'      => self::USERINFO,
             'end_session_endpoint'   => self::END_SESSION,
-        ], static fn (mixed $value): bool => $value !== null);
+        ], static fn(mixed $value): bool => $value !== null);
 
-        $this->http->route(self::DISCOVERY, fn (): HttpResponse => $this->json($this->discovery));
-        $this->http->route(self::JWKS, fn (): HttpResponse => $this->json(['keys' => $this->keys]));
+        $this->http->route(self::DISCOVERY, fn(): HttpResponse => $this->json($this->discovery));
+        $this->http->route(self::JWKS, fn(): HttpResponse => $this->json(['keys' => $this->keys]));
         $this->http->json(self::USERINFO, ['sub' => 'user-1']);
 
         $this->client = new OidcClient($this->http, $this->cache, $this->clock, $this->flows, $this->replay, $this->verifier, $this->logger);
@@ -114,9 +114,7 @@ final class FakeOp
         $config = $this->config;
 
         return new class ($config) implements ProviderResolver {
-            public function __construct(private readonly ProviderConfig $config)
-            {
-            }
+            public function __construct(private readonly ProviderConfig $config) {}
 
             public function get(int $providerId): ProviderConfig
             {
@@ -164,7 +162,7 @@ final class FakeOp
             'iat'   => $this->clock->time,
             'exp'   => $this->clock->time + 300,
             'nonce' => $started['nonce'],
-        ], static fn (mixed $value): bool => $value !== null);
+        ], static fn(mixed $value): bool => $value !== null);
     }
 
     /**
@@ -176,9 +174,9 @@ final class FakeOp
     public function serveToken(array $started, ?string $idToken = null, array $response = []): void
     {
         $idToken ??= Jwt::sign($this->claims($started), $this->key);
-        $this->http->route(self::TOKEN, fn (): HttpResponse => $this->json(array_filter(
+        $this->http->route(self::TOKEN, fn(): HttpResponse => $this->json(array_filter(
             $response + ['access_token' => self::ACCESS_TOKEN, 'token_type' => 'Bearer', 'id_token' => $idToken],
-            static fn (mixed $value): bool => $value !== null,
+            static fn(mixed $value): bool => $value !== null,
         )));
     }
 
@@ -190,7 +188,7 @@ final class FakeOp
      */
     public function callback(array $started, array $replace = []): array
     {
-        return array_filter($replace + ['code' => self::CODE, 'state' => $started['state']], static fn (mixed $value): bool => $value !== null);
+        return array_filter($replace + ['code' => self::CODE, 'state' => $started['state']], static fn(mixed $value): bool => $value !== null);
     }
 
     public function complete(array $started, array $replace = []): AuthenticationResult

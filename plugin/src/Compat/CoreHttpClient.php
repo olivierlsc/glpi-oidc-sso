@@ -33,17 +33,21 @@ final class CoreHttpClient implements HttpClient
     /** Headers that must not follow a redirect to another origin. */
     private const CREDENTIAL_HEADERS = ['authorization', 'cookie', 'proxy-authorization'];
 
-    /** @var \Closure(): object */
+    /**
+     * Typed as the core client for the analysis; tests return an object with the same request().
+     *
+     * @var \Closure(): \Glpi\Toolbox\HttpClient
+     */
     private readonly \Closure $factory;
 
     /**
-     * @param (\Closure(): object)|null $factory builds an object with the request() method of
-     *        Glpi\Toolbox\HttpClient, for tests
+     * @param (\Closure(): \Glpi\Toolbox\HttpClient)|null $factory builds the client; tests pass an
+     *        object with the request() method of Glpi\Toolbox\HttpClient
      */
     public function __construct(?\Closure $factory = null)
     {
         $this->factory = $factory
-            ?? static fn (): object => new \Glpi\Toolbox\HttpClient(context: \Auth::class);
+            ?? static fn(): object => new \Glpi\Toolbox\HttpClient(context: \Auth::class);
     }
 
     public function get(string $url, array $headers = []): HttpResponse
@@ -68,7 +72,7 @@ final class CoreHttpClient implements HttpClient
             if (self::origin($location) !== self::origin($current)) {
                 $headers = array_filter(
                     $headers,
-                    static fn (string $name): bool => !in_array(strtolower($name), self::CREDENTIAL_HEADERS, true),
+                    static fn(string $name): bool => !in_array(strtolower($name), self::CREDENTIAL_HEADERS, true),
                     ARRAY_FILTER_USE_KEY,
                 );
             }
@@ -78,8 +82,10 @@ final class CoreHttpClient implements HttpClient
 
     public function postForm(
         string $url,
-        #[\SensitiveParameter] array $form,
-        #[\SensitiveParameter] array $headers = [],
+        #[\SensitiveParameter]
+        array $form,
+        #[\SensitiveParameter]
+        array $headers = [],
     ): HttpResponse {
         HttpLimits::scheme($url);
         $deadline = microtime(true) + HttpLimits::TOTAL_TIMEOUT;
@@ -94,6 +100,8 @@ final class CoreHttpClient implements HttpClient
     /**
      * One request, no redirect followed.
      *
+     * @param \Glpi\Toolbox\HttpClient    $client
+     * @param 'GET'|'POST'              $method
      * @param array<string,string>      $headers
      * @param array<string,string>|null $form
      * @return array{int, array<string,list<string>>, string, ?string} status, headers, body and,
@@ -104,8 +112,10 @@ final class CoreHttpClient implements HttpClient
         object $client,
         string $method,
         string $url,
-        #[\SensitiveParameter] array $headers,
-        #[\SensitiveParameter] ?array $form,
+        #[\SensitiveParameter]
+        array $headers,
+        #[\SensitiveParameter]
+        ?array $form,
         float $deadline,
     ): array {
         $remaining = $deadline - microtime(true);

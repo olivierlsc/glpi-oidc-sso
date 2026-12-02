@@ -39,9 +39,7 @@ final class SessionRegistry
     /** Length of a core login session UID column (varchar(64)). */
     private const MAX_CORE_UID_LENGTH = 64;
 
-    public function __construct(private readonly ClockInterface $clock)
-    {
-    }
+    public function __construct(private readonly ClockInterface $clock) {}
 
     /**
      * Records an open OIDC session. Old rows are purged first.

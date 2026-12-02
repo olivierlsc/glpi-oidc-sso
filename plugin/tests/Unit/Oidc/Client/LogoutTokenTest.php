@@ -15,6 +15,7 @@ namespace GlpiPlugin\Oidcsso\Tests\Unit\Oidc\Client;
 
 use GlpiPlugin\Oidcsso\Oidc\Exception\ConfigurationException;
 use GlpiPlugin\Oidcsso\Oidc\Exception\InvalidLogoutTokenException;
+use GlpiPlugin\Oidcsso\Oidc\Exception\InvalidTokenException;
 use GlpiPlugin\Oidcsso\Oidc\Exception\TransportException;
 use GlpiPlugin\Oidcsso\Tests\Fixtures\Oidc\ExpectsReasons;
 use GlpiPlugin\Oidcsso\Tests\Fixtures\Oidc\FakeOp;
@@ -44,7 +45,7 @@ final class LogoutTokenTest extends TestCase
             'jti'    => 'jti-' . bin2hex(random_bytes(4)),
             'sub'    => 'user-1',
             'events' => [self::EVENT => new \stdClass()],
-        ], static fn (mixed $value): bool => $value !== null);
+        ], static fn(mixed $value): bool => $value !== null);
     }
 
     /**
@@ -115,7 +116,7 @@ final class LogoutTokenTest extends TestCase
     {
         $op = new FakeOp();
 
-        $this->assertReason(InvalidLogoutTokenException::class, 'typ', fn () => $op->client->validateLogoutToken($op->config, $this->token($op, [], $header)));
+        $this->assertReason(InvalidLogoutTokenException::class, 'typ', fn() => $op->client->validateLogoutToken($op->config, $this->token($op, [], $header)));
         $this->assertSame([], $op->replay->accepted);
     }
 
@@ -157,7 +158,7 @@ final class LogoutTokenTest extends TestCase
     {
         $op = new FakeOp();
 
-        $this->assertReason(InvalidLogoutTokenException::class, $reason, fn () => $op->client->validateLogoutToken($op->config, $this->token($op, $claims + ['jti' => 'jti-fixed'])));
+        $this->assertReason(InvalidLogoutTokenException::class, $reason, fn() => $op->client->validateLogoutToken($op->config, $this->token($op, $claims + ['jti' => 'jti-fixed'])));
 
         $this->assertSame([], $op->replay->accepted, 'A refused token never consumes its jti');
         $this->assertNotNull($op->client->validateLogoutToken($op->config, $this->token($op, ['jti' => 'jti-fixed'])));
@@ -171,7 +172,7 @@ final class LogoutTokenTest extends TestCase
         $this->assertReason(
             InvalidLogoutTokenException::class,
             'replay',
-            fn () => $op->client->validateLogoutToken($op->config, $this->token($op, ['jti' => 'jti-1', 'sub' => 'user-2'])),
+            fn() => $op->client->validateLogoutToken($op->config, $this->token($op, ['jti' => 'jti-1', 'sub' => 'user-2'])),
         );
     }
 
@@ -182,7 +183,7 @@ final class LogoutTokenTest extends TestCase
 
         $op->client->validateLogoutToken($op->config, $token);
 
-        $this->assertReason(InvalidLogoutTokenException::class, 'replay', fn () => $op->client->validateLogoutToken($op->config, $token));
+        $this->assertReason(InvalidLogoutTokenException::class, 'replay', fn() => $op->client->validateLogoutToken($op->config, $token));
     }
 
     public function testAnIdTokenIsNotAcceptedAsALogoutToken(): void
@@ -191,9 +192,9 @@ final class LogoutTokenTest extends TestCase
         $started = $op->start();
         $idToken = Jwt::sign($op->claims($started, ['jti' => 'jti-1']), $op->key);
 
-        $this->assertReason(InvalidLogoutTokenException::class, 'events', fn () => $op->client->validateLogoutToken($op->config, $idToken));
+        $this->assertReason(InvalidLogoutTokenException::class, 'events', fn() => $op->client->validateLogoutToken($op->config, $idToken));
         $withoutNonce = Jwt::sign($op->claims($started, ['nonce' => null, 'jti' => 'jti-1']), $op->key);
-        $this->assertReason(InvalidLogoutTokenException::class, 'events', fn () => $op->client->validateLogoutToken($op->config, $withoutNonce));
+        $this->assertReason(InvalidLogoutTokenException::class, 'events', fn() => $op->client->validateLogoutToken($op->config, $withoutNonce));
     }
 
     public function testAnUnsecuredAnAlteredAndAForeignTokenAreRefusedBeforeAnyClaim(): void
@@ -205,17 +206,17 @@ final class LogoutTokenTest extends TestCase
             'signature' => Jwt::tamperSignature($this->token($op)),
         ];
         foreach ($attacks as $reason => $token) {
-            $this->assertReason(InvalidLogoutTokenException::class, $reason, fn () => $op->client->validateLogoutToken($op->config, $token));
+            $this->assertReason(InvalidLogoutTokenException::class, $reason, fn() => $op->client->validateLogoutToken($op->config, $token));
         }
         $this->assertReason(
             InvalidLogoutTokenException::class,
             'signature',
-            fn () => $op->client->validateLogoutToken($op->config, Jwt::sign($claims, TestKey::rsa('attacker'), ['kid' => $op->key->kid, 'typ' => 'logout+jwt'])),
+            fn() => $op->client->validateLogoutToken($op->config, Jwt::sign($claims, TestKey::rsa('attacker'), ['kid' => $op->key->kid, 'typ' => 'logout+jwt'])),
         );
         $this->assertReason(
             InvalidLogoutTokenException::class,
             'alg',
-            fn () => $op->client->validateLogoutToken($op->config, Jwt::hmac($claims, $op->key->publicPem(), ['kid' => $op->key->kid])),
+            fn() => $op->client->validateLogoutToken($op->config, Jwt::hmac($claims, $op->key->publicPem(), ['kid' => $op->key->kid])),
         );
         $this->assertSame([], $op->replay->accepted);
     }
@@ -227,10 +228,10 @@ final class LogoutTokenTest extends TestCase
         $e = $this->assertReason(
             InvalidLogoutTokenException::class,
             'kid',
-            fn () => $op->client->validateLogoutToken($op->config, Jwt::sign($this->claims($op), TestKey::rsa('unknown'), ['typ' => 'logout+jwt'])),
+            fn() => $op->client->validateLogoutToken($op->config, Jwt::sign($this->claims($op), TestKey::rsa('unknown'), ['typ' => 'logout+jwt'])),
         );
 
-        $this->assertInstanceOf(\GlpiPlugin\Oidcsso\Oidc\Exception\InvalidTokenException::class, $e->getPrevious());
+        $this->assertInstanceOf(InvalidTokenException::class, $e->getPrevious());
     }
 
     /** @return iterable<string,array{string}> */
@@ -246,7 +247,7 @@ final class LogoutTokenTest extends TestCase
     {
         $op = new FakeOp();
 
-        $this->assertReason(InvalidLogoutTokenException::class, 'malformed', fn () => $op->client->validateLogoutToken($op->config, $token));
+        $this->assertReason(InvalidLogoutTokenException::class, 'malformed', fn() => $op->client->validateLogoutToken($op->config, $token));
     }
 
     public function testTheKeysOfTheProviderRotateForLogoutTokensToo(): void
@@ -267,11 +268,11 @@ final class LogoutTokenTest extends TestCase
         $op = new FakeOp();
         $op->http->fail(FakeOp::DISCOVERY, TransportException::TIMEOUT);
 
-        $this->assertReason(TransportException::class, 'timeout', fn () => $op->client->validateLogoutToken($op->config, $this->token($op)));
+        $this->assertReason(TransportException::class, 'timeout', fn() => $op->client->validateLogoutToken($op->config, $this->token($op)));
 
         $op = new FakeOp();
         $op->http->json(FakeOp::JWKS, [], 500);
-        $this->assertReason(ConfigurationException::class, 'jwks_http_error', fn () => $op->client->validateLogoutToken($op->config, $this->token($op)));
+        $this->assertReason(ConfigurationException::class, 'jwks_http_error', fn() => $op->client->validateLogoutToken($op->config, $this->token($op)));
     }
 
     public function testNoJwtMemberOfTheTokenReachesTheLogs(): void

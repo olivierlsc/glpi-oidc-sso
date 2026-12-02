@@ -13,12 +13,11 @@ declare(strict_types=1);
 
 namespace GlpiPlugin\Oidcsso\Identity;
 
-use GlpiPlugin\Oidcsso\Install\Schema;
-
 use GlpiPlugin\Oidcsso\Identity\Exception\AccountRefusedException;
 use GlpiPlugin\Oidcsso\Identity\Internal\AuditLog;
 use GlpiPlugin\Oidcsso\Identity\Internal\ClaimReader;
 use GlpiPlugin\Oidcsso\Identity\Internal\IdentityLinks;
+use GlpiPlugin\Oidcsso\Install\Schema;
 use GlpiPlugin\Oidcsso\Oidc\VerifiedIdentity;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
@@ -62,8 +61,7 @@ final class AccountResolver
     public function __construct(
         private readonly ClockInterface $clock,
         private readonly ?LoggerInterface $logger = null,
-    ) {
-    }
+    ) {}
 
     /**
      * Link lookup, optional first link, provisioning, attribute sync, authorization rules.
@@ -701,7 +699,7 @@ final class AccountResolver
             throw $this->refuse(AccountRefusedException::REASON_DENIED_BY_RULE, 'denied by an authorization rule', $policy, $user !== null ? (int) $user->getID() : null);
         }
 
-        return is_array($result) ? $result : [];
+        return $result;
     }
 
     /**
@@ -715,7 +713,7 @@ final class AccountResolver
      */
     private function applyRules(\User $user, array $result, bool $removeGroups, ProviderPolicy $policy): void
     {
-        $fields = array_filter($result, static fn ($key): bool => !str_starts_with((string) $key, '_'), ARRAY_FILTER_USE_KEY);
+        $fields = array_filter($result, static fn($key): bool => !str_starts_with((string) $key, '_'), ARRAY_FILTER_USE_KEY);
 
         $user->willProcessRuleRight();
         $user->update(['id' => $user->getID(), '_ldap_rules' => $result['_ldap_rules'] ?? []] + $fields);

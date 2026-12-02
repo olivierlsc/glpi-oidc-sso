@@ -40,6 +40,5 @@ final readonly class ProviderMetadata
         public bool $issParameterSupported,
         public bool $backchannelLogoutSupported,
         public bool $backchannelLogoutSessionSupported,
-    ) {
-    }
+    ) {}
 }

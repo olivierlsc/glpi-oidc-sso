@@ -23,6 +23,5 @@ final readonly class HttpResponse
         public int $status,
         public array $headers,
         public string $body,
-    ) {
-    }
+    ) {}
 }

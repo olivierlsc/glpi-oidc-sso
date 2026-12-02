@@ -18,9 +18,7 @@ use Psr\Clock\ClockInterface;
 /** Clock set by the test. */
 final class FrozenClock implements ClockInterface
 {
-    public function __construct(public int $time)
-    {
-    }
+    public function __construct(public int $time) {}
 
     public function now(): \DateTimeImmutable
     {

@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace GlpiPlugin\Oidcsso\Tests\Unit\Oidc\Client;
 
-use GlpiPlugin\Oidcsso\Oidc\AuthorizationOptions;
+use GlpiPlugin\Oidcsso\Oidc\Exception\ConfigurationException;
 use GlpiPlugin\Oidcsso\Oidc\Exception\InvalidTokenException;
 use GlpiPlugin\Oidcsso\Oidc\Exception\UnknownKeyIdException;
 use GlpiPlugin\Oidcsso\Tests\Fixtures\Oidc\ExpectsReasons;
@@ -142,7 +142,7 @@ final class IdTokenTest extends TestCase
     {
         $op = new FakeOp();
 
-        $this->rejects($op, $reason, fn () => $op->login($claims));
+        $this->rejects($op, $reason, fn() => $op->login($claims));
     }
 
     /** @return iterable<string,array{array<string,mixed>}> */
@@ -174,16 +174,16 @@ final class IdTokenTest extends TestCase
     public function testTheClockSkewOfTheProviderIsUsed(): void
     {
         $op = new FakeOp([], ['clockSkew' => 0]);
-        $this->rejects($op, 'iat', fn () => $op->login(['iat' => self::NOW + 1]));
-        $this->rejects($op, 'exp', fn () => $op->login(['exp' => self::NOW]));
+        $this->rejects($op, 'iat', fn() => $op->login(['iat' => self::NOW + 1]));
+        $this->rejects($op, 'exp', fn() => $op->login(['exp' => self::NOW]));
         $this->assertSame('user-1', $op->login(['iat' => self::NOW, 'exp' => self::NOW + 1])->identity->subject);
 
         $op = new FakeOp([], ['clockSkew' => 300]);
         $this->assertSame('user-1', $op->login(['iat' => self::NOW + 300, 'exp' => self::NOW - 299])->identity->subject);
-        $this->rejects($op, 'iat', fn () => $op->login(['iat' => self::NOW + 301]));
+        $this->rejects($op, 'iat', fn() => $op->login(['iat' => self::NOW + 301]));
 
         $op = new FakeOp([], ['clockSkew' => 10000]);
-        $this->rejects($op, 'iat', fn () => $op->login(['iat' => self::NOW + 301]));
+        $this->rejects($op, 'iat', fn() => $op->login(['iat' => self::NOW + 301]));
     }
 
     // --- algorithm and signature -------------------------------------------------------------
@@ -195,7 +195,7 @@ final class IdTokenTest extends TestCase
             $started = $op->start();
             $op->serveToken($started, Jwt::raw(['alg' => $alg, 'typ' => 'JWT'], $op->claims($started)));
 
-            $this->rejects($op, 'alg', fn () => $op->complete($started));
+            $this->rejects($op, 'alg', fn() => $op->complete($started));
         }
     }
 
@@ -205,7 +205,7 @@ final class IdTokenTest extends TestCase
         $started = $op->start();
         $op->serveToken($started, Jwt::raw(['alg' => 'none'], $op->claims($started), 'junk'));
 
-        $this->rejects($op, 'alg', fn () => $op->complete($started));
+        $this->rejects($op, 'alg', fn() => $op->complete($started));
     }
 
     public function testAnHmacTokenSignedWithThePublicKeyIsRefused(): void
@@ -220,7 +220,7 @@ final class IdTokenTest extends TestCase
                 $started = $op->start();
                 $op->serveToken($started, Jwt::hmac($op->claims($started), $secret, ['kid' => $key->kid]));
 
-                $this->rejects($op, 'alg', fn () => $op->complete($started));
+                $this->rejects($op, 'alg', fn() => $op->complete($started));
             }
         }
     }
@@ -229,7 +229,7 @@ final class IdTokenTest extends TestCase
     {
         $op = new FakeOp([], ['allowedAlgorithms' => ['HS256', 'HS384', 'HS512']]);
 
-        $this->assertReason(\GlpiPlugin\Oidcsso\Oidc\Exception\ConfigurationException::class, 'alg_unsupported', fn () => $op->start());
+        $this->assertReason(ConfigurationException::class, 'alg_unsupported', fn() => $op->start());
     }
 
     public function testAnAlteredSignatureIsRefused(): void
@@ -238,7 +238,7 @@ final class IdTokenTest extends TestCase
         $started = $op->start();
         $op->serveToken($started, Jwt::tamperSignature(Jwt::sign($op->claims($started), $op->key)));
 
-        $this->rejects($op, 'signature', fn () => $op->complete($started));
+        $this->rejects($op, 'signature', fn() => $op->complete($started));
     }
 
     public function testAnAlteredPayloadKeepsTheOldSignatureInvalid(): void
@@ -249,7 +249,7 @@ final class IdTokenTest extends TestCase
         $forged  = explode('.', Jwt::sign($op->claims($started, ['sub' => 'administrator']), $op->key));
         $op->serveToken($started, $genuine[0] . '.' . $forged[1] . '.' . $genuine[2]);
 
-        $this->rejects($op, 'signature', fn () => $op->complete($started));
+        $this->rejects($op, 'signature', fn() => $op->complete($started));
     }
 
     public function testATokenSignedByAnotherKeyIsRefused(): void
@@ -258,7 +258,7 @@ final class IdTokenTest extends TestCase
         $started = $op->start();
         $op->serveToken($started, Jwt::sign($op->claims($started), TestKey::rsa('attacker'), ['kid' => $op->key->kid]));
 
-        $this->rejects($op, 'signature', fn () => $op->complete($started));
+        $this->rejects($op, 'signature', fn() => $op->complete($started));
     }
 
     /** @return iterable<string,array{string}> */
@@ -284,7 +284,7 @@ final class IdTokenTest extends TestCase
         // Signed by the attacker, announcing the key of the attacker and the kid of the provider.
         $op->serveToken($started, Jwt::sign($op->claims($started), $attacker, [$member => $value, 'kid' => $op->key->kid]));
 
-        $this->rejects($op, 'signature', fn () => $op->complete($started));
+        $this->rejects($op, 'signature', fn() => $op->complete($started));
         $this->assertSame(0, $op->http->count('https://evil.example.org/keys'), 'The URL of the header is never fetched');
     }
 
@@ -295,7 +295,7 @@ final class IdTokenTest extends TestCase
         $started  = $op->start();
         $op->serveToken($started, Jwt::sign($op->claims($started), $attacker, ['jwk' => $attacker->jwk()]));
 
-        $this->rejects($op, 'kid', fn () => $op->complete($started));
+        $this->rejects($op, 'kid', fn() => $op->complete($started));
     }
 
     public function testTheCritHeaderIsRefused(): void
@@ -305,7 +305,7 @@ final class IdTokenTest extends TestCase
             $started = $op->start();
             $op->serveToken($started, Jwt::sign($op->claims($started), $op->key, ['crit' => $crit]));
 
-            $this->rejects($op, 'malformed', fn () => $op->complete($started));
+            $this->rejects($op, 'malformed', fn() => $op->complete($started));
         }
     }
 
@@ -316,7 +316,7 @@ final class IdTokenTest extends TestCase
             $started = $op->start();
             $op->serveToken($started, Jwt::sign($op->claims($started), $op->key, ['kid' => $kid]));
 
-            $this->rejects($op, 'malformed', fn () => $op->complete($started));
+            $this->rejects($op, 'malformed', fn() => $op->complete($started));
         }
     }
 
@@ -342,7 +342,7 @@ final class IdTokenTest extends TestCase
         $started = $op->start();
         $op->serveToken($started, $token);
 
-        $this->rejects($op, 'malformed', fn () => $op->complete($started));
+        $this->rejects($op, 'malformed', fn() => $op->complete($started));
     }
 
     /** @return iterable<string,array{array<string,mixed>,string}> header members, reason */
@@ -372,7 +372,7 @@ final class IdTokenTest extends TestCase
         $input   = Jwt::encode($header + ['alg' => 'RS256', 'kid' => $op->key->kid, 'typ' => 'JWT']) . '.' . Jwt::encode($op->claims($started));
         $op->serveToken($started, $input . '.' . TestKey::b64($op->key->sign($input)));
 
-        $this->rejects($op, $reason, fn () => $op->complete($started));
+        $this->rejects($op, $reason, fn() => $op->complete($started));
     }
 
     /** @return iterable<string,array{array<string,mixed>}> */
@@ -423,7 +423,7 @@ final class IdTokenTest extends TestCase
         $started = $op->start();
         $op->serveToken($started, Jwt::sign($op->claims($started), TestKey::rsa('unknown')));
 
-        $e = $this->assertReason(UnknownKeyIdException::class, 'kid', fn () => $op->complete($started));
+        $e = $this->assertReason(UnknownKeyIdException::class, 'kid', fn() => $op->complete($started));
 
         $this->assertInstanceOf(InvalidTokenException::class, $e);
         $this->assertSame(1, $op->http->count(FakeOp::JWKS));
@@ -449,18 +449,18 @@ final class IdTokenTest extends TestCase
         $op->login();
         $unknown = TestKey::rsa('unknown');
 
-        $this->rejects($op, 'kid', fn () => $op->login([], [], $unknown));
+        $this->rejects($op, 'kid', fn() => $op->login([], [], $unknown));
         $this->assertSame(2, $op->http->count(FakeOp::JWKS), 'One reload, then the failure');
 
-        $this->rejects($op, 'kid', fn () => $op->login([], [], $unknown));
+        $this->rejects($op, 'kid', fn() => $op->login([], [], $unknown));
         $this->assertSame(2, $op->http->count(FakeOp::JWKS), 'No second reload within 60 seconds');
 
         $op->clock->time += 59;
-        $this->rejects($op, 'kid', fn () => $op->login(['iat' => $op->clock->time, 'exp' => $op->clock->time + 300], [], $unknown));
+        $this->rejects($op, 'kid', fn() => $op->login(['iat' => $op->clock->time, 'exp' => $op->clock->time + 300], [], $unknown));
         $this->assertSame(2, $op->http->count(FakeOp::JWKS));
 
         $op->clock->time += 2; // 61 seconds after the reload
-        $this->rejects($op, 'kid', fn () => $op->login(['iat' => $op->clock->time, 'exp' => $op->clock->time + 300], [], $unknown));
+        $this->rejects($op, 'kid', fn() => $op->login(['iat' => $op->clock->time, 'exp' => $op->clock->time + 300], [], $unknown));
         $this->assertSame(3, $op->http->count(FakeOp::JWKS), 'A new reload after a minute');
     }
 
@@ -482,7 +482,7 @@ final class IdTokenTest extends TestCase
         $op       = new FakeOp();
         $op->keys = [$weak->jwk()];
 
-        $this->rejects($op, 'kid', fn () => $op->login([], [], $weak));
+        $this->rejects($op, 'kid', fn() => $op->login([], [], $weak));
         $this->assertStringContainsString('wrong type or size', $op->logger->text());
 
         $op       = new FakeOp();
@@ -493,11 +493,11 @@ final class IdTokenTest extends TestCase
     /** @return iterable<string,array{\Closure(TestKey):array<string,mixed>}> */
     public static function unusableJwks(): iterable
     {
-        yield 'for encryption' => [static fn (TestKey $key): array => $key->jwk(['use' => 'enc'])];
-        yield 'without the verify operation' => [static fn (TestKey $key): array => $key->jwk(['key_ops' => ['sign']])];
-        yield 'for another algorithm' => [static fn (TestKey $key): array => $key->jwk(['alg' => 'RS384'])];
-        yield 'of another type' => [static fn (TestKey $key): array => ['kty' => 'oct', 'k' => 'c2VjcmV0', 'kid' => $key->kid]];
-        yield 'with a broken modulus' => [static fn (TestKey $key): array => ['n' => '!!', 'e' => 'AQAB'] + $key->jwk()];
+        yield 'for encryption' => [static fn(TestKey $key): array => $key->jwk(['use' => 'enc'])];
+        yield 'without the verify operation' => [static fn(TestKey $key): array => $key->jwk(['key_ops' => ['sign']])];
+        yield 'for another algorithm' => [static fn(TestKey $key): array => $key->jwk(['alg' => 'RS384'])];
+        yield 'of another type' => [static fn(TestKey $key): array => ['kty' => 'oct', 'k' => 'c2VjcmV0', 'kid' => $key->kid]];
+        yield 'with a broken modulus' => [static fn(TestKey $key): array => ['n' => '!!', 'e' => 'AQAB'] + $key->jwk()];
         yield 'without modulus' => [static function (TestKey $key): array {
             $jwk = $key->jwk();
             unset($jwk['n']);
@@ -513,7 +513,7 @@ final class IdTokenTest extends TestCase
         $op       = new FakeOp();
         $op->keys = [$jwk($op->key), 'junk', 12, null];
 
-        $this->rejects($op, 'kid', fn () => $op->login());
+        $this->rejects($op, 'kid', fn() => $op->login());
     }
 
     public function testTwoKeysThatMatchTheTokenAreAmbiguous(): void
@@ -523,7 +523,7 @@ final class IdTokenTest extends TestCase
         $op->keys = [$op->key->jwk(), $op->key->jwk()];
         $op->cache->clear();
 
-        $this->rejects($op, 'kid', fn () => $op->login());
+        $this->rejects($op, 'kid', fn() => $op->login());
         $this->assertSame(2, $op->http->count(FakeOp::JWKS), 'The JWKS just downloaded is not reloaded');
     }
 
@@ -542,7 +542,7 @@ final class IdTokenTest extends TestCase
         $op = new FakeOp();
         $op->keys = [$op->key->jwk(), TestKey::rsa('second')->jwk()];
 
-        $this->rejects($op, 'kid', fn () => $op->login([], ['kid' => null]));
+        $this->rejects($op, 'kid', fn() => $op->login([], ['kid' => null]));
     }
 
     public function testAKeyOfAnotherCurveIsNotUsedForTheAlgorithm(): void
@@ -554,7 +554,7 @@ final class IdTokenTest extends TestCase
         // ES256 token whose kid designates a P-384 key.
         $op->serveToken($started, Jwt::sign($op->claims($started), TestKey::ec('ec-x', 'P-256'), ['kid' => 'ec-1']));
 
-        $this->rejects($op, 'kid', fn () => $op->complete($started));
+        $this->rejects($op, 'kid', fn() => $op->complete($started));
     }
 
     // --- auth_time ---------------------------------------------------------------------------

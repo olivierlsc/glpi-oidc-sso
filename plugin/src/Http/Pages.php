@@ -28,7 +28,11 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class Pages
 {
-    /** Browser URL of a plugin route, under the GLPI root (never the URL base, never /marketplace). */
+    /**
+     * Browser URL of a plugin route, under the GLPI root (never the URL base, never /marketplace).
+     *
+     * @param array<string, scalar> $query
+     */
     public static function url(string $path, array $query = []): string
     {
         global $CFG_GLPI;

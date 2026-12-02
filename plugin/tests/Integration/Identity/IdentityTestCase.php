@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace GlpiPlugin\Oidcsso\Tests\Integration\Identity;
 
+use Glpi\Event;
 use GlpiPlugin\Oidcsso\Identity\Internal\IdentityLinks;
 use GlpiPlugin\Oidcsso\Identity\LinkMethod;
 use GlpiPlugin\Oidcsso\Identity\MfaPolicy;
@@ -48,7 +49,7 @@ abstract class IdentityTestCase extends IntegrationTestCase
         $_SESSION['glpi_currenttime']       = date('Y-m-d H:i:s');
         $_SESSION['MESSAGE_AFTER_REDIRECT'] = [];
         $this->clock                        = new FrozenClock(time());
-        $this->lastEventId                  = (int) $DB->doQuery('SELECT IFNULL(MAX(id), 0) AS last FROM ' . \Glpi\Event::getTable())->fetch_assoc()['last'];
+        $this->lastEventId                  = (int) $DB->doQuery('SELECT IFNULL(MAX(id), 0) AS last FROM ' . Event::getTable())->fetch_assoc()['last'];
         // The active authorization rules of the instance must not interfere (rolled back).
         $DB->update(\Rule::getTable(), ['is_active' => 0], ['sub_type' => \RuleRight::class]);
         $this->reloadRules();
@@ -100,7 +101,7 @@ abstract class IdentityTestCase extends IntegrationTestCase
 
         $user = $this->user(['name' => $name ?? self::unique(), 'authtype' => \Auth::EXTERNAL, 'password' => ''], [], $profile);
         if ($recorded) {
-            $DB->insert(\GlpiPlugin\Oidcsso\Install\Schema::LEGACY_USERS, ['users_id' => (int) $user->getID()]);
+            $DB->insert(Schema::LEGACY_USERS, ['users_id' => (int) $user->getID()]);
         }
 
         return $user;
@@ -305,7 +306,7 @@ abstract class IdentityTestCase extends IntegrationTestCase
         global $DB;
 
         $messages = [];
-        foreach ($DB->request(['SELECT' => ['message'], 'FROM' => \Glpi\Event::getTable(), 'WHERE' => ['service' => 'login', ['id' => ['>', $this->lastEventId]]], 'ORDER' => 'id']) as $row) {
+        foreach ($DB->request(['SELECT' => ['message'], 'FROM' => Event::getTable(), 'WHERE' => ['service' => 'login', ['id' => ['>', $this->lastEventId]]], 'ORDER' => 'id']) as $row) {
             $messages[] = (string) $row['message'];
         }
 

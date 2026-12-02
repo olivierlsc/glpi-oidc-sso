@@ -22,9 +22,9 @@ final readonly class AuthenticationResult
     public function __construct(
         public AuthorizationFlow $flow,
         public VerifiedIdentity $identity,
-        #[\SensitiveParameter] public string $idToken,
-    ) {
-    }
+        #[\SensitiveParameter]
+        public string $idToken,
+    ) {}
 
     /** Keeps the ID token out of var_dump() and print_r() output. */
     public function __debugInfo(): array

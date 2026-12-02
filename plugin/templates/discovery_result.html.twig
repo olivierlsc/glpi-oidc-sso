@@ -16,8 +16,7 @@
         <div class="alert alert-danger" role="alert">
             {{ __('None of the allowed signing algorithms can be verified by this server.', 'oidcsso') }}
         </div>
-    {% elseif metadata.idTokenSigningAlgorithms and usable_algorithms is defined
-        and not (usable_algorithms|filter(a => a in metadata.idTokenSigningAlgorithms)) %}
+    {% elseif metadata.idTokenSigningAlgorithms and usable_algorithms is defined and not (usable_algorithms|filter(a => a in metadata.idTokenSigningAlgorithms)) %}
         <div class="alert alert-warning" role="alert">
             {{ __('The provider does not announce any of the allowed signing algorithms.', 'oidcsso') }}
         </div>

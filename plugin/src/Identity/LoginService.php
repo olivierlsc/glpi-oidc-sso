@@ -78,8 +78,7 @@ final class LoginService
         private readonly GlpiCompat $compat,
         private readonly ClockInterface $clock,
         private readonly ?LoggerInterface $logger = null,
-    ) {
-    }
+    ) {}
 
     /**
      * Resolves the account, applies the MFA policy, opens the session (Compat::initSession)
@@ -162,8 +161,10 @@ final class LoginService
      * @throws AccountRefusedException|MfaFailedException
      */
     public function completeMfa(
-        #[\SensitiveParameter] ?string $totpCode,
-        #[\SensitiveParameter] ?string $backupCode,
+        #[\SensitiveParameter]
+        ?string $totpCode,
+        #[\SensitiveParameter]
+        ?string $backupCode,
     ): LoginOutcome {
         $pending = $this->readPending();
         if ($pending === null) {
@@ -284,7 +285,8 @@ final class LoginService
     private function openSession(
         \User $user,
         VerifiedIdentity $identity,
-        #[\SensitiveParameter] string $idToken,
+        #[\SensitiveParameter]
+        string $idToken,
         string $returnTo,
         string $providerName,
         bool $secondFactorDelegated,
@@ -389,8 +391,10 @@ final class LoginService
 
     private function verifyCode(
         int $usersId,
-        #[\SensitiveParameter] ?string $totpCode,
-        #[\SensitiveParameter] ?string $backupCode,
+        #[\SensitiveParameter]
+        ?string $totpCode,
+        #[\SensitiveParameter]
+        ?string $backupCode,
     ): bool {
         $code = $totpCode ?? $backupCode;
         if ($code === null || strlen($code) > self::MAX_CODE_LENGTH) {

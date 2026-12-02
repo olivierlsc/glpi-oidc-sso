@@ -26,13 +26,14 @@ final readonly class AuthorizationFlow
 
     public function __construct(
         public int $providerId,
-        #[\SensitiveParameter] public string $nonce,
-        #[\SensitiveParameter] public string $codeVerifier,
+        #[\SensitiveParameter]
+        public string $nonce,
+        #[\SensitiveParameter]
+        public string $codeVerifier,
         public string $returnTo,
         public int $createdAt,
         public int $expiresAt,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array{provider_id:int, nonce:string, code_verifier:string, return_to:string,

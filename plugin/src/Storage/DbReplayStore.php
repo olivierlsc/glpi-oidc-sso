@@ -32,9 +32,7 @@ final class DbReplayStore implements ReplayStore
     private const MIN_TIMESTAMP = 1;
     private const MAX_TIMESTAMP = 2147483647;
 
-    public function __construct(private readonly ClockInterface $clock)
-    {
-    }
+    public function __construct(private readonly ClockInterface $clock) {}
 
     public function remember(int $providerId, string $jti, int $expiresAt): bool
     {

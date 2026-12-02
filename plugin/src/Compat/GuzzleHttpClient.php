@@ -51,8 +51,10 @@ final class GuzzleHttpClient implements HttpClient
 
     public function postForm(
         string $url,
-        #[\SensitiveParameter] array $form,
-        #[\SensitiveParameter] array $headers = [],
+        #[\SensitiveParameter]
+        array $form,
+        #[\SensitiveParameter]
+        array $headers = [],
     ): HttpResponse {
         return $this->send('POST', $url, [
             RequestOptions::HEADERS     => $headers,

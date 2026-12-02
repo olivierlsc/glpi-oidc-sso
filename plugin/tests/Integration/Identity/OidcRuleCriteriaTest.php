@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace GlpiPlugin\Oidcsso\Tests\Integration\Identity;
 
 use GlpiPlugin\Oidcsso\Identity\OidcRuleCriteria;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 /** OIDC criteria of the authorization rules. */
 final class OidcRuleCriteriaTest extends IdentityTestCase
@@ -107,7 +106,7 @@ final class OidcRuleCriteriaTest extends IdentityTestCase
         global $DB;
 
         $real = $DB;
-        $DB   = new class () {
+        $DB   = new class {
             public function tableExists(string $table, bool $usecache = true): bool
             {
                 return false;

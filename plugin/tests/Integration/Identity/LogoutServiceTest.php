@@ -13,11 +13,11 @@ declare(strict_types=1);
 
 namespace GlpiPlugin\Oidcsso\Tests\Integration\Identity;
 
+use Glpi\DBAL\QueryExpression;
 use GlpiPlugin\Oidcsso\Identity\LoginService;
 use GlpiPlugin\Oidcsso\Identity\LogoutService;
 use GlpiPlugin\Oidcsso\Install\Schema;
 use GlpiPlugin\Oidcsso\Oidc\LogoutNotice;
-use GlpiPlugin\Oidcsso\Tests\Fixtures\Identity\FakePolicies;
 use GlpiPlugin\Oidcsso\Tests\Fixtures\Oidc\FakeOp;
 
 /** LogoutService: local, RP-initiated and back-channel logout (ADR 009). */
@@ -160,7 +160,7 @@ final class LogoutServiceTest extends SessionTestCase
         $user = $this->loginUser();
         $this->openSessionFor($user);
         global $DB;
-        $DB->delete(Schema::SESSIONS, [new \Glpi\DBAL\QueryExpression('true')]);
+        $DB->delete(Schema::SESSIONS, [new QueryExpression('true')]);
 
         $this->logout->enforceRevocation();
 

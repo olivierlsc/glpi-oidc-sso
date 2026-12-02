@@ -40,8 +40,7 @@ final class LogoutService
         private readonly PolicyResolver $policies,
         private readonly GlpiCompat $compat,
         private readonly ?LoggerInterface $logger = null,
-    ) {
-    }
+    ) {}
 
     /**
      * plugin_init on /front/logout.php: closes the plugin session row and, when RP-Initiated

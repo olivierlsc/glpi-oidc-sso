@@ -177,9 +177,9 @@ final class ExceptionReasonTest extends TestCase
     public function testEveryExceptionClassIsCovered(): void
     {
         $directory = dirname((string) (new \ReflectionClass(OidcException::class))->getFileName());
-        $found     = array_map(static fn (string $file): string => basename($file, '.php'), glob($directory . '/*.php'));
+        $found     = array_map(static fn(string $file): string => basename($file, '.php'), glob($directory . '/*.php'));
         $covered   = array_map(
-            static fn (string $class): string => (new \ReflectionClass($class))->getShortName(),
+            static fn(string $class): string => (new \ReflectionClass($class))->getShortName(),
             // The base class and the single-reason subclass have their own tests.
             [...array_keys(self::table()), OidcException::class, UnknownKeyIdException::class],
         );

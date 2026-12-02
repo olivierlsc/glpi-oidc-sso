@@ -72,7 +72,7 @@ final class UserinfoTest extends TestCase
             $op = new FakeOp();
             $op->http->json(FakeOp::USERINFO, ['sub' => $sub, 'email' => 'x@example.org']);
 
-            $this->assertReason(UserinfoException::class, 'userinfo_sub_mismatch', fn () => $op->login());
+            $this->assertReason(UserinfoException::class, 'userinfo_sub_mismatch', fn() => $op->login());
         }
     }
 
@@ -96,15 +96,15 @@ final class UserinfoTest extends TestCase
         $op = new FakeOp();
         $op->http->json(FakeOp::USERINFO, $body);
 
-        $this->assertReason(UserinfoException::class, 'userinfo_invalid', fn () => $op->login());
+        $this->assertReason(UserinfoException::class, 'userinfo_invalid', fn() => $op->login());
     }
 
     public function testASignedUserinfoResponseIsOutOfScope(): void
     {
         $op = new FakeOp();
-        $op->http->route(FakeOp::USERINFO, static fn (): HttpResponse => new HttpResponse(200, ['content-type' => ['application/jwt; charset=UTF-8']], 'a.b.c'));
+        $op->http->route(FakeOp::USERINFO, static fn(): HttpResponse => new HttpResponse(200, ['content-type' => ['application/jwt; charset=UTF-8']], 'a.b.c'));
 
-        $this->assertReason(UserinfoException::class, 'userinfo_invalid', fn () => $op->login());
+        $this->assertReason(UserinfoException::class, 'userinfo_invalid', fn() => $op->login());
     }
 
     /** @return iterable<string,array{int}> */
@@ -121,7 +121,7 @@ final class UserinfoTest extends TestCase
         $op = new FakeOp();
         $op->http->json(FakeOp::USERINFO, ['sub' => 'user-1'], $status);
 
-        $this->assertReason(UserinfoException::class, 'userinfo_http_error', fn () => $op->login());
+        $this->assertReason(UserinfoException::class, 'userinfo_http_error', fn() => $op->login());
     }
 
     public function testAnOpThatIsDownFailsTheLogin(): void
@@ -130,7 +130,7 @@ final class UserinfoTest extends TestCase
             $op = new FakeOp();
             $op->http->fail(FakeOp::USERINFO, $reason);
 
-            $this->assertReason(TransportException::class, $reason, fn () => $op->login());
+            $this->assertReason(TransportException::class, $reason, fn() => $op->login());
         }
     }
 

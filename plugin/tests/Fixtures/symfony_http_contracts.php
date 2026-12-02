@@ -37,22 +37,18 @@ namespace Symfony\Contracts\HttpClient {
 }
 
 namespace Symfony\Contracts\HttpClient\Exception {
+    use Symfony\Contracts\HttpClient\ResponseInterface;
+
     if (!interface_exists(ExceptionInterface::class)) {
-        interface ExceptionInterface extends \Throwable
-        {
-        }
+        interface ExceptionInterface extends \Throwable {}
 
-        interface TransportExceptionInterface extends ExceptionInterface
-        {
-        }
+        interface TransportExceptionInterface extends ExceptionInterface {}
 
-        interface TimeoutExceptionInterface extends TransportExceptionInterface
-        {
-        }
+        interface TimeoutExceptionInterface extends TransportExceptionInterface {}
 
         interface HttpExceptionInterface extends ExceptionInterface
         {
-            public function getResponse(): \Symfony\Contracts\HttpClient\ResponseInterface;
+            public function getResponse(): ResponseInterface;
         }
     }
 }

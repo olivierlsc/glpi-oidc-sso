@@ -29,18 +29,14 @@ final class AuditLog
     public static function event(string $message): void
     {
         // Event::log() dates the event from the session; the session may just have been destroyed.
-        if (!isset($_SESSION['glpi_currenttime'])) {
-            $_SESSION['glpi_currenttime'] = date('Y-m-d H:i:s');
-        }
+        $_SESSION['glpi_currenttime'] ??= date('Y-m-d H:i:s');
         Event::log(0, 'system', self::LEVEL, 'login', $message);
     }
 
     /** User history entry (simple message), as the core does for authentication changes. */
     public static function userHistory(int $usersId, string $message): void
     {
-        if (!isset($_SESSION['glpi_currenttime'])) {
-            $_SESSION['glpi_currenttime'] = date('Y-m-d H:i:s');
-        }
+        $_SESSION['glpi_currenttime'] ??= date('Y-m-d H:i:s');
         \Log::history($usersId, \User::class, [0, '', $message], '', \Log::HISTORY_LOG_SIMPLE_MESSAGE);
     }
 
@@ -50,6 +46,7 @@ final class AuditLog
      */
     public static function clientIp(): string
     {
+        /** @var mixed $kernel */
         global $kernel;
 
         $ip = null;

@@ -11,8 +11,8 @@
 
 namespace GlpiPlugin\Oidcsso\Tests\Integration;
 
-use GlpiPlugin\Oidcsso\Provider;
 use GlpiPlugin\Oidcsso\Identity\OidcRuleCriteria;
+use GlpiPlugin\Oidcsso\Provider;
 
 /** Authorizations granted by the GLPI assignment rules from the OIDC claims. */
 final class GlpiRulesTest extends IntegrationTestCase
@@ -101,7 +101,7 @@ final class GlpiRulesTest extends IntegrationTestCase
         $this->rule([['LOGIN', \Rule::PATTERN_IS, 'x']], ['profiles_id' => $this->profileId('Technician')]); // no OIDC criterion
         $this->rule([[OidcRuleCriteria::CRITERION_PROVIDER, \Rule::PATTERN_IS, '1']], []);
 
-        $mine = array_values(array_filter(OidcRuleCriteria::oidcRules(), fn ($r) => str_starts_with($r['name'], 'phpunit-') && $r['is_active']));
+        $mine = array_values(array_filter(OidcRuleCriteria::oidcRules(), fn($r) => str_starts_with($r['name'], 'phpunit-') && $r['is_active']));
         $this->assertCount(2, $mine);
         $this->assertEqualsCanonicalizing([true, false], array_column($mine, 'has_action'));
     }
@@ -132,7 +132,7 @@ final class GlpiRulesTest extends IntegrationTestCase
     public function testInvalidOrTooLongClaimsAreRejected(): void
     {
         $this->assertFalse($this->normalizeClaims(['rule_claims_submitted' => 1, 'rule_claims' => ['<script>']]));
-        $long = array_map(fn ($i) => str_repeat('c', 40) . $i, range(1, 8));
+        $long = array_map(fn($i) => str_repeat('c', 40) . $i, range(1, 8));
         $this->assertFalse($this->normalizeClaims(['rule_claims_submitted' => 1, 'rule_claims' => $long]));
     }
 

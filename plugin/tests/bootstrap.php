@@ -15,12 +15,13 @@
  * Integration tests run in a transaction rolled back at the end: the database is not modified.
  */
 
+use Glpi\Kernel\Kernel;
 use Symfony\Component\HttpFoundation\Request;
 
 $glpi = getenv('GLPI_ROOT') ?: '/var/www/glpi';
 require $glpi . '/vendor/autoload.php';
 
-$kernel = new Glpi\Kernel\Kernel('production');
+$kernel = new Kernel('production');
 $kernel->boot();
 $GLOBALS['kernel'] = $kernel;
 $kernel->getContainer()->get('request_stack')->push(Request::create('http://localhost:8080/'));

@@ -163,7 +163,7 @@ final class HttpClientServerTest extends TestCase
     #[DataProvider('refusedRedirects')]
     public function testAGetRefusesTheRedirect(string $path): void
     {
-        $this->assertFails('http_redirect', fn () => $this->client()->get(self::$base . $path));
+        $this->assertFails('http_redirect', fn() => $this->client()->get(self::$base . $path));
     }
 
     /** @return iterable<string,array{int}> */
@@ -179,7 +179,7 @@ final class HttpClientServerTest extends TestCase
     {
         $this->assertFails(
             'http_redirect',
-            fn () => $this->client()->postForm(self::$base . "/redirect?n=1&code=$status", ['code' => 'x']),
+            fn() => $this->client()->postForm(self::$base . "/redirect?n=1&code=$status", ['code' => 'x']),
         );
     }
 
@@ -199,8 +199,8 @@ final class HttpClientServerTest extends TestCase
     #[DataProvider('oversizedBodies')]
     public function testAnOversizedBodyIsRefused(string $path): void
     {
-        $this->assertFails('too_large', fn () => $this->client()->get(self::$base . $path));
-        $this->assertFails('too_large', fn () => $this->client()->postForm(self::$base . $path, []));
+        $this->assertFails('too_large', fn() => $this->client()->get(self::$base . $path));
+        $this->assertFails('too_large', fn() => $this->client()->postForm(self::$base . $path, []));
     }
 
     public function testTheLimitAppliesToTheDecodedBody(): void
@@ -209,7 +209,7 @@ final class HttpClientServerTest extends TestCase
             $this->markTestSkipped('The GLPI 12 adapter asks for an uncompressed body.');
         }
 
-        $this->assertFails('too_large', fn () => $this->client()->get(self::$base . '/gzip'));
+        $this->assertFails('too_large', fn() => $this->client()->get(self::$base . '/gzip'));
     }
 
     public function testTheBodiesOfRedirectsAreNotAddedUp(): void
@@ -221,12 +221,12 @@ final class HttpClientServerTest extends TestCase
     {
         $port = self::freePort();
 
-        $this->assertFails('connect_failed', fn () => $this->client()->get("http://127.0.0.1:$port/"));
+        $this->assertFails('connect_failed', fn() => $this->client()->get("http://127.0.0.1:$port/"));
     }
 
     public function testAnUnresolvableHostIsReported(): void
     {
-        $this->assertFails('connect_failed', fn () => $this->client()->get('http://op.invalid/'));
+        $this->assertFails('connect_failed', fn() => $this->client()->get('http://op.invalid/'));
     }
 
     public function testAnUntrustedCertificateIsRefused(): void
@@ -241,7 +241,7 @@ final class HttpClientServerTest extends TestCase
         self::$processes[] = $process;
         $this->assertSame("ready\n", fgets($pipes[1]));
 
-        $this->assertFails('tls', fn () => $this->client()->get("https://127.0.0.1:$port/"));
+        $this->assertFails('tls', fn() => $this->client()->get("https://127.0.0.1:$port/"));
         fclose($pipes[1]);
     }
 
@@ -259,7 +259,7 @@ final class HttpClientServerTest extends TestCase
         $base  = self::startWebServer();
         $start = microtime(true);
 
-        $this->assertFails('timeout', fn () => $this->client()->get($base . $path));
+        $this->assertFails('timeout', fn() => $this->client()->get($base . $path));
 
         $elapsed = microtime(true) - $start;
         $this->assertGreaterThan(9.0, $elapsed);

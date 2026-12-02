@@ -55,7 +55,8 @@ interface JwtVerifier
      * @throws ConfigurationException jose_unavailable
      */
     public function verify(
-        #[\SensitiveParameter] string $jwt,
+        #[\SensitiveParameter]
+        string $jwt,
         array $jwks,
         array $allowedAlgorithms,
         int $clockSkew,

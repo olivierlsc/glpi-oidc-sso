@@ -13,10 +13,10 @@ declare(strict_types=1);
 
 namespace GlpiPlugin\Oidcsso\Tests\Integration\Compat;
 
-use GlpiPlugin\Oidcsso\Compat\CompatFactory;
-use GlpiPlugin\Oidcsso\Tests\Integration\IntegrationTestCase;
 use Glpi\Exception\Http\AccessDeniedHttpException;
 use Glpi\Exception\RedirectException;
+use GlpiPlugin\Oidcsso\Compat\CompatFactory;
+use GlpiPlugin\Oidcsso\Tests\Integration\IntegrationTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /** Session opening and post-login redirection through the compatibility layer. */
@@ -70,7 +70,7 @@ final class SessionCompatTest extends IntegrationTestCase
         $auth   = $compat->createExternalAuth($user);
 
         // Under PHPUnit headers are already sent: the session cookie warnings are expected.
-        set_error_handler(static fn (int $level, string $message): bool => str_contains($message, 'headers already sent')
+        set_error_handler(static fn(int $level, string $message): bool => str_contains($message, 'headers already sent')
             || str_starts_with($message, 'session_'), E_WARNING);
         try {
             $compat->initSession($auth);

@@ -1,5 +1,8 @@
 <?php
 
+use GlpiPlugin\Oidcsso\Identity\OidcRuleCriteria;
+use GlpiPlugin\Oidcsso\Install\Schema;
+
 /**
  * OIDC SSO plugin for GLPI.
  *
@@ -14,7 +17,7 @@
  */
 function plugin_oidcsso_install(): bool
 {
-    \GlpiPlugin\Oidcsso\Install\Schema::install(new Migration(PLUGIN_OIDCSSO_VERSION));
+    Schema::install(new Migration(PLUGIN_OIDCSSO_VERSION));
     return true;
 }
 
@@ -23,24 +26,30 @@ function plugin_oidcsso_install(): bool
  */
 function plugin_oidcsso_uninstall(): bool
 {
-    \GlpiPlugin\Oidcsso\Install\Schema::uninstall();
+    Schema::uninstall();
     return true;
 }
 
 /**
  * OIDC criteria added to the authorization assignment rules ("use_rules" hook).
+ *
+ * @param array<string, mixed> $args
+ * @return array<string, mixed>
  */
 function plugin_oidcsso_getRuleCriteria(array $args): array
 {
-    return ($args['rule_itemtype'] ?? '') === RuleRight::class ? \GlpiPlugin\Oidcsso\Identity\OidcRuleCriteria::criteria() : [];
+    return ($args['rule_itemtype'] ?? '') === RuleRight::class ? OidcRuleCriteria::criteria() : [];
 }
 
 /**
  * Values of the OIDC criteria when the rules are evaluated.
+ *
+ * @param array<string, mixed> $args
+ * @return array<string, mixed>
  */
 function plugin_oidcsso_ruleCollectionPrepareInputDataForProcess(array $args): array
 {
     return ($args['rule_itemtype'] ?? '') === RuleRight::class
-        ? \GlpiPlugin\Oidcsso\Identity\OidcRuleCriteria::ruleInput((array) ($args['values']['params'] ?? []))
+        ? OidcRuleCriteria::ruleInput((array) ($args['values']['params'] ?? []))
         : [];
 }

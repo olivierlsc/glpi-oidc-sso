@@ -202,6 +202,31 @@ final class TemplateRenderTest extends TestCase
         $this->assertFileExists(dirname(__DIR__, 3) . '/public/css/callback.css');
     }
 
+    // --- syntax of every template ---------------------------------------------------------------
+
+    /** @return iterable<string,array{string}> */
+    public static function templates(): iterable
+    {
+        foreach (glob(dirname(__DIR__, 3) . '/templates/*.twig') ?: [] as $file) {
+            yield basename($file) => [basename($file)];
+        }
+    }
+
+    /**
+     * Same check as tools/bin/check-twig-templates-syntax of GLPI: every template compiles with the
+     * GLPI environment (its filters, functions and tests), even those not rendered elsewhere.
+     */
+    #[DataProvider('templates')]
+    public function testTheTemplateCompilesWithTheGlpiEnvironment(string $template): void
+    {
+        $environment = TemplateRenderer::getInstance()->getEnvironment();
+        $source      = $environment->getLoader()->getSourceContext('@oidcsso/' . $template);
+
+        $environment->parse($environment->tokenize($source));
+
+        $this->addToAssertionCount(1);
+    }
+
     // --- second factor -------------------------------------------------------------------------
 
     /** @return array<string,mixed> */

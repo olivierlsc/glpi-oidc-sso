@@ -80,7 +80,7 @@ final class RoutesTest extends TestCase
     #[DataProvider('paths')]
     public function testOnlyTwoPathsAreStateless(string $path, bool $stateless): void
     {
-        $matches = array_filter(Bootstrap::STATELESS_PATHS, static fn (string $pattern): bool => preg_match($pattern, $path) === 1);
+        $matches = array_filter(Bootstrap::STATELESS_PATHS, static fn(string $pattern): bool => preg_match($pattern, $path) === 1);
 
         $this->assertSame($stateless, $matches !== []);
     }

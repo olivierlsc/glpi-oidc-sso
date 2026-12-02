@@ -131,7 +131,7 @@ final class SecretRedactionTest extends TestCase
     #[DataProvider('dumpFunctions')]
     public function testSecretsStayRedactedInsideArraysAndOtherObjects(string $function): void
     {
-        $holder = new class () {
+        $holder = new class {
             /** @var array<string,mixed> */
             public array $items = [];
         };

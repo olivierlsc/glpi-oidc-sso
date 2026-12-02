@@ -24,9 +24,7 @@ namespace GlpiPlugin\Oidcsso\Oidc\Internal;
 final class ArrayReader
 {
     /** @param array<mixed> $data */
-    public function __construct(private readonly array $data, private readonly string $type)
-    {
-    }
+    public function __construct(private readonly array $data, private readonly string $type) {}
 
     public function string(string $key): string
     {

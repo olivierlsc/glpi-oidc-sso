@@ -16,6 +16,7 @@ namespace GlpiPlugin\Oidcsso\Tests\Unit\Oidc\Client;
 use GlpiPlugin\Oidcsso\Oidc\Exception\ConfigurationException;
 use GlpiPlugin\Oidcsso\Oidc\Exception\TransportException;
 use GlpiPlugin\Oidcsso\Oidc\Port\HttpResponse;
+use GlpiPlugin\Oidcsso\Oidc\ProviderConfig;
 use GlpiPlugin\Oidcsso\Oidc\ProviderMetadata;
 use GlpiPlugin\Oidcsso\Tests\Fixtures\Oidc\ExpectsReasons;
 use GlpiPlugin\Oidcsso\Tests\Fixtures\Oidc\FakeOp;
@@ -91,7 +92,7 @@ final class DiscoveryTest extends TestCase
             $this->assertReason(
                 ConfigurationException::class,
                 'issuer_mismatch_discovery',
-                fn () => $op->client->discover($op->config),
+                fn() => $op->client->discover($op->config),
             );
         }
     }
@@ -143,9 +144,9 @@ final class DiscoveryTest extends TestCase
         $op->http->json($issuer . '/.well-known/openid-configuration', $op->discovery);
         $op->client->discover($op->config);
 
-        $strict = new \GlpiPlugin\Oidcsso\Oidc\ProviderConfig(...array_merge(get_object_vars($op->config), ['allowInsecureHttp' => false]));
+        $strict = new ProviderConfig(...array_merge(get_object_vars($op->config), ['allowInsecureHttp' => false]));
 
-        $this->assertReason(ConfigurationException::class, 'insecure_url', fn () => $op->client->discover($strict));
+        $this->assertReason(ConfigurationException::class, 'insecure_url', fn() => $op->client->discover($strict));
     }
 
     public function testACacheBackendThatFailsNeverBlocksTheLogin(): void
@@ -172,7 +173,7 @@ final class DiscoveryTest extends TestCase
         $op = new FakeOp();
         $op->http->json(FakeOp::DISCOVERY, $op->discovery, $status);
 
-        $this->assertReason(ConfigurationException::class, 'discovery_http_error', fn () => $op->client->discover($op->config));
+        $this->assertReason(ConfigurationException::class, 'discovery_http_error', fn() => $op->client->discover($op->config));
     }
 
     /** @return iterable<string,array{string}> */
@@ -195,7 +196,7 @@ final class DiscoveryTest extends TestCase
         $op = new FakeOp();
         $op->http->json(FakeOp::DISCOVERY, $body);
 
-        $this->assertReason(ConfigurationException::class, 'discovery_invalid_json', fn () => $op->client->discover($op->config));
+        $this->assertReason(ConfigurationException::class, 'discovery_invalid_json', fn() => $op->client->discover($op->config));
     }
 
     /** @return iterable<string,array{array<string,mixed>}> */
@@ -233,7 +234,7 @@ final class DiscoveryTest extends TestCase
     {
         $op = new FakeOp($document);
 
-        $e = $this->assertReason(ConfigurationException::class, 'discovery_invalid_metadata', fn () => $op->client->discover($op->config));
+        $e = $this->assertReason(ConfigurationException::class, 'discovery_invalid_metadata', fn() => $op->client->discover($op->config));
         $this->assertStringNotContainsString('attacker', $e->getMessage());
     }
 
@@ -250,14 +251,14 @@ final class DiscoveryTest extends TestCase
     {
         $op = new FakeOp([$member => 'http://op.example.org/endpoint']);
 
-        $this->assertReason(ConfigurationException::class, 'insecure_url', fn () => $op->client->discover($op->config));
+        $this->assertReason(ConfigurationException::class, 'insecure_url', fn() => $op->client->discover($op->config));
     }
 
     public function testAnHttpIssuerIsRefusedBeforeAnyRequest(): void
     {
         $op = new FakeOp([], ['issuer' => 'http://op.example.org']);
 
-        $this->assertReason(ConfigurationException::class, 'insecure_url', fn () => $op->client->discover($op->config));
+        $this->assertReason(ConfigurationException::class, 'insecure_url', fn() => $op->client->discover($op->config));
         $this->assertSame([], $op->http->requests);
     }
 
@@ -276,7 +277,7 @@ final class DiscoveryTest extends TestCase
     {
         $op = new FakeOp([], ['issuer' => $issuer]);
 
-        $this->assertReason(ConfigurationException::class, 'insecure_url', fn () => $op->client->discover($op->config));
+        $this->assertReason(ConfigurationException::class, 'insecure_url', fn() => $op->client->discover($op->config));
         $this->assertSame([], $op->http->requests);
     }
 
@@ -298,25 +299,25 @@ final class DiscoveryTest extends TestCase
             $op = new FakeOp();
             $op->http->fail(FakeOp::DISCOVERY, $reason);
 
-            $this->assertReason(TransportException::class, $reason, fn () => $op->client->discover($op->config));
+            $this->assertReason(TransportException::class, $reason, fn() => $op->client->discover($op->config));
         }
     }
 
     public function testAnOversizedAnswerIsAnError(): void
     {
         $op = new FakeOp();
-        $op->http->route(FakeOp::DISCOVERY, static fn (): \Throwable => new TransportException(TransportException::TOO_LARGE, 'too large'));
+        $op->http->route(FakeOp::DISCOVERY, static fn(): \Throwable => new TransportException(TransportException::TOO_LARGE, 'too large'));
 
-        $this->assertReason(TransportException::class, 'too_large', fn () => $op->client->discover($op->config));
+        $this->assertReason(TransportException::class, 'too_large', fn() => $op->client->discover($op->config));
     }
 
     public function testTheAnswerIsNotCachedWhenItIsRefused(): void
     {
         $op = new FakeOp(['token_endpoint' => null]);
-        $this->assertReason(ConfigurationException::class, 'discovery_invalid_metadata', fn () => $op->client->discover($op->config));
+        $this->assertReason(ConfigurationException::class, 'discovery_invalid_metadata', fn() => $op->client->discover($op->config));
 
         $this->assertSame([], $op->cache->items);
-        $op->http->route(FakeOp::DISCOVERY, fn (): HttpResponse => $op->json([
+        $op->http->route(FakeOp::DISCOVERY, fn(): HttpResponse => $op->json([
             'issuer' => FakeOp::ISSUER, 'authorization_endpoint' => FakeOp::AUTHORIZATION, 'token_endpoint' => FakeOp::TOKEN, 'jwks_uri' => FakeOp::JWKS,
         ]));
         $this->assertSame(FakeOp::TOKEN, $op->client->discover($op->config)->tokenEndpoint);

@@ -25,9 +25,7 @@ final class ArrayCache implements CacheInterface
     /** When true, every operation throws (cache backend down). */
     public bool $broken = false;
 
-    public function __construct(private readonly FrozenClock $clock)
-    {
-    }
+    public function __construct(private readonly FrozenClock $clock) {}
 
     public function get(string $key, mixed $default = null): mixed
     {

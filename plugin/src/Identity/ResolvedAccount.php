@@ -25,6 +25,5 @@ final readonly class ResolvedAccount
         public \User $user,
         public LinkMethod $method,
         public bool $created,
-    ) {
-    }
+    ) {}
 }

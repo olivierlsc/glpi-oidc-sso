@@ -24,8 +24,7 @@ final class TestKey
         public readonly string $type,
         public readonly string $curve,
         private readonly \OpenSSLAsymmetricKey $key,
-    ) {
-    }
+    ) {}
 
     /** Generated once per process and slot: RSA generation is slow. */
     public static function rsa(string $kid = 'rsa-1', int $bits = 2048): self

@@ -41,8 +41,7 @@ final readonly class VerifiedIdentity
         public ?string $acr,
         public array $amr,
         public int $expiresAt,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array{provider_id:int, issuer:string, subject:string, claims:array<string,mixed>,

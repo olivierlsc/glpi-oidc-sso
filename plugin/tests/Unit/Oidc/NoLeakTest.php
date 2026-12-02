@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace GlpiPlugin\Oidcsso\Tests\Unit\Oidc;
 
+use GlpiPlugin\Oidcsso\Oidc\AuthenticationResult;
 use GlpiPlugin\Oidcsso\Oidc\Exception\OidcException;
 use GlpiPlugin\Oidcsso\Oidc\Port\HttpResponse;
 use GlpiPlugin\Oidcsso\Tests\Fixtures\Oidc\FakeOp;
@@ -62,7 +63,7 @@ final class NoLeakTest extends TestCase
                 ob_start();
                 var_dump($result);
                 $outputs[] = (string) ob_get_clean();
-                if ($result instanceof \GlpiPlugin\Oidcsso\Oidc\AuthenticationResult) {
+                if ($result instanceof AuthenticationResult) {
                     $this->assertStringContainsString('[redacted]', $outputs[0]);
                 }
             }
@@ -96,7 +97,7 @@ final class NoLeakTest extends TestCase
                 $op->http->json(FakeOp::TOKEN, 'junk ' . FakeOp::CODE . ' ' . FakeOp::ACCESS_TOKEN);
                 return $op->complete($started);
             case 'userinfo refusal':
-                $op->http->route(FakeOp::USERINFO, static fn (): HttpResponse => new HttpResponse(401, [], 'refused ' . FakeOp::ACCESS_TOKEN));
+                $op->http->route(FakeOp::USERINFO, static fn(): HttpResponse => new HttpResponse(401, [], 'refused ' . FakeOp::ACCESS_TOKEN));
                 return $op->complete($started);
             case 'userinfo other subject':
                 $op->http->json(FakeOp::USERINFO, ['sub' => 'someone-else']);

@@ -36,5 +36,7 @@ if (isset($_POST['add'])) {
 }
 
 Html::header(Provider::getTypeName(1), $_SERVER['PHP_SELF'], 'config', Provider::class);
-$provider->display(['id' => (int) ($_GET['id'] ?? 0)]);
+$id = (int) ($_GET['id'] ?? 0);
+// No identifier: empty form of a new provider.
+$provider->display($id > 0 ? ['id' => $id] : []);
 Html::footer();

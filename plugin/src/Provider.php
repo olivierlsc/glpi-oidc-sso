@@ -13,14 +13,15 @@ namespace GlpiPlugin\Oidcsso;
 
 use Config;
 use Glpi\Application\View\TemplateRenderer;
+use Glpi\DBAL\QuerySubQuery;
+use GLPIKey;
 use GlpiPlugin\Oidcsso\Compat\ProviderBase;
 use GlpiPlugin\Oidcsso\Http\Pages;
-use GlpiPlugin\Oidcsso\Identity\OidcRuleCriteria;
-use GlpiPlugin\Oidcsso\Install\Schema;
 use GlpiPlugin\Oidcsso\Identity\MfaPolicy;
+use GlpiPlugin\Oidcsso\Identity\OidcRuleCriteria;
 use GlpiPlugin\Oidcsso\Identity\ProviderPolicy;
+use GlpiPlugin\Oidcsso\Install\Schema;
 use GlpiPlugin\Oidcsso\Oidc\ProviderConfig;
-use GLPIKey;
 use Session;
 
 /**
@@ -193,8 +194,8 @@ class Provider extends ProviderBase
             'rule_criteria' => $criteria,
             'oidc_rules'    => $rules,
             // No active and complete OIDC rule: users get nothing from the claims.
-            'no_oidc_rule'  => !array_filter($rules, fn ($r) => $r['is_active'] && $r['has_action']),
-            'can_see_rules' => (bool) Session::haveRight('rule_ldap', READ),
+            'no_oidc_rule'  => !array_filter($rules, fn($r) => $r['is_active'] && $r['has_action']),
+            'can_see_rules' => (bool) Session::haveRight(\RuleRight::$rightname, READ),
             'rule_url'      => $GLOBALS['CFG_GLPI']['root_doc'] . '/front/ruleright.form.php?id=',
         ]);
         return true;
@@ -203,12 +204,12 @@ class Provider extends ProviderBase
     /**
      * Splits the entered scopes (list of the form or space-separated string).
      *
-     * @return string[]
+     * @return list<string>
      */
     public static function parseScopes(mixed $value): array
     {
         $text = implode(' ', array_filter((array) $value, 'is_scalar'));
-        return array_values(array_unique(preg_split('/\s+/', $text, -1, PREG_SPLIT_NO_EMPTY)));
+        return array_values(array_unique(preg_split('/\s+/', $text, -1, PREG_SPLIT_NO_EMPTY) ?: []));
     }
 
     /** @return string[] Scopes already declared on all the providers, offered as suggestions. */
@@ -245,7 +246,7 @@ class Provider extends ProviderBase
                 'auths_id'   => 0,
                 'is_deleted' => 0,
                 'OR'         => [['password' => null], ['password' => '']],
-                'NOT'        => ['id' => new \Glpi\DBAL\QuerySubQuery([
+                'NOT'        => ['id' => new QuerySubQuery([
                     'SELECT' => 'users_id',
                     'FROM'   => Schema::IDENTITIES,
                 ])],
@@ -267,7 +268,7 @@ class Provider extends ProviderBase
     {
         $scopes = self::parseScopes($this->fields['scope'] ?? '');
         if (!in_array('openid', $scopes, true)) {
-            array_unshift($scopes, 'openid');
+            $scopes = ['openid', ...$scopes];
         }
 
         return new ProviderConfig(
@@ -295,7 +296,7 @@ class Provider extends ProviderBase
                 $map[$field] = $claim;
             }
         }
-        $flag = fn (string $name): bool => (int) ($this->fields[$name] ?? 0) === 1;
+        $flag = fn(string $name): bool => (int) ($this->fields[$name] ?? 0) === 1;
 
         return new ProviderPolicy(
             providerId: (int) $this->fields['id'],
@@ -369,6 +370,10 @@ class Provider extends ProviderBase
         return self::encryptSecret($input);
     }
 
+    /**
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>|false
+     */
     private static function encryptSecret(array $input): array|false
     {
         $encrypted = (new GLPIKey())->encrypt($input['client_secret']);
@@ -460,6 +465,9 @@ class Provider extends ProviderBase
 
     /**
      * Validates and normalizes the input. Returns false (with a message) when invalid.
+     *
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>|false
      */
     private function normalize(array $input, ?int $selfId): array|false
     {

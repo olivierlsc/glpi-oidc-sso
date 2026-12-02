@@ -23,6 +23,5 @@ final readonly class AuthorizationOptions
      */
     public function __construct(
         public string $returnTo = '',
-    ) {
-    }
+    ) {}
 }

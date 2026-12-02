@@ -26,6 +26,5 @@ final readonly class LoginOutcome
     public function __construct(
         public LoginStep $step,
         public string $returnTo,
-    ) {
-    }
+    ) {}
 }

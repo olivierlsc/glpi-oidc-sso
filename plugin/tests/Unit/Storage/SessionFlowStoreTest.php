@@ -40,7 +40,7 @@ final class SessionFlowStoreTest extends TestCase
         $this->session = $_SESSION ?? null;
         $_SESSION      = ['unrelated' => 'kept'];
         $this->clock   = new FrozenClock(self::NOW);
-        $this->logger  = new class () extends AbstractLogger {
+        $this->logger  = new class extends AbstractLogger {
             /** @var list<string> */
             public array $lines = [];
 

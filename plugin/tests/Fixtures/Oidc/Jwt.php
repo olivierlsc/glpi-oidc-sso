@@ -28,7 +28,7 @@ final class Jwt
         $algorithm ??= $key->defaultAlgorithm();
         $header     = array_filter(
             $header + ['alg' => $algorithm, 'kid' => $key->kid, 'typ' => 'JWT'],
-            static fn (mixed $value): bool => $value !== null,
+            static fn(mixed $value): bool => $value !== null,
         );
         $input = self::encode($header) . '.' . self::encode($payload);
 

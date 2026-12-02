@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace GlpiPlugin\Oidcsso\Tests\Integration\Identity;
 
+use Glpi\DBAL\QueryExpression;
+use GlpiPlugin\Oidcsso\Identity\AccountResolver;
 use GlpiPlugin\Oidcsso\Identity\Exception\AccountRefusedException;
 use GlpiPlugin\Oidcsso\Identity\Exception\MfaFailedException;
 use GlpiPlugin\Oidcsso\Identity\Internal\IdentityLinks;
@@ -22,6 +24,8 @@ use GlpiPlugin\Oidcsso\Identity\LoginStep;
 use GlpiPlugin\Oidcsso\Identity\MfaPolicy;
 use GlpiPlugin\Oidcsso\Identity\PendingLogin;
 use GlpiPlugin\Oidcsso\Install\Schema;
+use GlpiPlugin\Oidcsso\Oidc\AuthenticationResult;
+use GlpiPlugin\Oidcsso\Oidc\AuthorizationFlow;
 use GlpiPlugin\Oidcsso\Tests\Fixtures\Identity\FakePolicies;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -157,7 +161,7 @@ final class LoginServiceTest extends SessionTestCase
         $this->link($user, 'sub-1');
         $_SESSION = ['glpi_currenttime' => date('Y-m-d H:i:s'), 'marker' => 'before'];
 
-        $this->assertRefused($reason, fn () => $this->loginAs($this->identity('sub-1')));
+        $this->assertRefused($reason, fn() => $this->loginAs($this->identity('sub-1')));
 
         $this->assertFalse($this->sessionIsOpen());
         $this->assertSame('before', $_SESSION['marker'], 'No session was opened, nothing was wiped');
@@ -170,7 +174,7 @@ final class LoginServiceTest extends SessionTestCase
 
     public function testARefusalWithoutAUserIsAuditedWithoutAName(): void
     {
-        $this->assertRefused('provisioning_disabled', fn () => $this->loginAs($this->identity('sub-1'), ['provisionUsers' => false, 'linkByUsername' => false]));
+        $this->assertRefused('provisioning_disabled', fn() => $this->loginAs($this->identity('sub-1'), ['provisionUsers' => false, 'linkByUsername' => false]));
 
         $this->assertStringContainsString('OpenID Connect login refused (provider Corporate, reason provisioning_disabled)', implode("\n", $this->loginEvents()));
     }
@@ -180,7 +184,7 @@ final class LoginServiceTest extends SessionTestCase
         $this->compat->replica = true;
         $users                 = $this->userCount();
 
-        $this->assertRefused('session_failed', fn () => $this->loginAs($this->identity('sub-1', ['preferred_username' => self::unique('newbie')])));
+        $this->assertRefused('session_failed', fn() => $this->loginAs($this->identity('sub-1', ['preferred_username' => self::unique('newbie')])));
 
         $this->assertSame($users, $this->userCount(), 'Provisioning is not attempted');
         $this->assertSame(0, $this->linkCount());
@@ -195,7 +199,7 @@ final class LoginServiceTest extends SessionTestCase
             $auth->auth_succeded = false;
         };
 
-        $this->assertRefused('session_failed', fn () => $this->loginAs($this->identity('sub-1')));
+        $this->assertRefused('session_failed', fn() => $this->loginAs($this->identity('sub-1')));
 
         $this->assertFalse($this->sessionIsOpen());
         $this->assertArrayNotHasKey(LoginService::SESSION_KEY, $_SESSION);
@@ -213,7 +217,7 @@ final class LoginServiceTest extends SessionTestCase
             $_SESSION['glpiactiveprofile'] = ['interface' => 'central'];
         };
 
-        $this->assertRefused('session_failed', fn () => $this->loginAs($this->identity('sub-1')));
+        $this->assertRefused('session_failed', fn() => $this->loginAs($this->identity('sub-1')));
 
         $this->assertArrayNotHasKey('glpiID', $_SESSION, 'Session::destroy() removed it');
     }
@@ -229,7 +233,7 @@ final class LoginServiceTest extends SessionTestCase
             $_SESSION['glpiID']  = $id;
         };
 
-        $this->assertRefused('no_profile', fn () => $this->loginAs($this->identity('sub-1')));
+        $this->assertRefused('no_profile', fn() => $this->loginAs($this->identity('sub-1')));
 
         $this->assertArrayNotHasKey('glpiID', $_SESSION, 'The core leaves glpiID in the session: it is destroyed');
         $this->assertFalse($this->sessionIsOpen());
@@ -256,10 +260,10 @@ final class LoginServiceTest extends SessionTestCase
         $identity = $this->identity('sub-1');
 
         foreach ([
-            fn () => $this->login->login($this->authResult($identity), $this->policy(['providerId' => 99])),
-            fn () => $this->login->login(
-                new \GlpiPlugin\Oidcsso\Oidc\AuthenticationResult(
-                    new \GlpiPlugin\Oidcsso\Oidc\AuthorizationFlow(99, 'n', 'v', '', 1, 2),
+            fn() => $this->login->login($this->authResult($identity), $this->policy(['providerId' => 99])),
+            fn() => $this->login->login(
+                new AuthenticationResult(
+                    new AuthorizationFlow(99, 'n', 'v', '', 1, 2),
                     $identity,
                     self::ID_TOKEN,
                 ),
@@ -330,7 +334,7 @@ final class LoginServiceTest extends SessionTestCase
         $this->secondFactor->enabled     = false;
         $this->secondFactor->enforcement = 2;
 
-        $this->assertRefused('mfa_setup_required', fn () => $this->loginAs($this->identity('sub-1')));
+        $this->assertRefused('mfa_setup_required', fn() => $this->loginAs($this->identity('sub-1')));
 
         $this->assertFalse($this->sessionIsOpen());
     }
@@ -391,7 +395,7 @@ final class LoginServiceTest extends SessionTestCase
         $this->loginAs($this->identity('sub-1'));
         $this->assertNotNull($this->pending());
 
-        $this->assertRefused('provisioning_disabled', fn () => $this->loginAs($this->identity('sub-unknown'), ['provisionUsers' => false, 'linkByUsername' => false]));
+        $this->assertRefused('provisioning_disabled', fn() => $this->loginAs($this->identity('sub-unknown'), ['provisionUsers' => false, 'linkByUsername' => false]));
 
         $this->assertNull($this->pending());
     }
@@ -439,13 +443,13 @@ final class LoginServiceTest extends SessionTestCase
         $this->assertSame(['totp:123456'], $this->secondFactor->verified);
 
         $this->startPending('sub-3');
-        $this->assertMfaFailure('invalid_code', fn () => $this->login->completeMfa(null, 'backup-code-1'));
+        $this->assertMfaFailure('invalid_code', fn() => $this->login->completeMfa(null, 'backup-code-1'));
     }
 
     public function testNothingIsPendingWithoutALogin(): void
     {
         $this->assertFalse($this->login->hasPendingLogin());
-        $this->assertMfaFailure('no_pending_login', fn () => $this->login->completeMfa('123456', null));
+        $this->assertMfaFailure('no_pending_login', fn() => $this->login->completeMfa('123456', null));
         $this->assertSame(0, $this->secondFactor->consumed);
     }
 
@@ -468,7 +472,7 @@ final class LoginServiceTest extends SessionTestCase
         $this->assertStringContainsString('Unreadable pending login discarded', $this->logger->text());
 
         $_SESSION[LoginService::PENDING_SESSION_KEY] = $stored;
-        $this->assertMfaFailure('no_pending_login', fn () => $this->login->completeMfa('123456', null));
+        $this->assertMfaFailure('no_pending_login', fn() => $this->login->completeMfa('123456', null));
         $this->assertArrayNotHasKey(LoginService::PENDING_SESSION_KEY, $_SESSION);
     }
 
@@ -485,7 +489,7 @@ final class LoginServiceTest extends SessionTestCase
     {
         $this->startPending();
 
-        $this->assertMfaFailure('invalid_code', fn () => $this->login->completeMfa($totp, $backup));
+        $this->assertMfaFailure('invalid_code', fn() => $this->login->completeMfa($totp, $backup));
 
         $this->assertSame(0, $this->secondFactor->consumed);
         $this->assertSame([], $this->secondFactor->verified);
@@ -496,7 +500,7 @@ final class LoginServiceTest extends SessionTestCase
     {
         $user = $this->startPending();
 
-        $this->assertMfaFailure('invalid_code', fn () => $this->login->completeMfa('000000', null));
+        $this->assertMfaFailure('invalid_code', fn() => $this->login->completeMfa('000000', null));
 
         $this->assertSame(1, PendingLogin::fromArray($this->pending() ?? [])->failedAttempts);
         $this->assertSame(1, $this->secondFactor->consumed);
@@ -511,14 +515,14 @@ final class LoginServiceTest extends SessionTestCase
         $this->startPending();
 
         for ($attempt = 1; $attempt <= 4; ++$attempt) {
-            $this->assertMfaFailure('invalid_code', fn () => $this->login->completeMfa('000000', null));
+            $this->assertMfaFailure('invalid_code', fn() => $this->login->completeMfa('000000', null));
             $this->assertTrue($this->login->hasPendingLogin(), "after $attempt wrong codes");
         }
-        $this->assertMfaFailure('invalid_code', fn () => $this->login->completeMfa('000000', null));
+        $this->assertMfaFailure('invalid_code', fn() => $this->login->completeMfa('000000', null));
 
         $this->assertNull($this->pending(), 'Dropped by the failure itself, not by a later read');
         $this->assertFalse($this->login->hasPendingLogin());
-        $this->assertMfaFailure('no_pending_login', fn () => $this->login->completeMfa('123456', null));
+        $this->assertMfaFailure('no_pending_login', fn() => $this->login->completeMfa('123456', null));
         $this->assertSame(5, $this->secondFactor->consumed, 'A valid code after the drop is not even tried');
         $this->assertFalse($this->sessionIsOpen());
     }
@@ -527,7 +531,7 @@ final class LoginServiceTest extends SessionTestCase
     {
         $this->startPending();
         for ($attempt = 1; $attempt <= 4; ++$attempt) {
-            $this->assertMfaFailure('invalid_code', fn () => $this->login->completeMfa('000000', null));
+            $this->assertMfaFailure('invalid_code', fn() => $this->login->completeMfa('000000', null));
         }
 
         $this->assertSame(LoginStep::Done, $this->login->completeMfa('123456', null)->step);
@@ -551,7 +555,7 @@ final class LoginServiceTest extends SessionTestCase
         $data['failed_attempts']                      = PendingLogin::MAX_ATTEMPTS;
         $_SESSION[LoginService::PENDING_SESSION_KEY] = $data;
 
-        $this->assertMfaFailure('no_pending_login', fn () => $this->login->completeMfa('123456', null));
+        $this->assertMfaFailure('no_pending_login', fn() => $this->login->completeMfa('123456', null));
 
         $this->assertSame([], $this->secondFactor->verified);
         $this->assertSame(0, $this->secondFactor->consumed);
@@ -576,7 +580,7 @@ final class LoginServiceTest extends SessionTestCase
         $this->startPending();
         $this->clock->time += 300;
 
-        $this->assertMfaFailure('no_pending_login', fn () => $this->login->completeMfa('123456', null));
+        $this->assertMfaFailure('no_pending_login', fn() => $this->login->completeMfa('123456', null));
 
         $this->assertSame(0, $this->secondFactor->consumed);
         $this->assertNull($this->pending());
@@ -596,7 +600,7 @@ final class LoginServiceTest extends SessionTestCase
         $user = $this->startPending();
         $this->secondFactor->attemptsAllowed = false;
 
-        $this->assertMfaFailure('rate_limited', fn () => $this->login->completeMfa('123456', null));
+        $this->assertMfaFailure('rate_limited', fn() => $this->login->completeMfa('123456', null));
 
         $this->assertSame([], $this->secondFactor->verified, 'The code is not even checked');
         $this->assertTrue($this->login->hasPendingLogin());
@@ -620,8 +624,8 @@ final class LoginServiceTest extends SessionTestCase
     {
         $this->startPending();
 
-        $this->assertMfaFailure('invalid_code', fn () => $this->login->completeMfa($code, null));
-        $this->assertMfaFailure('invalid_code', fn () => $this->login->completeMfa(null, $code));
+        $this->assertMfaFailure('invalid_code', fn() => $this->login->completeMfa($code, null));
+        $this->assertMfaFailure('invalid_code', fn() => $this->login->completeMfa(null, $code));
 
         $this->assertSame([], $this->secondFactor->verified);
         $this->assertSame(2, PendingLogin::fromArray($this->pending() ?? [])->failedAttempts);
@@ -632,7 +636,7 @@ final class LoginServiceTest extends SessionTestCase
         $this->startPending();
         $this->secondFactor->verifyFails = new \RuntimeException('corrupted 2FA configuration');
 
-        $this->assertMfaFailure('invalid_code', fn () => $this->login->completeMfa('123456', null));
+        $this->assertMfaFailure('invalid_code', fn() => $this->login->completeMfa('123456', null));
 
         $this->assertFalse($this->sessionIsOpen());
         $this->assertSame(1, PendingLogin::fromArray($this->pending() ?? [])->failedAttempts);
@@ -644,7 +648,7 @@ final class LoginServiceTest extends SessionTestCase
         $this->startPending();
         $this->policies->policies = [];
 
-        $this->assertRefused('session_failed', fn () => $this->login->completeMfa('123456', null));
+        $this->assertRefused('session_failed', fn() => $this->login->completeMfa('123456', null));
 
         $this->assertFalse($this->sessionIsOpen());
         $this->assertNull($this->pending(), 'The pending login is dropped');
@@ -669,7 +673,7 @@ final class LoginServiceTest extends SessionTestCase
         $user = $this->startPending();
         $DB->update(\User::getTable(), $change, ['id' => $user->getID()]);
 
-        $this->assertRefused($reason, fn () => $this->login->completeMfa('123456', null));
+        $this->assertRefused($reason, fn() => $this->login->completeMfa('123456', null));
 
         $this->assertFalse($this->sessionIsOpen());
         $this->assertNull($this->pending());
@@ -680,9 +684,9 @@ final class LoginServiceTest extends SessionTestCase
         global $DB;
 
         $this->startPending();
-        $DB->delete(Schema::IDENTITIES, [new \Glpi\DBAL\QueryExpression('true')]);
+        $DB->delete(Schema::IDENTITIES, [new QueryExpression('true')]);
 
-        $this->assertRefused('not_linked', fn () => $this->login->completeMfa('123456', null));
+        $this->assertRefused('not_linked', fn() => $this->login->completeMfa('123456', null));
 
         $this->assertFalse($this->sessionIsOpen());
     }
@@ -693,9 +697,9 @@ final class LoginServiceTest extends SessionTestCase
 
         $this->startPending();
         $other = $this->loginUser();
-        $DB->update(Schema::IDENTITIES, ['users_id' => $other->getID()], [new \Glpi\DBAL\QueryExpression('true')]);
+        $DB->update(Schema::IDENTITIES, ['users_id' => $other->getID()], [new QueryExpression('true')]);
 
-        $this->assertRefused('not_linked', fn () => $this->login->completeMfa('123456', null));
+        $this->assertRefused('not_linked', fn() => $this->login->completeMfa('123456', null));
     }
 
     public function testAReplicaRefusesTheSessionAfterTheSecondFactorToo(): void
@@ -703,7 +707,7 @@ final class LoginServiceTest extends SessionTestCase
         $this->startPending();
         $this->compat->replica = true;
 
-        $this->assertRefused('session_failed', fn () => $this->login->completeMfa('123456', null));
+        $this->assertRefused('session_failed', fn() => $this->login->completeMfa('123456', null));
     }
 
     public function testCancellingRemovesThePendingLogin(): void
@@ -713,7 +717,7 @@ final class LoginServiceTest extends SessionTestCase
         $this->login->cancelPendingLogin();
 
         $this->assertFalse($this->login->hasPendingLogin());
-        $this->assertMfaFailure('no_pending_login', fn () => $this->login->completeMfa('123456', null));
+        $this->assertMfaFailure('no_pending_login', fn() => $this->login->completeMfa('123456', null));
     }
 
     public function testThePendingLoginAndTheSessionHoldNoCodeOrSecret(): void
@@ -733,7 +737,7 @@ final class LoginServiceTest extends SessionTestCase
         $this->startPending();
         $this->policies = new FakePolicies($this->policy(['providerId' => self::PROVIDER_ID, 'providerName' => 'Renamed']));
         $login = new LoginService(
-            new \GlpiPlugin\Oidcsso\Identity\AccountResolver($this->clock),
+            new AccountResolver($this->clock),
             $this->registry,
             $this->secondFactor,
             $this->policies,

@@ -24,8 +24,7 @@ final class FakeCoreResponse implements ResponseInterface
         private readonly string $body = '',
         private readonly array $headers = [],
         private readonly ?string $redirectUrl = null,
-    ) {
-    }
+    ) {}
 
     public static function redirect(?string $target, int $status = 302): self
     {
@@ -52,9 +51,7 @@ final class FakeCoreResponse implements ResponseInterface
         throw new \LogicException('not used');
     }
 
-    public function cancel(): void
-    {
-    }
+    public function cancel(): void {}
 
     public function getInfo(?string $type = null): mixed
     {

@@ -32,15 +32,15 @@ final readonly class PendingLogin
     public function __construct(
         public int $usersId,
         public VerifiedIdentity $identity,
-        #[\SensitiveParameter] public string $idToken,   // for id_token_hint after the session opens
+        #[\SensitiveParameter]
+        public string $idToken,   // for id_token_hint after the session opens
         public string $returnTo,
         public LinkMethod $linkMethod,                    // for the GLPI event once the session is open
         public bool $created,
         public int $failedAttempts,
         public int $createdAt,
         public int $expiresAt,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array{users_id:int, identity:array<string,mixed>, id_token:string, return_to:string,

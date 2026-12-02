@@ -42,7 +42,6 @@ final readonly class ProviderPolicy
         public MfaPolicy $mfaPolicy,      // mfa_policy (ADR 006)
         public bool $rpLogout,            // logout_enabled (ADR 009)
         public bool $backchannelLogout,   // backchannel_logout_enabled (ADR 009, ADR 014): checked by the
-                                          // controller before the logout token is validated
-    ) {
-    }
+        // controller before the logout token is validated
+    ) {}
 }

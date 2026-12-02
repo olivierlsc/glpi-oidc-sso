@@ -16,7 +16,8 @@ namespace GlpiPlugin\Oidcsso\Tests\Integration\Identity;
 use GlpiPlugin\Oidcsso\Identity\AccountResolver;
 use GlpiPlugin\Oidcsso\Identity\LoginOutcome;
 use GlpiPlugin\Oidcsso\Identity\LoginService;
-use GlpiPlugin\Oidcsso\Identity\ProviderPolicy;
+use GlpiPlugin\Oidcsso\Identity\LoginStep;
+use GlpiPlugin\Oidcsso\Identity\MfaPolicy;
 use GlpiPlugin\Oidcsso\Identity\SessionRegistry;
 use GlpiPlugin\Oidcsso\Oidc\AuthenticationResult;
 use GlpiPlugin\Oidcsso\Oidc\AuthorizationFlow;
@@ -48,7 +49,7 @@ abstract class SessionTestCase extends IdentityTestCase
     {
         parent::setUp();
         $this->sessionFiles = self::sessionFiles();
-        set_error_handler(static fn (int $level, string $message): bool => str_contains($message, 'headers already sent')
+        set_error_handler(static fn(int $level, string $message): bool => str_contains($message, 'headers already sent')
             || str_contains($message, 'Session ID cannot be regenerated')
             || str_starts_with($message, 'session_'), E_WARNING);
 
@@ -112,10 +113,10 @@ abstract class SessionTestCase extends IdentityTestCase
     protected function openSessionFor(\User $user, string $subject = 'sub-1', ?string $sessionId = null, ?int $authTime = null): string
     {
         $this->link($user, $subject);
-        $policy  = $this->policy(['mfaPolicy' => \GlpiPlugin\Oidcsso\Identity\MfaPolicy::TrustProvider]);
+        $policy  = $this->policy(['mfaPolicy' => MfaPolicy::TrustProvider]);
         $outcome = $this->login->login($this->authResult($this->identity($subject, [], null, $sessionId, $authTime)), $policy);
 
-        $this->assertSame(\GlpiPlugin\Oidcsso\Identity\LoginStep::Done, $outcome->step);
+        $this->assertSame(LoginStep::Done, $outcome->step);
 
         return (string) $_SESSION[LoginService::SESSION_KEY]['session_ref'];
     }

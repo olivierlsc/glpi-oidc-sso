@@ -20,7 +20,6 @@ use GlpiPlugin\Oidcsso\Oidc\Exception\TransportException;
 use GlpiPlugin\Oidcsso\Oidc\Jose\JwtVerifier;
 use GlpiPlugin\Oidcsso\Tests\Fixtures\Oidc\ExpectsReasons;
 use GlpiPlugin\Oidcsso\Tests\Fixtures\Oidc\FakeOp;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /** OidcClient::startAuthorization() and buildEndSessionUrl(). */
@@ -101,7 +100,7 @@ final class AuthorizationRequestTest extends TestCase
         foreach ([['plain'], []] as $methods) {
             $op = new FakeOp(['code_challenge_methods_supported' => $methods]);
 
-            $this->assertReason(ConfigurationException::class, 'pkce_s256_unsupported', fn () => $op->start());
+            $this->assertReason(ConfigurationException::class, 'pkce_s256_unsupported', fn() => $op->start());
             $this->assertSame([], $op->flows->flows);
         }
     }
@@ -117,7 +116,7 @@ final class AuthorizationRequestTest extends TestCase
         foreach ([['private_key_jwt'], ['none'], []] as $methods) {
             $op = new FakeOp(['token_endpoint_auth_methods_supported' => $methods]);
 
-            $this->assertReason(ConfigurationException::class, 'no_client_auth_method', fn () => $op->start());
+            $this->assertReason(ConfigurationException::class, 'no_client_auth_method', fn() => $op->start());
         }
     }
 
@@ -125,13 +124,13 @@ final class AuthorizationRequestTest extends TestCase
     {
         $op = new FakeOp([], ['allowedAlgorithms' => ['HS256', 'none', 'PS512']]);
 
-        $this->assertReason(ConfigurationException::class, 'alg_unsupported', fn () => $op->start());
+        $this->assertReason(ConfigurationException::class, 'alg_unsupported', fn() => $op->start());
         $this->assertSame([], $op->http->requests, 'Fails before the discovery');
     }
 
     public function testNoVerificationLibraryIsReportedAsSuch(): void
     {
-        $verifier = new class () implements JwtVerifier {
+        $verifier = new class implements JwtVerifier {
             public function supportedAlgorithms(): array
             {
                 return [];
@@ -144,7 +143,7 @@ final class AuthorizationRequestTest extends TestCase
         };
         $op = new FakeOp([], [], $verifier);
 
-        $this->assertReason(ConfigurationException::class, 'jose_unavailable', fn () => $op->start());
+        $this->assertReason(ConfigurationException::class, 'jose_unavailable', fn() => $op->start());
     }
 
     public function testADiscoveryFailureFailsTheRequest(): void
@@ -152,7 +151,7 @@ final class AuthorizationRequestTest extends TestCase
         $op = new FakeOp();
         $op->http->fail(FakeOp::DISCOVERY, TransportException::TIMEOUT);
 
-        $this->assertReason(TransportException::class, 'timeout', fn () => $op->start());
+        $this->assertReason(TransportException::class, 'timeout', fn() => $op->start());
         $this->assertSame([], $op->flows->flows);
     }
 
@@ -206,6 +205,6 @@ final class AuthorizationRequestTest extends TestCase
         $op = new FakeOp();
         $op->http->fail(FakeOp::DISCOVERY);
 
-        $this->assertReason(TransportException::class, 'connect_failed', fn () => $op->client->buildEndSessionUrl($op->config, 'x'));
+        $this->assertReason(TransportException::class, 'connect_failed', fn() => $op->client->buildEndSessionUrl($op->config, 'x'));
     }
 }

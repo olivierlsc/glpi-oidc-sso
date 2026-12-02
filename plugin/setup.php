@@ -11,6 +11,8 @@
 
 use Composer\InstalledVersions;
 use Glpi\Plugin\Hooks;
+use GlpiPlugin\Oidcsso\Bootstrap;
+use GlpiPlugin\Oidcsso\Provider;
 
 // Replaced by `make package` from the git tags: keep the "dev" value here.
 define('PLUGIN_OIDCSSO_VERSION', 'dev');
@@ -24,7 +26,7 @@ define('PLUGIN_OIDCSSO_MIN_PHP', '8.2');
 function plugin_oidcsso_boot(): void
 {
     // Redirect URI and back-channel logout endpoint: served without a session (ADR 010).
-    \GlpiPlugin\Oidcsso\Bootstrap::onBoot();
+    Bootstrap::onBoot();
 }
 
 /**
@@ -45,25 +47,27 @@ function plugin_init_oidcsso(): void
     $PLUGIN_HOOKS[Hooks::SECURED_FIELDS]['oidcsso'] = ['glpi_plugin_oidcsso_providers.client_secret'];
 
     // OIDC claims usable as criteria of the GLPI authorization rules (see hook.php).
-    $PLUGIN_HOOKS[Hooks::USE_RULES]['oidcsso'] = [\RuleRight::class];
+    $PLUGIN_HOOKS[Hooks::USE_RULES]['oidcsso'] = [RuleRight::class];
 
     // "Sign in with ..." links inside the core login form, and the automatic redirection (ADR 008).
-    $PLUGIN_HOOKS[Hooks::DISPLAY_LOGIN]['oidcsso']                 = [\GlpiPlugin\Oidcsso\Provider::class, 'displayLoginButtons'];
+    $PLUGIN_HOOKS[Hooks::DISPLAY_LOGIN]['oidcsso']                 = [Provider::class, 'displayLoginButtons'];
     $PLUGIN_HOOKS[Hooks::ADD_CSS_ANONYMOUS_PAGE]['oidcsso']        = ['css/oidcsso.css'];
     $PLUGIN_HOOKS[Hooks::ADD_JAVASCRIPT_ANONYMOUS_PAGE]['oidcsso'] = ['js/auto-redirect.js'];
 
     // Administrators ("config" right) manage the identity providers from the Setup menu.
-    if (Session::getLoginUserID() && Session::haveRight('config', READ)) {
-        $PLUGIN_HOOKS[Hooks::MENU_TOADD]['oidcsso']  = ['config' => \GlpiPlugin\Oidcsso\Provider::class];
+    if (Session::getLoginUserID() && Session::haveRight(Config::$rightname, READ)) {
+        $PLUGIN_HOOKS[Hooks::MENU_TOADD]['oidcsso']  = ['config' => Provider::class];
         $PLUGIN_HOOKS[Hooks::CONFIG_PAGE]['oidcsso'] = 'front/provider.php';
     }
 
     // Revocation of the OIDC session, RP-initiated logout.
-    \GlpiPlugin\Oidcsso\Bootstrap::onInit();
+    Bootstrap::onInit();
 }
 
 /**
  * Name, version and requirements of the plugin.
+ *
+ * @return array<string, mixed>
  */
 function plugin_version_oidcsso(): array
 {

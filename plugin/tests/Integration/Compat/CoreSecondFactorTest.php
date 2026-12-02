@@ -13,10 +13,10 @@ declare(strict_types=1);
 
 namespace GlpiPlugin\Oidcsso\Tests\Integration\Compat;
 
+use Glpi\Security\TOTPManager;
 use GlpiPlugin\Oidcsso\Compat\CoreSecondFactor;
 use GlpiPlugin\Oidcsso\Identity\Port\SecondFactor;
 use GlpiPlugin\Oidcsso\Tests\Integration\IntegrationTestCase;
-use Glpi\Security\TOTPManager;
 
 /**
  * Second factor adapter on the core TOTPManager. The rate limiter lives in the GLPI cache, outside

@@ -15,6 +15,7 @@ namespace GlpiPlugin\Oidcsso\Tests\Integration\Identity;
 
 use GlpiPlugin\Oidcsso\Identity\AccountResolver;
 use GlpiPlugin\Oidcsso\Identity\Exception\AccountRefusedException;
+use GlpiPlugin\Oidcsso\Identity\Internal\IdentityLinks;
 use GlpiPlugin\Oidcsso\Identity\LinkMethod;
 use GlpiPlugin\Oidcsso\Identity\ResolvedAccount;
 use GlpiPlugin\Oidcsso\Install\Schema;
@@ -114,7 +115,7 @@ final class AccountResolverTest extends IdentityTestCase
     {
         global $DB;
 
-        $row = $DB->request(['SELECT' => ['link_method'], 'FROM' => Schema::IDENTITIES, 'WHERE' => ['identity_hash' => \GlpiPlugin\Oidcsso\Identity\Internal\IdentityLinks::identityHash(self::ISSUER, $subject)]])->current();
+        $row = $DB->request(['SELECT' => ['link_method'], 'FROM' => Schema::IDENTITIES, 'WHERE' => ['identity_hash' => IdentityLinks::identityHash(self::ISSUER, $subject)]])->current();
 
         return is_array($row) ? (string) $row['link_method'] : null;
     }
@@ -529,8 +530,8 @@ final class AccountResolverTest extends IdentityTestCase
         global $DB;
 
         $DB->insert(Schema::IDENTITIES, [
-            'identity_hash' => \GlpiPlugin\Oidcsso\Identity\Internal\IdentityLinks::identityHash(self::ISSUER, 'sub-1'), 'issuer' => self::ISSUER, 'sub' => 'sub-1',
-            'providers_id' => self::PROVIDER_ID, 'users_id' => 987654321, 'issuer_hash' => \GlpiPlugin\Oidcsso\Identity\Internal\IdentityLinks::issuerHash(self::ISSUER),
+            'identity_hash' => IdentityLinks::identityHash(self::ISSUER, 'sub-1'), 'issuer' => self::ISSUER, 'sub' => 'sub-1',
+            'providers_id' => self::PROVIDER_ID, 'users_id' => 987654321, 'issuer_hash' => IdentityLinks::issuerHash(self::ISSUER),
             'link_method' => 'username',
         ]);
 

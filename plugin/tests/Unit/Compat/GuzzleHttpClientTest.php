@@ -17,6 +17,7 @@ use GlpiPlugin\Oidcsso\Compat\GuzzleHttpClient;
 use GlpiPlugin\Oidcsso\Oidc\Exception\TransportException;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -68,12 +69,12 @@ final class GuzzleHttpClientTest extends TestCase
                 $next = $next($request, $options);
             }
             if ($next instanceof \Throwable) {
-                return \GuzzleHttp\Promise\Create::rejectionFor($next);
+                return Create::rejectionFor($next);
             }
             // Like a real transport, write the body to the sink.
             $options['sink']->write((string) $next->getBody());
 
-            return \GuzzleHttp\Promise\Create::promiseFor($next);
+            return Create::promiseFor($next);
         });
     }
 
@@ -151,7 +152,7 @@ final class GuzzleHttpClientTest extends TestCase
     {
         $adapter = $this->adapter(new Response($status, ['Location' => 'https://op.example.org/next']));
 
-        $this->assertFails('http_redirect', fn () => $adapter->postForm(self::URL, ['code' => 'x']));
+        $this->assertFails('http_redirect', fn() => $adapter->postForm(self::URL, ['code' => 'x']));
         $this->assertCount(1, $this->sent);
     }
 
@@ -173,7 +174,7 @@ final class GuzzleHttpClientTest extends TestCase
     {
         $adapter = $this->adapter(...array_fill(0, 4, new Response(302, ['Location' => '/again'])));
 
-        $this->assertFails('http_redirect', fn () => $adapter->get(self::URL));
+        $this->assertFails('http_redirect', fn() => $adapter->get(self::URL));
         $this->assertCount(4, $this->sent);
     }
 
@@ -193,7 +194,7 @@ final class GuzzleHttpClientTest extends TestCase
     {
         $adapter = $this->adapter(new Response(302, $headers));
 
-        $this->assertFails('http_redirect', fn () => $adapter->get(self::URL));
+        $this->assertFails('http_redirect', fn() => $adapter->get(self::URL));
         $this->assertCount(1, $this->sent);
     }
 
@@ -201,8 +202,8 @@ final class GuzzleHttpClientTest extends TestCase
     {
         $adapter = $this->adapter();
 
-        $this->assertFails('connect_failed', fn () => $adapter->get('file:///etc/passwd'));
-        $this->assertFails('connect_failed', fn () => $adapter->postForm('/token', []));
+        $this->assertFails('connect_failed', fn() => $adapter->get('file:///etc/passwd'));
+        $this->assertFails('connect_failed', fn() => $adapter->postForm('/token', []));
         $this->assertSame([], $this->sent);
     }
 
@@ -218,8 +219,8 @@ final class GuzzleHttpClientTest extends TestCase
         $big     = new Response(200, [], str_repeat('a', 1048577));
         $adapter = $this->adapter($big, $big);
 
-        $this->assertFails('too_large', fn () => $adapter->get(self::URL));
-        $this->assertFails('too_large', fn () => $adapter->postForm(self::URL, []));
+        $this->assertFails('too_large', fn() => $adapter->get(self::URL));
+        $this->assertFails('too_large', fn() => $adapter->postForm(self::URL, []));
     }
 
     public function testTheSinkStopsTheTransferAtTheFirstByteTooMany(): void
@@ -232,7 +233,7 @@ final class GuzzleHttpClientTest extends TestCase
             return new RequestException('Failed writing received data', $request);
         });
 
-        $this->assertFails('too_large', fn () => $adapter->get(self::URL));
+        $this->assertFails('too_large', fn() => $adapter->get(self::URL));
         // A short write is what makes cURL abort.
         $this->assertSame([1048576, 0], $written);
     }
@@ -262,21 +263,21 @@ final class GuzzleHttpClientTest extends TestCase
     {
         $context = $errno === 0 ? [] : ['errno' => $errno];
         $adapter = $this->adapter(
-            static fn (RequestInterface $r) => new ConnectException('failure', $r, null, $context),
-            static fn (RequestInterface $r) => new RequestException('failure', $r, null, null, $context),
+            static fn(RequestInterface $r) => new ConnectException('failure', $r, null, $context),
+            static fn(RequestInterface $r) => new RequestException('failure', $r, null, null, $context),
         );
 
-        $this->assertFails($reason, fn () => $adapter->get(self::URL));
-        $this->assertFails($reason, fn () => $adapter->postForm(self::URL, []));
+        $this->assertFails($reason, fn() => $adapter->get(self::URL));
+        $this->assertFails($reason, fn() => $adapter->postForm(self::URL, []));
     }
 
     public function testAFailureCarriesNoCredentialAndNoCause(): void
     {
         $adapter = $this->adapter(
-            static fn (RequestInterface $r) => new ConnectException('secret-code secret-token', $r, null, ['errno' => 7]),
+            static fn(RequestInterface $r) => new ConnectException('secret-code secret-token', $r, null, ['errno' => 7]),
         );
 
-        $e = $this->assertFails('connect_failed', fn () => $adapter->postForm(
+        $e = $this->assertFails('connect_failed', fn() => $adapter->postForm(
             'https://op.example.org/token?q=secret-query',
             ['code' => 'secret-code'],
             ['Authorization' => 'Bearer secret-token'],

@@ -105,7 +105,11 @@ final class MfaController extends AbstractController
         }
     }
 
-    /** A posted code as a string, or null when absent, empty or not a string. */
+    /**
+     * A posted code as a string, or null when absent, empty or not a string.
+     *
+     * @param array<mixed> $form
+     */
     private static function code(array $form, string $name): ?string
     {
         $value = $form[$name] ?? null;

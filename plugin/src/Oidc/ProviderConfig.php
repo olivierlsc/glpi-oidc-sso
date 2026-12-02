@@ -31,15 +31,15 @@ final readonly class ProviderConfig
         public int $id,
         public string $issuer,
         public string $clientId,
-        #[\SensitiveParameter] public string $clientSecret,
+        #[\SensitiveParameter]
+        public string $clientSecret,
         public array $scopes,
         public array $allowedAlgorithms,
         public int $clockSkew,
         public string $redirectUri,
         public string $postLogoutRedirectUri,
         public bool $allowInsecureHttp,
-    ) {
-    }
+    ) {}
 
     /** Keeps the client secret out of var_dump() and print_r() output. */
     public function __debugInfo(): array

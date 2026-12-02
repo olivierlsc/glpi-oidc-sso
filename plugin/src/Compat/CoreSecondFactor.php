@@ -41,8 +41,9 @@ final class CoreSecondFactor implements SecondFactor
 
     public function consumeAttempt(int $usersId): bool
     {
-        // The core rate limiter does not exist in the first GLPI 11.0 releases.
-        if (!method_exists($this->totp, 'checkMFARateLimit')) {
+        // The core rate limiter does not exist in the first GLPI 11.0 releases (absent in 11.0.0 and
+        // 11.0.5): the analysed versions always have it.
+        if (!method_exists($this->totp, 'checkMFARateLimit')) { // @phpstan-ignore function.alreadyNarrowedType
             return true;
         }
         try {
@@ -67,7 +68,8 @@ final class CoreSecondFactor implements SecondFactor
 
     public function clearFailures(int $usersId): void
     {
-        if (method_exists($this->totp, 'clearMFAFailures')) {
+        // Same as checkMFARateLimit(): absent in the first GLPI 11.0 releases.
+        if (method_exists($this->totp, 'clearMFAFailures')) { // @phpstan-ignore function.alreadyNarrowedType
             $this->totp->clearMFAFailures($usersId);
         }
     }

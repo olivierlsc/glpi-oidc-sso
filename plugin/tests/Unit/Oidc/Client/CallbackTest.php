@@ -15,15 +15,20 @@ namespace GlpiPlugin\Oidcsso\Tests\Unit\Oidc\Client;
 
 use GlpiPlugin\Oidcsso\Oidc\AuthorizationFlow;
 use GlpiPlugin\Oidcsso\Oidc\Exception\AuthorizationResponseException;
+use GlpiPlugin\Oidcsso\Oidc\Exception\ConfigurationException;
 use GlpiPlugin\Oidcsso\Oidc\Exception\InvalidStateException;
 use GlpiPlugin\Oidcsso\Oidc\Exception\IssuerMismatchException;
+use GlpiPlugin\Oidcsso\Oidc\Exception\OidcException;
 use GlpiPlugin\Oidcsso\Oidc\Exception\ProviderErrorException;
 use GlpiPlugin\Oidcsso\Oidc\Exception\TokenEndpointException;
 use GlpiPlugin\Oidcsso\Oidc\Exception\TransportException;
 use GlpiPlugin\Oidcsso\Oidc\Exception\UnknownProviderException;
 use GlpiPlugin\Oidcsso\Oidc\Port\HttpResponse;
+use GlpiPlugin\Oidcsso\Oidc\Port\ProviderResolver;
+use GlpiPlugin\Oidcsso\Oidc\ProviderConfig;
 use GlpiPlugin\Oidcsso\Tests\Fixtures\Oidc\ExpectsReasons;
 use GlpiPlugin\Oidcsso\Tests\Fixtures\Oidc\FakeOp;
+use GlpiPlugin\Oidcsso\Tests\Fixtures\Oidc\Jwt;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -70,7 +75,7 @@ final class CallbackTest extends TestCase
             $query['state'] = $state;
         }
 
-        $this->assertReason(InvalidStateException::class, 'state_missing', fn () => $op->client->completeAuthorization($query, $op->resolver()));
+        $this->assertReason(InvalidStateException::class, 'state_missing', fn() => $op->client->completeAuthorization($query, $op->resolver()));
 
         $this->assertCount(1, $op->flows->flows, 'The pending flow is not consumed by a request without state');
         $this->assertCount($requests, $op->http->requests);
@@ -80,18 +85,18 @@ final class CallbackTest extends TestCase
     {
         $op = new FakeOp();
 
-        $this->assertReason(InvalidStateException::class, 'state_missing', fn () => $op->client->completeAuthorization(['code' => 'x'], $op->resolver()));
+        $this->assertReason(InvalidStateException::class, 'state_missing', fn() => $op->client->completeAuthorization(['code' => 'x'], $op->resolver()));
     }
 
     /** @return iterable<string,array{\Closure(string):string}> */
     public static function wrongStates(): iterable
     {
-        yield 'invented' => [static fn (string $state): string => 'invented-state'];
-        yield 'one character changed' => [static fn (string $state): string => substr($state, 0, -1) . ($state[-1] === 'A' ? 'B' : 'A')];
-        yield 'truncated' => [static fn (string $state): string => substr($state, 0, 20)];
-        yield 'extended' => [static fn (string $state): string => $state . 'x'];
-        yield 'upper case' => [static fn (string $state): string => strtoupper($state)];
-        yield 'hash of the state' => [static fn (string $state): string => hash('sha256', $state)];
+        yield 'invented' => [static fn(string $state): string => 'invented-state'];
+        yield 'one character changed' => [static fn(string $state): string => substr($state, 0, -1) . ($state[-1] === 'A' ? 'B' : 'A')];
+        yield 'truncated' => [static fn(string $state): string => substr($state, 0, 20)];
+        yield 'extended' => [static fn(string $state): string => $state . 'x'];
+        yield 'upper case' => [static fn(string $state): string => strtoupper($state)];
+        yield 'hash of the state' => [static fn(string $state): string => hash('sha256', $state)];
     }
 
     /** @param \Closure(string):string $forge */
@@ -102,9 +107,9 @@ final class CallbackTest extends TestCase
         $started = $op->start();
         $op->serveToken($started);
 
-        $this->assertReason(InvalidStateException::class, 'state_unknown', fn () => $op->complete($started, ['state' => $forge($started['state'])]));
+        $this->assertReason(InvalidStateException::class, 'state_unknown', fn() => $op->complete($started, ['state' => $forge($started['state'])]));
 
-        $this->assertSame([], array_filter($op->http->requests, static fn (array $r): bool => $r['url'] === FakeOp::TOKEN), 'No code is exchanged');
+        $this->assertSame([], array_filter($op->http->requests, static fn(array $r): bool => $r['url'] === FakeOp::TOKEN), 'No code is exchanged');
         $this->assertCount(1, $op->flows->flows, 'The real flow stays available to its own browser');
     }
 
@@ -116,16 +121,16 @@ final class CallbackTest extends TestCase
 
         $op->complete($started);
 
-        $this->assertReason(InvalidStateException::class, 'state_unknown', fn () => $op->complete($started));
+        $this->assertReason(InvalidStateException::class, 'state_unknown', fn() => $op->complete($started));
         $this->assertSame(1, $op->http->count(FakeOp::TOKEN), 'The code is exchanged once');
     }
 
     /** @return iterable<string,array{\Closure(FakeOp,array<string,mixed>):void}> */
     public static function failingCallbacks(): iterable
     {
-        yield 'issuer mismatch' => [static fn (FakeOp $op, array $s) => $op->complete($s, ['iss' => 'https://evil.example.org'])];
-        yield 'provider error' => [static fn (FakeOp $op, array $s) => $op->complete($s, ['error' => 'access_denied', 'code' => null])];
-        yield 'no code' => [static fn (FakeOp $op, array $s) => $op->complete($s, ['code' => null])];
+        yield 'issuer mismatch' => [static fn(FakeOp $op, array $s) => $op->complete($s, ['iss' => 'https://evil.example.org'])];
+        yield 'provider error' => [static fn(FakeOp $op, array $s) => $op->complete($s, ['error' => 'access_denied', 'code' => null])];
+        yield 'no code' => [static fn(FakeOp $op, array $s) => $op->complete($s, ['code' => null])];
         yield 'token endpoint refusal' => [static function (FakeOp $op, array $s): void {
             $op->http->json(FakeOp::TOKEN, ['error' => 'invalid_grant'], 400);
             $op->complete($s);
@@ -146,11 +151,11 @@ final class CallbackTest extends TestCase
         try {
             $fail($op, $started);
             $this->fail('The callback must fail.');
-        } catch (\GlpiPlugin\Oidcsso\Oidc\Exception\OidcException) {
+        } catch (OidcException) {
         }
         $op->serveToken($started);
 
-        $this->assertReason(InvalidStateException::class, 'state_unknown', fn () => $op->complete($started));
+        $this->assertReason(InvalidStateException::class, 'state_unknown', fn() => $op->complete($started));
         $this->assertSame([], $op->flows->flows);
     }
 
@@ -170,8 +175,8 @@ final class CallbackTest extends TestCase
         $op->serveToken($started);
         $op->clock->time += $delay;
 
-        $this->assertReason(InvalidStateException::class, 'state_expired', fn () => $op->complete($started));
-        $this->assertReason(InvalidStateException::class, 'state_unknown', fn () => $op->complete($started));
+        $this->assertReason(InvalidStateException::class, 'state_expired', fn() => $op->complete($started));
+        $this->assertReason(InvalidStateException::class, 'state_unknown', fn() => $op->complete($started));
         $this->assertSame(0, $op->http->count(FakeOp::TOKEN), 'No code is exchanged for an expired flow');
     }
 
@@ -180,7 +185,7 @@ final class CallbackTest extends TestCase
         $op      = new FakeOp();
         $started = $op->start();
         $op->clock->time += AuthorizationFlow::LIFETIME - 1;
-        $op->serveToken($started, \GlpiPlugin\Oidcsso\Tests\Fixtures\Oidc\Jwt::sign($op->claims($started, ['iat' => FakeOp::NOW, 'exp' => FakeOp::NOW + 900]), $op->key));
+        $op->serveToken($started, Jwt::sign($op->claims($started, ['iat' => FakeOp::NOW, 'exp' => FakeOp::NOW + 900]), $op->key));
 
         $this->assertSame('user-1', $op->complete($started)->identity->subject);
     }
@@ -193,25 +198,23 @@ final class CallbackTest extends TestCase
         $flow    = $op->flows->flows[$hash];
         $op->flows->flows[$hash] = new AuthorizationFlow(99, $flow->nonce, $flow->codeVerifier, '', $flow->createdAt, $flow->expiresAt);
 
-        $this->assertReason(UnknownProviderException::class, 'unknown_provider', fn () => $op->complete($started));
+        $this->assertReason(UnknownProviderException::class, 'unknown_provider', fn() => $op->complete($started));
     }
 
     public function testAResolverThatReturnsAnotherProviderIsRefused(): void
     {
         $op      = new FakeOp();
         $started = $op->start();
-        $resolver = new class ($op->config) implements \GlpiPlugin\Oidcsso\Oidc\Port\ProviderResolver {
-            public function __construct(private readonly \GlpiPlugin\Oidcsso\Oidc\ProviderConfig $config)
-            {
-            }
+        $resolver = new class ($op->config) implements ProviderResolver {
+            public function __construct(private readonly ProviderConfig $config) {}
 
-            public function get(int $providerId): \GlpiPlugin\Oidcsso\Oidc\ProviderConfig
+            public function get(int $providerId): ProviderConfig
             {
-                return new \GlpiPlugin\Oidcsso\Oidc\ProviderConfig(...array_merge(get_object_vars($this->config), ['id' => 8]));
+                return new ProviderConfig(...array_merge(get_object_vars($this->config), ['id' => 8]));
             }
         };
 
-        $this->assertReason(UnknownProviderException::class, 'unknown_provider', fn () => $op->client->completeAuthorization($op->callback($started), $resolver));
+        $this->assertReason(UnknownProviderException::class, 'unknown_provider', fn() => $op->client->completeAuthorization($op->callback($started), $resolver));
     }
 
     // --- RFC 9207 issuer ---------------------------------------------------------------------
@@ -235,7 +238,7 @@ final class CallbackTest extends TestCase
             $started = $op->start();
             $op->serveToken($started);
 
-            $this->assertReason(IssuerMismatchException::class, 'iss_mismatch', fn () => $op->complete($started, ['iss' => $iss]));
+            $this->assertReason(IssuerMismatchException::class, 'iss_mismatch', fn() => $op->complete($started, ['iss' => $iss]));
             $this->assertSame(0, $op->http->count(FakeOp::TOKEN), 'The code is not sent to the token endpoint');
         }
     }
@@ -246,7 +249,7 @@ final class CallbackTest extends TestCase
         $started = $op->start();
         $op->serveToken($started);
 
-        $this->assertReason(IssuerMismatchException::class, 'iss_missing', fn () => $op->complete($started));
+        $this->assertReason(IssuerMismatchException::class, 'iss_missing', fn() => $op->complete($started));
     }
 
     public function testAnIssuerIsOptionalWhenTheProviderDoesNotAdvertiseIt(): void
@@ -267,7 +270,7 @@ final class CallbackTest extends TestCase
         $op      = new FakeOp();
         $started = $op->start();
 
-        $this->assertReason(IssuerMismatchException::class, 'iss_mismatch', fn () => $op->complete($started, ['iss' => 'https://evil.example.org', 'error' => 'access_denied']));
+        $this->assertReason(IssuerMismatchException::class, 'iss_mismatch', fn() => $op->complete($started, ['iss' => 'https://evil.example.org', 'error' => 'access_denied']));
     }
 
     // --- error and code ----------------------------------------------------------------------
@@ -293,7 +296,7 @@ final class CallbackTest extends TestCase
         $op      = new FakeOp();
         $started = $op->start();
 
-        $e = $this->assertReason(ProviderErrorException::class, 'op_error', fn () => $op->complete($started, [
+        $e = $this->assertReason(ProviderErrorException::class, 'op_error', fn() => $op->complete($started, [
             'error' => $error, 'error_description' => 'description-canary', 'error_uri' => 'https://evil.example.org/', 'code' => FakeOp::CODE,
         ]));
 
@@ -321,7 +324,7 @@ final class CallbackTest extends TestCase
         $op      = new FakeOp();
         $started = $op->start();
 
-        $this->assertReason(AuthorizationResponseException::class, 'code_missing', fn () => $op->complete($started, ['code' => $code]));
+        $this->assertReason(AuthorizationResponseException::class, 'code_missing', fn() => $op->complete($started, ['code' => $code]));
         $this->assertSame(0, $op->http->count(FakeOp::TOKEN));
     }
 
@@ -396,7 +399,7 @@ final class CallbackTest extends TestCase
         $started = $op->start();
         $op->http->json(FakeOp::TOKEN, ['error' => 'invalid_grant', 'error_description' => 'description-canary'], $status);
 
-        $e = $this->assertReason(TokenEndpointException::class, 'token_http_' . $status, fn () => $op->complete($started));
+        $e = $this->assertReason(TokenEndpointException::class, 'token_http_' . $status, fn() => $op->complete($started));
 
         $this->assertStringNotContainsString('description-canary', $e->getMessage() . $op->logger->text(), 'The body is never quoted');
         $this->assertStringContainsString('invalid_grant', $op->logger->text(), 'The sanitised OAuth error is logged');
@@ -408,7 +411,7 @@ final class CallbackTest extends TestCase
         $started = $op->start();
         $op->http->json(FakeOp::TOKEN, ['error' => "x\nforged <b>line</b>"], 400);
 
-        $this->assertReason(TokenEndpointException::class, 'token_http_400', fn () => $op->complete($started));
+        $this->assertReason(TokenEndpointException::class, 'token_http_400', fn() => $op->complete($started));
 
         $this->assertStringContainsString('unrecognized', $op->logger->text());
         $this->assertStringNotContainsString('forged', $op->logger->text());
@@ -431,7 +434,7 @@ final class CallbackTest extends TestCase
         $started = $op->start();
         $op->http->json(FakeOp::TOKEN, $body);
 
-        $this->assertReason(TokenEndpointException::class, 'token_invalid_json', fn () => $op->complete($started));
+        $this->assertReason(TokenEndpointException::class, 'token_invalid_json', fn() => $op->complete($started));
     }
 
     /** @return iterable<string,array{array<string,mixed>,string}> */
@@ -458,7 +461,7 @@ final class CallbackTest extends TestCase
         $started = $op->start();
         $op->serveToken($started, null, $response);
 
-        $this->assertReason(TokenEndpointException::class, $reason, fn () => $op->complete($started));
+        $this->assertReason(TokenEndpointException::class, $reason, fn() => $op->complete($started));
     }
 
     /** @return iterable<string,array{string}> */
@@ -486,7 +489,7 @@ final class CallbackTest extends TestCase
             $started = $op->start();
             $op->http->fail(FakeOp::TOKEN, $reason);
 
-            $this->assertReason(TransportException::class, $reason, fn () => $op->complete($started));
+            $this->assertReason(TransportException::class, $reason, fn() => $op->complete($started));
         }
     }
 
@@ -497,7 +500,7 @@ final class CallbackTest extends TestCase
         $op->cache->clear();
         $op->http->fail(FakeOp::DISCOVERY);
 
-        $this->assertReason(TransportException::class, 'connect_failed', fn () => $op->complete($started));
+        $this->assertReason(TransportException::class, 'connect_failed', fn() => $op->complete($started));
         $this->assertSame([], $op->flows->flows);
     }
 
@@ -507,9 +510,9 @@ final class CallbackTest extends TestCase
             $op      = new FakeOp();
             $started = $op->start();
             $op->serveToken($started);
-            $op->http->route(FakeOp::JWKS, static fn (): HttpResponse => new HttpResponse($status, [], $body));
+            $op->http->route(FakeOp::JWKS, static fn(): HttpResponse => new HttpResponse($status, [], $body));
 
-            $this->assertReason(\GlpiPlugin\Oidcsso\Oidc\Exception\ConfigurationException::class, $reason, fn () => $op->complete($started));
+            $this->assertReason(ConfigurationException::class, $reason, fn() => $op->complete($started));
         }
     }
 }

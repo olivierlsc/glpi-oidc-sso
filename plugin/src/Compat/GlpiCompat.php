@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace GlpiPlugin\Oidcsso\Compat;
 
+use Glpi\Exception\Http\AccessDeniedHttpException;
+use Glpi\Exception\RedirectException;
 use GlpiPlugin\Oidcsso\Oidc\Port\HttpClient;
 
 /**
@@ -37,8 +39,8 @@ interface GlpiCompat
     /**
      * Auth::redirectIfAuthenticated(), which only accepts GLPI-internal targets.
      *
-     * @throws \Glpi\Exception\RedirectException when a user is logged in
-     * @throws \Glpi\Exception\Http\AccessDeniedHttpException when no user is logged in
+     * @throws RedirectException when a user is logged in
+     * @throws AccessDeniedHttpException when no user is logged in
      */
     public function redirectAfterLogin(string $returnTo): never;
 
@@ -68,7 +70,7 @@ interface GlpiCompat
      *
      * @param class-string<\CommonGLPI> $itemtype
      *
-     * @throws \Glpi\Exception\RedirectException when a re-authentication is needed (GLPI 12)
+     * @throws RedirectException when a re-authentication is needed (GLPI 12)
      */
     public function checkReAuthentication(string $itemtype): void;
 }

@@ -124,7 +124,7 @@ final class DbReplayStoreTest extends IntegrationTestCase
         global $DB;
 
         $real = $DB;
-        $DB   = new class () {
+        $DB   = new class {
             public function delete(string $table, array $where): bool
             {
                 return true;

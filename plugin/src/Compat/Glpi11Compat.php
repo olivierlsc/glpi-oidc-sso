@@ -46,6 +46,14 @@ final class Glpi11Compat extends AbstractGlpiCompat
         return \Session::getNewCSRFToken();
     }
 
+    public function isReplica(): bool
+    {
+        global $DB;
+
+        // isReplica() does not exist on GLPI 11 (11.0.13 src/DBmysql.php).
+        return $DB->isSlave();
+    }
+
     public function checkReAuthentication(string $itemtype): void
     {
         // No re-authentication on GLPI 11.

@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace GlpiPlugin\Oidcsso\Install;
 
 use DisplayPreference;
+use Glpi\DBAL\QuerySubQuery;
 use GlpiPlugin\Oidcsso\Provider;
 use Migration;
 use Rule;
@@ -308,7 +309,7 @@ final class Schema
                 'auths_id'   => 0,
                 'is_deleted' => 0,
                 'OR'         => [['password' => null], ['password' => '']],
-                'NOT'        => ['id' => new \Glpi\DBAL\QuerySubQuery(['SELECT' => 'users_id', 'FROM' => self::IDENTITIES])],
+                'NOT'        => ['id' => new QuerySubQuery(['SELECT' => 'users_id', 'FROM' => self::IDENTITIES])],
             ],
         ]);
         foreach ($users as $row) {

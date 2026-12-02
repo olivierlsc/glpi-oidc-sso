@@ -32,8 +32,7 @@ final class SessionFlowStore implements FlowStore
     public function __construct(
         private readonly ClockInterface $clock,
         private readonly ?LoggerInterface $logger = null,
-    ) {
-    }
+    ) {}
 
     public function save(string $stateHash, AuthorizationFlow $flow): void
     {
@@ -44,7 +43,7 @@ final class SessionFlowStore implements FlowStore
         $now   = $this->clock->now()->getTimestamp();
         $flows = array_filter(
             $flows,
-            static fn (mixed $data): bool => is_array($data)
+            static fn(mixed $data): bool => is_array($data)
                 && is_int($data['expires_at'] ?? null)
                 && $data['expires_at'] > $now,
         );

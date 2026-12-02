@@ -48,7 +48,7 @@ final class FirebaseJwtVerifierTest extends TestCase
     /** @return array{keys:list<array<string,mixed>>} */
     private function jwks(TestKey ...$keys): array
     {
-        return ['keys' => array_map(static fn (TestKey $key): array => $key->jwk(), $keys ?: [TestKey::rsa()])];
+        return ['keys' => array_map(static fn(TestKey $key): array => $key->jwk(), $keys ?: [TestKey::rsa()])];
     }
 
     /**
@@ -57,7 +57,7 @@ final class FirebaseJwtVerifierTest extends TestCase
      */
     private function payload(array $claims = []): array
     {
-        return array_filter($claims + ['iss' => 'https://op.example.org', 'sub' => 'u', 'iat' => self::NOW, 'exp' => self::NOW + 300], static fn (mixed $value): bool => $value !== null);
+        return array_filter($claims + ['iss' => 'https://op.example.org', 'sub' => 'u', 'iat' => self::NOW, 'exp' => self::NOW + 300], static fn(mixed $value): bool => $value !== null);
     }
 
     /** @param list<string> $algorithms */
@@ -96,12 +96,12 @@ final class FirebaseJwtVerifierTest extends TestCase
         $jwt = Jwt::sign(['iat' => 1_000_000_000, 'exp' => 1_000_000_300, 'sub' => 'u'], $this->key);
 
         $this->assertSame('u', $this->verify($jwt, null, ['RS256'], 60, 1_000_000_100)['sub']);
-        $this->rejects('exp', fn () => $this->verify($jwt, null, ['RS256'], 60, time()));
-        $this->rejects('exp', fn () => $this->verify($jwt, null, ['RS256'], 60, 1_000_000_360));
+        $this->rejects('exp', fn() => $this->verify($jwt, null, ['RS256'], 60, time()));
+        $this->rejects('exp', fn() => $this->verify($jwt, null, ['RS256'], 60, 1_000_000_360));
         // And a token issued "after" the wall clock is valid at its own time.
         $future = Jwt::sign(['iat' => self::NOW, 'exp' => self::NOW + 300, 'sub' => 'u'], $this->key);
         $this->assertSame('u', $this->verify($future)['sub']);
-        $this->rejects('iat', fn () => $this->verify($future, null, ['RS256'], 60, self::NOW - 61));
+        $this->rejects('iat', fn() => $this->verify($future, null, ['RS256'], 60, self::NOW - 61));
     }
 
     /** @return iterable<string,array{int,int,?string}> clock skew, now - exp, expected reason */
@@ -122,7 +122,7 @@ final class FirebaseJwtVerifierTest extends TestCase
     public function testTheExpiryUsesTheClockSkewWithinItsBounds(int $skew, int $after, ?string $reason): void
     {
         $jwt  = Jwt::sign(['iat' => self::NOW - 1000, 'exp' => self::NOW, 'sub' => 'u'], $this->key);
-        $call = fn () => $this->verify($jwt, null, ['RS256'], $skew, self::NOW + $after);
+        $call = fn() => $this->verify($jwt, null, ['RS256'], $skew, self::NOW + $after);
 
         if ($reason === null) {
             $this->assertSame('u', $call()['sub']);
@@ -155,7 +155,7 @@ final class FirebaseJwtVerifierTest extends TestCase
     {
         $jwt = Jwt::sign($this->payload($claims), $this->key);
 
-        $this->rejects($reason, fn () => $this->verify($jwt));
+        $this->rejects($reason, fn() => $this->verify($jwt));
     }
 
     public function testFractionalDatesAreAccepted(): void
@@ -205,7 +205,7 @@ final class FirebaseJwtVerifierTest extends TestCase
 
             $this->assertSame('u', $this->verify($jwt, $this->jwks($key), [$algorithm])['sub'], $algorithm);
             // The same token with another signature algorithm announced is refused.
-            $this->rejects('alg', fn () => $this->verify($jwt, $this->jwks($key), array_values(array_diff(['RS256', 'ES256'], [$algorithm]))));
+            $this->rejects('alg', fn() => $this->verify($jwt, $this->jwks($key), array_values(array_diff(['RS256', 'ES256'], [$algorithm]))));
         }
     }
 
@@ -230,27 +230,27 @@ final class FirebaseJwtVerifierTest extends TestCase
         }
         $jwt = $input . '.' . TestKey::b64($key->sign($input));
 
-        $this->rejects($reason, fn () => $this->verify($jwt));
+        $this->rejects($reason, fn() => $this->verify($jwt));
     }
 
     public function testASymmetricAlgorithmIsRefusedEvenWhenTheCallerAllowsIt(): void
     {
         $jwt = Jwt::hmac($this->payload(), $this->key->publicPem(), ['kid' => $this->key->kid]);
 
-        $this->rejects('alg', fn () => $this->verify($jwt, null, ['HS256', 'RS256']));
-        $this->rejects('alg', fn () => $this->verify($jwt, null, ['HS256']));
+        $this->rejects('alg', fn() => $this->verify($jwt, null, ['HS256', 'RS256']));
+        $this->rejects('alg', fn() => $this->verify($jwt, null, ['HS256']));
     }
 
     public function testTheTypeIsCheckedWhenAnExpectationIsGiven(): void
     {
-        $with = fn (?string $typ) => Jwt::sign($this->payload(), $this->key, ['typ' => $typ]);
+        $with = fn(?string $typ) => Jwt::sign($this->payload(), $this->key, ['typ' => $typ]);
 
         $this->assertSame('u', $this->verify($with('JWT'), null, ['RS256'], 60, self::NOW, 'JWT')['sub']);
         $this->assertSame('u', $this->verify($with(null), null, ['RS256'], 60, self::NOW, 'JWT')['sub']);
         $this->assertSame('u', $this->verify($with('logout+jwt'), null, ['RS256'], 60, self::NOW, 'logout+jwt')['sub']);
         $this->assertSame('u', $this->verify($with('JWT'), null, ['RS256'], 60, self::NOW, 'logout+jwt')['sub']);
-        $this->rejects('typ', fn () => $this->verify($with('at+jwt'), null, ['RS256'], 60, self::NOW, 'JWT'));
-        $this->rejects('typ', fn () => $this->verify($with('logout+jwt'), null, ['RS256'], 60, self::NOW, 'JWT'));
+        $this->rejects('typ', fn() => $this->verify($with('at+jwt'), null, ['RS256'], 60, self::NOW, 'JWT'));
+        $this->rejects('typ', fn() => $this->verify($with('logout+jwt'), null, ['RS256'], 60, self::NOW, 'JWT'));
         $this->assertSame('u', $this->verify($with('at+jwt'))['sub'], 'No expectation: the type is not checked');
     }
 
@@ -258,7 +258,7 @@ final class FirebaseJwtVerifierTest extends TestCase
     {
         $jwt = Jwt::sign($this->payload(), $this->key, ['kid' => 'other']);
 
-        $this->assertReason(UnknownKeyIdException::class, 'kid', fn () => $this->verify($jwt));
+        $this->assertReason(UnknownKeyIdException::class, 'kid', fn() => $this->verify($jwt));
     }
 
     public function testAKidIsComparedExactly(): void
@@ -266,7 +266,7 @@ final class FirebaseJwtVerifierTest extends TestCase
         foreach (['RSA-1', 'rsa-1 ', 'rsa-'] as $kid) {
             $jwt = Jwt::sign($this->payload(), $this->key, ['kid' => $kid]);
 
-            $this->assertReason(UnknownKeyIdException::class, 'kid', fn () => $this->verify($jwt));
+            $this->assertReason(UnknownKeyIdException::class, 'kid', fn() => $this->verify($jwt));
         }
     }
 
@@ -275,7 +275,7 @@ final class FirebaseJwtVerifierTest extends TestCase
         $jwt = Jwt::sign($this->payload(), $this->key);
 
         foreach ([[], ['keys' => []], ['keys' => 'x'], ['keys' => [null, 3, 'a']]] as $jwks) {
-            $this->assertReason(UnknownKeyIdException::class, 'kid', fn () => $this->verify($jwt, $jwks));
+            $this->assertReason(UnknownKeyIdException::class, 'kid', fn() => $this->verify($jwt, $jwks));
         }
     }
 
@@ -283,14 +283,14 @@ final class FirebaseJwtVerifierTest extends TestCase
     {
         $jwt = Jwt::sign($this->payload(), TestKey::rsa('attacker'), ['kid' => $this->key->kid]);
 
-        $this->rejects('signature', fn () => $this->verify($jwt));
+        $this->rejects('signature', fn() => $this->verify($jwt));
     }
 
     public function testAnEmptySignatureIsInvalidNotMalformed(): void
     {
         $jwt = Jwt::raw(['alg' => 'RS256', 'kid' => $this->key->kid], $this->payload());
 
-        $this->rejects('signature', fn () => $this->verify($jwt));
+        $this->rejects('signature', fn() => $this->verify($jwt));
     }
 
     public function testTheLogsNeverContainTheToken(): void

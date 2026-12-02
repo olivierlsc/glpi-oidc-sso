@@ -84,8 +84,7 @@ final class OidcClient
         private readonly ReplayStore $replay,
         private readonly JwtVerifier $jwt,
         private readonly ?LoggerInterface $logger = null,
-    ) {
-    }
+    ) {}
 
     /**
      * Discovery with cache (1 h). issuer === configured issuer (Discovery 1.0 §4.3), required
@@ -518,7 +517,8 @@ final class OidcClient
     private function requestTokens(
         ProviderConfig $provider,
         ProviderMetadata $metadata,
-        #[\SensitiveParameter] string $code,
+        #[\SensitiveParameter]
+        string $code,
         AuthorizationFlow $flow,
     ): array {
         $form = [
@@ -588,7 +588,7 @@ final class OidcClient
         }
         $usable = array_values(array_filter(
             $provider->allowedAlgorithms,
-            static fn (mixed $algorithm): bool => is_string($algorithm) && in_array($algorithm, $supported, true),
+            static fn(mixed $algorithm): bool => in_array($algorithm, $supported, true),
         ));
         if ($usable === []) {
             throw new ConfigurationException(ConfigurationException::ALG_UNSUPPORTED, 'None of the allowed algorithms can be verified.');

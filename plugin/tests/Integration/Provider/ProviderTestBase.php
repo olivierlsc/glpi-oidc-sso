@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace GlpiPlugin\Oidcsso\Tests\Integration\Provider;
 
+use Glpi\DBAL\QueryExpression;
 use GlpiPlugin\Oidcsso\Provider;
 use GlpiPlugin\Oidcsso\Tests\Integration\IntegrationTestCase;
 
@@ -31,7 +32,7 @@ abstract class ProviderTestBase extends IntegrationTestCase
         $_SESSION['glpi_currenttime']       = date('Y-m-d H:i:s');
         $_SESSION['MESSAGE_AFTER_REDIRECT'] = [];
         // Rolled back with the transaction: providers of the instance must not interfere.
-        $DB->update(Provider::getTable(), ['is_active' => 0, 'is_auto_redirect' => 0], [new \Glpi\DBAL\QueryExpression('true')]);
+        $DB->update(Provider::getTable(), ['is_active' => 0, 'is_auto_redirect' => 0], [new QueryExpression('true')]);
     }
 
     protected function tearDown(): void

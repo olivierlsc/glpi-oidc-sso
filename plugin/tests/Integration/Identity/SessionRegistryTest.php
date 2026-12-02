@@ -59,7 +59,7 @@ final class SessionRegistryTest extends IdentityTestCase
     /** @param list<string> $references @return list<string> hashes, sorted */
     private function hashes(array $references): array
     {
-        $hashes = array_map(static fn (string $reference): string => hash('sha256', $reference), $references);
+        $hashes = array_map(static fn(string $reference): string => hash('sha256', $reference), $references);
         sort($hashes);
 
         return $hashes;

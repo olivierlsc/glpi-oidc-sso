@@ -67,9 +67,7 @@ final class FirebaseJwtVerifier implements JwtVerifier
 
     private ?bool $available = null;
 
-    public function __construct(private readonly ?LoggerInterface $logger = null)
-    {
-    }
+    public function __construct(private readonly ?LoggerInterface $logger = null) {}
 
     public function supportedAlgorithms(): array
     {
@@ -93,7 +91,8 @@ final class FirebaseJwtVerifier implements JwtVerifier
     }
 
     public function verify(
-        #[\SensitiveParameter] string $jwt,
+        #[\SensitiveParameter]
+        string $jwt,
         array $jwks,
         array $allowedAlgorithms,
         int $clockSkew,

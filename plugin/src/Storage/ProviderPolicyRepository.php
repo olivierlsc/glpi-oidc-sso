@@ -21,9 +21,7 @@ use GlpiPlugin\Oidcsso\Identity\ProviderPolicy;
  */
 final class ProviderPolicyRepository implements PolicyResolver
 {
-    public function __construct(private readonly ProviderRepository $providers)
-    {
-    }
+    public function __construct(private readonly ProviderRepository $providers) {}
 
     public function get(int $providerId): ProviderPolicy
     {

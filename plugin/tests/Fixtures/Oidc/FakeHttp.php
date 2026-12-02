@@ -29,7 +29,7 @@ final class FakeHttp implements HttpClient
     /** Fixed JSON answer. */
     public function json(string $url, mixed $body, int $status = 200, array $headers = ['content-type' => ['application/json']]): void
     {
-        $this->route($url, static fn (): HttpResponse => new HttpResponse($status, $headers, is_string($body) ? $body : json_encode($body, JSON_THROW_ON_ERROR)));
+        $this->route($url, static fn(): HttpResponse => new HttpResponse($status, $headers, is_string($body) ? $body : json_encode($body, JSON_THROW_ON_ERROR)));
     }
 
     /** @param \Closure(string,string,array<string,string>,array<string,string>):(HttpResponse|\Throwable) $handler method, url, form, headers */
@@ -40,7 +40,7 @@ final class FakeHttp implements HttpClient
 
     public function fail(string $url, string $reason = TransportException::CONNECT_FAILED): void
     {
-        $this->route($url, static fn (): \Throwable => new TransportException($reason, 'simulated'));
+        $this->route($url, static fn(): \Throwable => new TransportException($reason, 'simulated'));
     }
 
     public function get(string $url, array $headers = []): HttpResponse
@@ -55,13 +55,13 @@ final class FakeHttp implements HttpClient
 
     public function count(string $url): int
     {
-        return count(array_filter($this->requests, static fn (array $request): bool => $request['url'] === $url));
+        return count(array_filter($this->requests, static fn(array $request): bool => $request['url'] === $url));
     }
 
     /** @return array{method:string,url:string,form:array<string,string>,headers:array<string,string>} */
     public function last(string $url): array
     {
-        $matching = array_values(array_filter($this->requests, static fn (array $request): bool => $request['url'] === $url));
+        $matching = array_values(array_filter($this->requests, static fn(array $request): bool => $request['url'] === $url));
         if ($matching === []) {
             throw new \LogicException("No request to $url.");
         }

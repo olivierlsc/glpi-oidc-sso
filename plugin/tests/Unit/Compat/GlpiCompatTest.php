@@ -19,6 +19,7 @@ use GlpiPlugin\Oidcsso\Compat\Glpi11Compat;
 use GlpiPlugin\Oidcsso\Compat\Glpi12Compat;
 use GlpiPlugin\Oidcsso\Compat\GlpiCompat;
 use GlpiPlugin\Oidcsso\Compat\GuzzleHttpClient;
+use GlpiPlugin\Oidcsso\Provider;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -72,7 +73,7 @@ final class GlpiCompatTest extends TestCase
         $this->assertInstanceOf(GuzzleHttpClient::class, $compat->httpClient());
         $this->assertNull($compat->coreLoginSessionUid());
         $compat->revokeCoreSession('unknown-uid');
-        $compat->checkReAuthentication(\GlpiPlugin\Oidcsso\Provider::class);
+        $compat->checkReAuthentication(Provider::class);
         $this->assertSame($session, $_SESSION ?? [], 'No-op methods must not touch the session');
     }
 
@@ -107,31 +108,30 @@ final class GlpiCompatTest extends TestCase
         yield 'GLPI 12' => [Glpi12Compat::class];
     }
 
-    /** @param class-string<GlpiCompat> $class */
-    #[DataProvider('implementations')]
-    public function testReplicaDetectionUsesTheMethodTheDatabaseOffers(string $class): void
+    public function testGlpi11DetectsAReplicaWithTheOnlyMethodItHas(): void
     {
         global $DB;
 
         foreach ([true, false] as $replica) {
-            // GLPI 11 name only.
             $DB = new class ($replica) {
-                public function __construct(private bool $replica)
-                {
-                }
+                public function __construct(private bool $replica) {}
 
                 public function isSlave(): bool
                 {
                     return $this->replica;
                 }
             };
-            $this->assertSame($replica, (new $class())->isReplica());
+            $this->assertSame($replica, (new Glpi11Compat())->isReplica());
+        }
+    }
 
-            // Where both exist, the deprecated name must not be called.
+    public function testGlpi12NeverCallsTheDeprecatedReplicaMethod(): void
+    {
+        global $DB;
+
+        foreach ([true, false] as $replica) {
             $DB = new class ($replica) {
-                public function __construct(private bool $replica)
-                {
-                }
+                public function __construct(private bool $replica) {}
 
                 public function isReplica(): bool
                 {
@@ -143,7 +143,7 @@ final class GlpiCompatTest extends TestCase
                     throw new \LogicException('deprecated method called');
                 }
             };
-            $this->assertSame($replica, (new $class())->isReplica());
+            $this->assertSame($replica, (new Glpi12Compat())->isReplica());
         }
     }
 
@@ -196,7 +196,7 @@ final class GlpiCompatTest extends TestCase
             $name = \Auth::getRememberMeCookieName();
         }
         // The test runner has already written output: only that setcookie() warning is expected.
-        set_error_handler(static fn (int $level, string $message): bool => str_contains($message, 'headers already sent'), E_WARNING);
+        set_error_handler(static fn(int $level, string $message): bool => str_contains($message, 'headers already sent'), E_WARNING);
         try {
             $_COOKIE[$name]   = 'token';
             $_COOKIE['other'] = 'kept';
