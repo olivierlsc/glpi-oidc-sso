@@ -8,7 +8,7 @@
 <root>
     <name>OIDC SSO</name>
     <key>oidcsso</key>
-    <state>beta</state>
+    <state>stable</state>
     <logo>https://raw.githubusercontent.com/olivierlsc/glpi-oidc-sso/main/docs/logo.png</logo>
     <description>
         <short>
